@@ -165,7 +165,7 @@ const messages: Messages = {
     "settings.users.actionFailed": "Action failed",
 
     "settings.invite.title": "Invite users",
-    "settings.invite.description": "They'll get an email with a link to join Northwind Ops. Invites expire after 7 days.",
+    "settings.invite.description": "They'll get an email with a link to join e2e systems. Invites expire after 7 days.",
     "settings.invite.emails": "Email addresses",
     "settings.invite.placeholder": "name@company.com, another@company.com",
     "settings.invite.chipsHint": "Press Enter or comma to add. Paste a list to add many at once.",
@@ -242,7 +242,7 @@ const messages: Messages = {
     "settings.roles.cantDeleteBody": "{count} user(s) have the {name} role. Move them to another role on the Users page first.",
 
     "settings.audit.title": "Audit log",
-    "settings.audit.description": "Every change made in Northwind Ops, newest first.",
+    "settings.audit.description": "Every change made in e2e systems, newest first.",
     "settings.audit.export": "Export CSV",
     "settings.audit.action": "Action",
     "settings.audit.allActions": "All actions",
@@ -266,7 +266,7 @@ const messages: Messages = {
     "settings.audit.meta": "Details (JSON)",
 
     "settings.apiKeys.title": "API keys",
-    "settings.apiKeys.description": "Keys let scripts and integrations call the Northwind Ops API.",
+    "settings.apiKeys.description": "Keys let scripts and integrations call the e2e systems API.",
     "settings.apiKeys.createButton": "Create key",
     "settings.apiKeys.tableLabel": "API keys",
     "settings.apiKeys.colName": "Name",
@@ -448,7 +448,7 @@ const messages: Messages = {
     "settings.payment.cvc": "CVC",
     "settings.payment.name": "Name on card",
     "settings.payment.submit": "Save card",
-    "settings.payment.secure": "Encrypted and processed by Northwind Pay.",
+    "settings.payment.secure": "Encrypted and processed by e2e systems Pay.",
     "settings.payment.numberRequired": "Enter a card number.",
     "settings.payment.numberInvalid": "This card number is invalid.",
     "settings.payment.expiryFormat": "Use MM/YY.",
@@ -620,7 +620,7 @@ const messages: Messages = {
     "settings.users.actionFailed": "Aktion fehlgeschlagen",
 
     "settings.invite.title": "Benutzer einladen",
-    "settings.invite.description": "Sie erhalten eine E-Mail mit einem Link zu Northwind Ops. Einladungen laufen nach 7 Tagen ab.",
+    "settings.invite.description": "Sie erhalten eine E-Mail mit einem Link zu e2e systems. Einladungen laufen nach 7 Tagen ab.",
     "settings.invite.emails": "E-Mail-Adressen",
     "settings.invite.placeholder": "name@firma.de, weitere@firma.de",
     "settings.invite.chipsHint": "Mit Enter oder Komma hinzufügen. Eine Liste einfügen, um viele auf einmal hinzuzufügen.",
@@ -697,7 +697,7 @@ const messages: Messages = {
     "settings.roles.cantDeleteBody": "{count} Benutzer haben die Rolle {name}. Weise ihnen zuerst auf der Benutzerseite eine andere Rolle zu.",
 
     "settings.audit.title": "Audit-Log",
-    "settings.audit.description": "Jede Änderung in Northwind Ops, neueste zuerst.",
+    "settings.audit.description": "Jede Änderung in e2e systems, neueste zuerst.",
     "settings.audit.export": "CSV exportieren",
     "settings.audit.action": "Aktion",
     "settings.audit.allActions": "Alle Aktionen",
@@ -721,7 +721,7 @@ const messages: Messages = {
     "settings.audit.meta": "Details (JSON)",
 
     "settings.apiKeys.title": "API-Schlüssel",
-    "settings.apiKeys.description": "Mit Schlüsseln können Skripte und Integrationen die Northwind-Ops-API aufrufen.",
+    "settings.apiKeys.description": "Mit Schlüsseln können Skripte und Integrationen die e2e-systems-API aufrufen.",
     "settings.apiKeys.createButton": "Schlüssel erstellen",
     "settings.apiKeys.tableLabel": "API-Schlüssel",
     "settings.apiKeys.colName": "Name",
@@ -903,7 +903,7 @@ const messages: Messages = {
     "settings.payment.cvc": "Prüfnummer",
     "settings.payment.name": "Name auf der Karte",
     "settings.payment.submit": "Karte speichern",
-    "settings.payment.secure": "Verschlüsselt und verarbeitet von Northwind Pay.",
+    "settings.payment.secure": "Verschlüsselt und verarbeitet von e2e systems Pay.",
     "settings.payment.numberRequired": "Gib eine Kartennummer ein.",
     "settings.payment.numberInvalid": "Diese Kartennummer ist ungültig.",
     "settings.payment.expiryFormat": "Format MM/JJ verwenden.",

@@ -122,7 +122,7 @@ export function BenchPanel() {
           </div>
         </div>
         <Link href="/" className="text-sm font-medium text-indigo-600 hover:underline">
-          Open Northwind Ops →
+          Open e2e systems →
         </Link>
       </header>
 

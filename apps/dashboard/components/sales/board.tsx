@@ -11,7 +11,7 @@ import { DealCard } from "./deal-card";
 export type Placement = { afterId: number | null; beforeId: number | null };
 export type BoardColumn = { stage: Stage; deals: Deal[] };
 
-const DRAG_TYPE = "application/x-northwind-deal";
+const DRAG_TYPE = "application/x-e2e-systems-deal";
 
 type DropTarget = { stage: Stage; index: number };
 

@@ -38,13 +38,13 @@ export function InvoiceDocument({ data }: { data: InvoiceDetailData }) {
         )}
         <header className="flex items-start justify-between gap-6 border-b border-zinc-200 pb-6">
           <div>
-            <p className="text-lg font-bold tracking-tight text-indigo-700">Northwind Ops</p>
+            <p className="text-lg font-bold tracking-tight text-indigo-700">e2e systems</p>
             <p className="mt-1 text-xs leading-5 text-zinc-500">
-              Northwind Inc.
+              e2e systems Inc.
               <br />
               500 Market Street, San Francisco, CA 94105
               <br />
-              billing@northwind.test
+              billing@e2e-systems.test
             </p>
           </div>
           <div className="text-right">

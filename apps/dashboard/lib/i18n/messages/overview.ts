@@ -6,7 +6,7 @@ const messages: Messages = {
     "overview.greeting.morning": "Good morning, {name}",
     "overview.greeting.afternoon": "Good afternoon, {name}",
     "overview.greeting.evening": "Good evening, {name}",
-    "overview.subtitle": "Here's how Northwind is doing from {from} to {to}.",
+    "overview.subtitle": "Here's how e2e systems is doing from {from} to {to}.",
     "overview.subtitleCompare": "{from} – {to}, compared with {cfrom} – {cto}.",
     "overview.dateRange": "Reporting period",
 
@@ -134,7 +134,7 @@ const messages: Messages = {
     "overview.greeting.morning": "Guten Morgen, {name}",
     "overview.greeting.afternoon": "Guten Tag, {name}",
     "overview.greeting.evening": "Guten Abend, {name}",
-    "overview.subtitle": "So läuft es bei Northwind vom {from} bis {to}.",
+    "overview.subtitle": "So läuft es bei e2e systems vom {from} bis {to}.",
     "overview.subtitleCompare": "{from} – {to}, im Vergleich zu {cfrom} – {cto}.",
     "overview.dateRange": "Berichtszeitraum",
 

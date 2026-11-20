@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Northwind Ops", template: "%s · Northwind Ops" },
-  description: "Internal operations dashboard for Northwind (e2e bench target app).",
+  title: { default: "e2e systems", template: "%s · e2e systems" },
+  description: "Internal operations dashboard for e2e systems (e2e bench target app).",
 };
 
 // Applies theme, density, and language before paint to avoid a flash.

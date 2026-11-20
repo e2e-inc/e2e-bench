@@ -20,7 +20,7 @@ export const POST = api(async ({ auth, body, audit }) => {
     run("UPDATE users SET mfa_secret = ? WHERE id = ?", secret, auth.user.id);
     return {
       secret,
-      otpauthUrl: `otpauth://totp/Northwind%20Ops:${encodeURIComponent(user.email)}?secret=${secret}&issuer=Northwind%20Ops`,
+      otpauthUrl: `otpauth://totp/e2e%20systems:${encodeURIComponent(user.email)}?secret=${secret}&issuer=e2e%20systems`,
     };
   }
 

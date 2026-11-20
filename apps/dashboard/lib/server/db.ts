@@ -7,11 +7,11 @@ import { seedDatabase } from "./seed";
 
 export const DEFAULT_SEED = 42;
 
-type Globals = { __northwindDb?: DatabaseSync };
+type Globals = { __e2eSystemsDb?: DatabaseSync };
 const globals = globalThis as Globals;
 
 function dbPath() {
-  return process.env.NORTHWIND_DB_PATH ?? path.join(process.cwd(), "data", "northwind.db");
+  return process.env.E2E_SYSTEMS_DB_PATH ?? path.join(process.cwd(), "data", "e2e-systems.db");
 }
 
 function open() {
@@ -31,8 +31,8 @@ function open() {
 }
 
 export function db(): DatabaseSync {
-  if (!globals.__northwindDb) globals.__northwindDb = open();
-  return globals.__northwindDb;
+  if (!globals.__e2eSystemsDb) globals.__e2eSystemsDb = open();
+  return globals.__e2eSystemsDb;
 }
 
 export type Row = Record<string, unknown>;

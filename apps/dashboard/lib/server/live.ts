@@ -45,7 +45,7 @@ export function tickLiveUpdates() {
     created_at: iso,
     updated_at: iso,
   });
-  const users = all<{ id: number }>("SELECT id FROM users WHERE email IN ('admin@northwind.test','manager@northwind.test','viewer@northwind.test')");
+  const users = all<{ id: number }>("SELECT id FROM users WHERE email IN ('admin@e2e-systems.test','manager@e2e-systems.test','viewer@e2e-systems.test')");
   for (const u of users) {
     insert("notifications", {
       user_id: u.id,

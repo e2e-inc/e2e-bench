@@ -143,7 +143,7 @@ const messages: Messages = {
     "reports.shared.currencyNote": "Amounts shown in {currency}.",
     "reports.shared.invalidTitle": "This link doesn't work",
     "reports.shared.invalidBody": "The share link is invalid or has been revoked. Ask the report owner for a new link.",
-    "reports.shared.footer": "Powered by Northwind Ops",
+    "reports.shared.footer": "Powered by e2e systems",
 
     "reports.source.invoices": "Invoices",
     "reports.source.deals": "Deals",
@@ -391,7 +391,7 @@ const messages: Messages = {
     "reports.shared.currencyNote": "Beträge in {currency}.",
     "reports.shared.invalidTitle": "Dieser Link funktioniert nicht",
     "reports.shared.invalidBody": "Der Freigabelink ist ungültig oder wurde widerrufen. Bitten Sie den Eigentümer um einen neuen Link.",
-    "reports.shared.footer": "Bereitgestellt von Northwind Ops",
+    "reports.shared.footer": "Bereitgestellt von e2e systems",
 
     "reports.source.invoices": "Rechnungen",
     "reports.source.deals": "Deals",

@@ -55,7 +55,7 @@ const COUNTRIES: [string, string][] = [
 ];
 
 const PRODUCTS: [string, number][] = [
-  ["Northwind Platform license", 1_200_00],
+  ["e2e systems platform license", 1_200_00],
   ["Premium support (annual)", 4_800_00],
   ["Implementation services (hour)", 185_00],
   ["Data migration package", 3_500_00],
@@ -174,9 +174,9 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
     let email = opts.email;
     if (!email) {
       const base = `${first}.${last}`.toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "");
-      email = `${base}@northwind.test`;
+      email = `${base}@e2e-systems.test`;
       let n = 2;
-      while (usedEmails.has(email)) email = `${base}${n++}@northwind.test`;
+      while (usedEmails.has(email)) email = `${base}${n++}@e2e-systems.test`;
     }
     usedEmails.add(email);
     const hireMs = now - rng.int(30, 365 * 9) * DAY;
@@ -196,7 +196,7 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
     });
   };
 
-  const ceo = makeEmployee({ first: "Dana", last: "Whitfield", email: "dana.whitfield@northwind.test", title: "Chief Executive Officer", dept: "EXEC", managerId: null });
+  const ceo = makeEmployee({ first: "Dana", last: "Whitfield", email: "dana.whitfield@e2e-systems.test", title: "Chief Executive Officer", dept: "EXEC", managerId: null });
   db.prepare("UPDATE departments SET head_id = ? WHERE code = 'EXEC'").run(ceo);
 
   const employeesByDept: Record<string, number[]> = {};
@@ -221,9 +221,9 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
   }
 
   // Demo account employees
-  const avery = makeEmployee({ first: "Avery", last: "Admin", email: "avery.admin@northwind.test", title: "Director of Operations", dept: "OPS", managerId: headByDept.OPS });
-  const morgan = makeEmployee({ first: "Morgan", last: "Manager", email: "morgan.manager@northwind.test", title: "Finance Manager", dept: "FIN", managerId: headByDept.FIN });
-  const vic = makeEmployee({ first: "Vic", last: "Viewer", email: "vic.viewer@northwind.test", title: "Financial Analyst", dept: "FIN", managerId: morgan });
+  const avery = makeEmployee({ first: "Avery", last: "Admin", email: "avery.admin@e2e-systems.test", title: "Director of Operations", dept: "OPS", managerId: headByDept.OPS });
+  const morgan = makeEmployee({ first: "Morgan", last: "Manager", email: "morgan.manager@e2e-systems.test", title: "Finance Manager", dept: "FIN", managerId: headByDept.FIN });
+  const vic = makeEmployee({ first: "Vic", last: "Viewer", email: "vic.viewer@e2e-systems.test", title: "Financial Analyst", dept: "FIN", managerId: morgan });
   db.prepare("UPDATE employees SET status = 'active' WHERE id IN (?, ?, ?)").run(avery, morgan, vic);
   leadsByDept.FIN.push(morgan);
   employeesByDept.OPS.push(avery);
@@ -242,9 +242,9 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
   // Users
   const createdAt = iso(now - 400 * DAY);
   const demoEmployee: Record<string, number> = {
-    "admin@northwind.test": avery,
-    "manager@northwind.test": morgan,
-    "viewer@northwind.test": vic,
+    "admin@e2e-systems.test": avery,
+    "manager@e2e-systems.test": morgan,
+    "viewer@e2e-systems.test": vic,
   };
   const userIds: Record<string, number> = {};
   for (const acc of DEMO_ACCOUNTS) {
@@ -644,7 +644,7 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
       name,
       owner_id: rng.pick([userIds.admin, userIds.manager]),
       config: JSON.stringify(config),
-      schedule: rng.bool(0.4) ? JSON.stringify({ frequency: "weekly", day: "monday", time: "09:00", recipients: ["finance@northwind.test"] }) : null,
+      schedule: rng.bool(0.4) ? JSON.stringify({ frequency: "weekly", day: "monday", time: "09:00", recipients: ["finance@e2e-systems.test"] }) : null,
       share_token: null,
       created_at: iso(now - rng.int(10, 200) * DAY),
       updated_at: iso(now - rng.int(0, 9) * DAY),

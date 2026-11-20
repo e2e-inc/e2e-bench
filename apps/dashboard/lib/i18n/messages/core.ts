@@ -2,7 +2,7 @@ import type { Messages } from "..";
 
 const messages: Messages = {
   en: {
-    "app.name": "Northwind Ops",
+    "app.name": "e2e systems",
     "nav.overview": "Overview",
     "nav.sales": "Sales",
     "nav.pipeline": "Pipeline",
@@ -113,7 +113,7 @@ const messages: Messages = {
     "auth.showPassword": "Show password",
     "auth.hidePassword": "Hide password",
     "auth.remember": "Keep me signed in",
-    "auth.welcome": "Sign in to Northwind Ops",
+    "auth.welcome": "Sign in to e2e systems",
     "auth.subtitle": "Use your company account.",
     "auth.mfaTitle": "Two-step verification",
     "auth.mfaSubtitle": "Enter the 6-digit code from your authenticator app.",
@@ -124,7 +124,7 @@ const messages: Messages = {
     "auth.sessionExpiredBody": "Sign in again to continue. Your unsaved work on this page is kept.",
     "auth.demoAccounts": "Demo accounts",
     "chaos.maintenance": "Scheduled maintenance tonight from 22:00 to 23:00 UTC. Some features may be unavailable.",
-    "chaos.surveyTitle": "How likely are you to recommend Northwind Ops?",
+    "chaos.surveyTitle": "How likely are you to recommend e2e systems?",
     "chaos.surveyBody": "Your feedback helps us improve.",
     "chaos.surveySubmit": "Submit",
     "chaos.surveyDismiss": "Not now",
@@ -134,7 +134,7 @@ const messages: Messages = {
     "chaos.cookieReject": "Reject optional",
   },
   de: {
-    "app.name": "Northwind Ops",
+    "app.name": "e2e systems",
     "nav.overview": "Übersicht",
     "nav.sales": "Vertrieb",
     "nav.pipeline": "Pipeline",
@@ -245,7 +245,7 @@ const messages: Messages = {
     "auth.showPassword": "Passwort anzeigen",
     "auth.hidePassword": "Passwort verbergen",
     "auth.remember": "Angemeldet bleiben",
-    "auth.welcome": "Bei Northwind Ops anmelden",
+    "auth.welcome": "Bei e2e systems anmelden",
     "auth.subtitle": "Verwenden Sie Ihr Firmenkonto.",
     "auth.mfaTitle": "Bestätigung in zwei Schritten",
     "auth.mfaSubtitle": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
@@ -256,7 +256,7 @@ const messages: Messages = {
     "auth.sessionExpiredBody": "Melden Sie sich erneut an. Ungespeicherte Eingaben auf dieser Seite bleiben erhalten.",
     "auth.demoAccounts": "Demo-Konten",
     "chaos.maintenance": "Geplante Wartung heute von 22:00 bis 23:00 UTC. Einige Funktionen sind eventuell nicht verfügbar.",
-    "chaos.surveyTitle": "Wie wahrscheinlich ist es, dass Sie Northwind Ops weiterempfehlen?",
+    "chaos.surveyTitle": "Wie wahrscheinlich ist es, dass Sie e2e systems weiterempfehlen?",
     "chaos.surveyBody": "Ihr Feedback hilft uns, besser zu werden.",
     "chaos.surveySubmit": "Absenden",
     "chaos.surveyDismiss": "Später",

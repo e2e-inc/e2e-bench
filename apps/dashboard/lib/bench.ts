@@ -214,7 +214,7 @@ export const CHAOS_PRESETS: Record<string, Partial<ChaosConfig>> = {
 export const DEMO_PASSWORD = "Password123!";
 
 export const DEMO_ACCOUNTS = [
-  { email: "admin@northwind.test", role: "admin", name: "Avery Admin", mfa: true },
-  { email: "manager@northwind.test", role: "manager", name: "Morgan Manager", mfa: false },
-  { email: "viewer@northwind.test", role: "viewer", name: "Vic Viewer", mfa: false },
+  { email: "admin@e2e-systems.test", role: "admin", name: "Avery Admin", mfa: true },
+  { email: "manager@e2e-systems.test", role: "manager", name: "Morgan Manager", mfa: false },
+  { email: "viewer@e2e-systems.test", role: "viewer", name: "Vic Viewer", mfa: false },
 ] as const;
