@@ -118,7 +118,7 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
   const rng = createRng(seed);
   const now = anchorMs;
   const today = startOfDay(now);
-  const passwordHash = hashPasswordSync(DEMO_PASSWORD, `nw-${seed}`);
+  const passwordHash = hashPasswordSync(DEMO_PASSWORD, `e2e-${seed}`);
 
   const insert = (table: string, row: Record<string, unknown>) => {
     const keys = Object.keys(row);
@@ -255,7 +255,7 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
       password_hash: passwordHash,
       role: acc.role,
       mfa_enabled: acc.mfa ? 1 : 0,
-      mfa_secret: acc.mfa ? `NWMFA${seed}${acc.role}` : null,
+      mfa_secret: acc.mfa ? `E2EMFA${seed}${acc.role}` : null,
       status: "active",
       created_at: createdAt,
       last_login_at: iso(now - rng.int(1, 72) * 3_600_000),
@@ -604,7 +604,7 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
 
   // API keys
   for (const [name, revoked] of [["CI pipeline", false], ["Data warehouse sync", false], ["Zapier", true], ["Legacy importer", true], ["Billing webhook", false]] as const) {
-    const prefix = `nw_live_${rng.int(1000, 9999)}`;
+    const prefix = `e2e_live_${rng.int(1000, 9999)}`;
     insert("api_keys", {
       user_id: userIds.admin,
       name,

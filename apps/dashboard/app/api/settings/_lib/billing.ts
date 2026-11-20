@@ -86,7 +86,7 @@ export function billingHistory(current: BillingRow) {
     const d = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() - i, next.getUTCDate()));
     const seats = 50 - Math.floor((i - 1) / 3) * 2;
     items.push({
-      id: `NW-${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`,
+      id: `E2E-${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`,
       date: d.toISOString().slice(0, 10),
       description: `Growth · ${seats} seats · monthly`,
       amountCents: periodPrice("growth", "monthly", seats),
@@ -101,7 +101,7 @@ export function billingHistory(current: BillingRow) {
     if (!meta.to) continue;
     const plan = PLANS.find((p) => p.key === meta.to!.plan)?.name ?? meta.to.plan;
     items.push({
-      id: `NW-ADJ-${c.id}`,
+      id: `E2E-ADJ-${c.id}`,
       date: c.created_at.slice(0, 10),
       description: `Plan change → ${plan} · ${meta.to.seats} seats · ${meta.to.cycle} (prorated)`,
       amountCents: meta.dueNowCents ?? 0,

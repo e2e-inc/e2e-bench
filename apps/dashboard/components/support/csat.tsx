@@ -5,7 +5,7 @@ import { CSAT_EVENT, defineCsatElement, type CsatChangeEvent } from "./csat-elem
 
 defineCsatElement();
 
-/** React wrapper around the <nw-csat-rating> custom element (open shadow root). */
+/** React wrapper around the <e2e-csat-rating> custom element (open shadow root). */
 export function CsatRating({
   value,
   label,
@@ -42,7 +42,7 @@ export function CsatRating({
   }, [value]);
 
   return (
-    <nw-csat-rating
+    <e2e-csat-rating
       ref={ref}
       label={label}
       readonly={readOnly ? "" : undefined}

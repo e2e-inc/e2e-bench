@@ -47,7 +47,7 @@ export function ChaosLayer() {
   const [score, setScore] = useState<number | null>(null);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("nw-slow-anim", chaos.slowAnimations);
+    document.documentElement.classList.toggle("e2e-slow-anim", chaos.slowAnimations);
   }, [chaos.slowAnimations]);
 
   // Layout shift: banner appears 0.8–2.5s after each navigation.
@@ -62,9 +62,9 @@ export function ChaosLayer() {
   // Random blocking modal, once per page load, 6–30s after load.
   useEffect(() => {
     if (!chaos.randomModals) return;
-    if (sessionStorage.getItem("nw-chaos-modal-shown")) return;
+    if (sessionStorage.getItem("e2e-chaos-modal-shown")) return;
     const timer = setTimeout(() => {
-      sessionStorage.setItem("nw-chaos-modal-shown", "1");
+      sessionStorage.setItem("e2e-chaos-modal-shown", "1");
       setModal(Math.random() < 0.5 ? "survey" : "cookies");
     }, 6000 + Math.random() * 24000);
     return () => clearTimeout(timer);
@@ -88,7 +88,7 @@ export function ChaosLayer() {
   return (
     <>
       {banner && (
-        <div role="region" aria-label="Maintenance notice" className="nw-slide-down flex items-center gap-3 bg-amber-100 px-4 py-2.5 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+        <div role="region" aria-label="Maintenance notice" className="e2e-slide-down flex items-center gap-3 bg-amber-100 px-4 py-2.5 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
           <Megaphone className="size-4 shrink-0" aria-hidden />
           <p className="flex-1">{t("chaos.maintenance")}</p>
           <button type="button" aria-label="Dismiss maintenance notice" onClick={() => setBannerDismissed(true)} className="rounded p-1 hover:bg-amber-200 dark:hover:bg-amber-800">

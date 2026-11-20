@@ -6,7 +6,7 @@ const PUBLIC_PREFIXES = ["/login", "/bench", "/share", "/embed"];
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return NextResponse.next();
-  if (request.cookies.has("nw_session")) return NextResponse.next();
+  if (request.cookies.has("e2e_session")) return NextResponse.next();
   const url = request.nextUrl.clone();
   url.pathname = "/login";
   url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;

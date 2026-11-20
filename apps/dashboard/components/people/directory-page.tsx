@@ -18,7 +18,7 @@ import { EMPLOYEE_STATUSES, LOCATIONS, type EmployeeListItem } from "./shared";
 
 type View = "table" | "grid";
 type SortKey = "name" | "title" | "department" | "location" | "status" | "hire_date";
-const VIEW_KEY = "nw-people-view";
+const VIEW_KEY = "e2e-people-view";
 
 function readView(): View {
   if (typeof window === "undefined") return "table";

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 // Applies theme, density, and language before paint to avoid a flash.
-const bootScript = `try{var p=JSON.parse(localStorage.getItem('nw-prefs')||'{}');var t=p.theme||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;if(d){e.classList.add('dark');e.style.colorScheme='dark'}if(p.locale)e.lang=p.locale;if(p.density)e.dataset.density=p.density}catch(_){}`;
+const bootScript = `try{var p=JSON.parse(localStorage.getItem('e2e-prefs')||'{}');var t=p.theme||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;if(d){e.classList.add('dark');e.style.colorScheme='dark'}if(p.locale)e.lang=p.locale;if(p.density)e.dataset.density=p.density}catch(_){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

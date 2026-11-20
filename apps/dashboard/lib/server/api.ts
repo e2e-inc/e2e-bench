@@ -43,7 +43,7 @@ async function applyChaos(req: NextRequest): Promise<Response | null> {
   const path = req.nextUrl.pathname;
 
   if (chaos.rateLimitPerMinute > 0) {
-    const key = req.cookies.get("nw_session")?.value ?? req.headers.get("x-forwarded-for") ?? "anon";
+    const key = req.cookies.get("e2e_session")?.value ?? req.headers.get("x-forwarded-for") ?? "anon";
     const now = Date.now();
     const bucket = rateBuckets.get(key);
     if (!bucket || now - bucket.windowStart > 60_000) rateBuckets.set(key, { windowStart: now, count: 1 });

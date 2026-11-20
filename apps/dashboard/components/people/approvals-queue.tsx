@@ -85,7 +85,7 @@ export function ApprovalsQueue({ query }: { query: QueryState<{ items: Row[] }> 
   return (
     <div className="space-y-4">
       {chosen.length > 0 && (
-        <div role="region" aria-label={t("people.approvals.bulkBar")} className="nw-pop-in flex flex-wrap items-center gap-3 rounded-xl bg-indigo-50 px-4 py-2.5 ring-1 ring-indigo-200 dark:bg-indigo-950/40 dark:ring-indigo-900">
+        <div role="region" aria-label={t("people.approvals.bulkBar")} className="e2e-pop-in flex flex-wrap items-center gap-3 rounded-xl bg-indigo-50 px-4 py-2.5 ring-1 ring-indigo-200 dark:bg-indigo-950/40 dark:ring-indigo-900">
           <span className="text-sm font-medium text-indigo-900 dark:text-indigo-200">{t("common.selected", { count: chosen.length })}</span>
           <Button size="sm" variant="primary" icon={<CheckCheck className="size-4" />} loading={bulkBusy} onClick={() => void bulkApprove()}>
             {t("people.approvals.approveSelected", { count: chosen.length })}

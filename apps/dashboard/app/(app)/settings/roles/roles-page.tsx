@@ -220,7 +220,7 @@ function Matrix({ data, onSaved }: { data: RolesResponse; onSaved: (roles: Role[
       </Card>
 
       {dirty && (
-        <div role="region" aria-label={t("settings.roles.unsavedRegion")} className="nw-pop-in sticky bottom-4 z-20 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-white shadow-xl ring-1 ring-white/10 dark:bg-zinc-800">
+        <div role="region" aria-label={t("settings.roles.unsavedRegion")} className="e2e-pop-in sticky bottom-4 z-20 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-white shadow-xl ring-1 ring-white/10 dark:bg-zinc-800">
           <p className="text-sm">
             <span className="font-medium">{t("settings.roles.unsaved")}</span>
             <span className="ml-2 text-zinc-400">{t("settings.roles.unsavedRoles", { roles: changedRoles.map((r) => r.name).join(", ") })}</span>

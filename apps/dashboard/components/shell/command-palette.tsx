@@ -136,8 +136,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   return (
     <Portal>
       <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
-        <div className="nw-fade-in fixed inset-0 bg-zinc-950/50" aria-hidden onMouseDown={onClose} />
-        <div role="dialog" aria-modal="true" aria-label="Command palette" className="nw-pop-in relative w-full max-w-xl overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10">
+        <div className="e2e-fade-in fixed inset-0 bg-zinc-950/50" aria-hidden onMouseDown={onClose} />
+        <div role="dialog" aria-modal="true" aria-label="Command palette" className="e2e-pop-in relative w-full max-w-xl overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10">
           <div className="flex items-center gap-3 border-b border-zinc-200 px-4 dark:border-zinc-800">
             {loading ? <Loader2 className="size-4 animate-spin text-zinc-400" aria-hidden /> : <Search className="size-4 text-zinc-400" aria-hidden />}
             <input

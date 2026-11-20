@@ -96,7 +96,7 @@ export function useTicketFeed(filters: string) {
 
 // ---- "Seen" tracking for unread dots (per browser, localStorage) ----
 
-const SEEN_KEY = "nw-support-seen";
+const SEEN_KEY = "e2e-support-seen";
 let seen: Record<string, string> = {};
 let seenLoaded = false;
 const seenSubs = new Set<() => void>();

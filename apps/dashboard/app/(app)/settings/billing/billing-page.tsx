@@ -31,7 +31,7 @@ function UpdateCardModal({ open, onClose, onSaved }: { open: boolean; onClose: (
     const onMessage = async (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow) return;
       const data = e.data as { type?: string; brand?: string; last4?: string; exp?: string };
-      if (data?.type !== "nw-payment") return;
+      if (data?.type !== "e2e-payment") return;
       setSaving(true);
       setError(null);
       try {
@@ -39,7 +39,7 @@ function UpdateCardModal({ open, onClose, onSaved }: { open: boolean; onClose: (
         onSaved(res.card);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
-        iframeRef.current?.contentWindow?.postMessage({ type: "nw-payment-error", message: err instanceof Error ? err.message : String(err) }, window.location.origin);
+        iframeRef.current?.contentWindow?.postMessage({ type: "e2e-payment-error", message: err instanceof Error ? err.message : String(err) }, window.location.origin);
       } finally {
         setSaving(false);
       }

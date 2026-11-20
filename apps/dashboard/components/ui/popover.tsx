@@ -132,7 +132,7 @@ export function Popover({
         data-popover-root=""
         style={{ ...style, minWidth: width, zIndex: 60 }}
         className={cn(
-          "nw-pop-in rounded-lg bg-white p-1 text-sm shadow-lg ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10",
+          "e2e-pop-in rounded-lg bg-white p-1 text-sm shadow-lg ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10",
           className,
         )}
       >

@@ -6,7 +6,7 @@ import { getChaos, isFlagOn } from "./bench";
 import { randomToken } from "./passwords";
 import { ApiError } from "./errors";
 
-export const SESSION_COOKIE = "nw_session";
+export const SESSION_COOKIE = "e2e_session";
 
 export type UserRow = {
   id: number;

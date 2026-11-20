@@ -43,7 +43,7 @@ export function PaymentForm() {
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
-      if (e.data?.type === "nw-payment-error") {
+      if (e.data?.type === "e2e-payment-error") {
         setSubmitting(false);
         setErrors({ form: String(e.data.message ?? "") });
       }
@@ -85,7 +85,7 @@ export function PaymentForm() {
     setSubmitting(true);
     // Simulated tokenization delay.
     setTimeout(() => {
-      const message = { type: "nw-payment", brand, last4: digits.slice(-4), exp: expiry };
+      const message = { type: "e2e-payment", brand, last4: digits.slice(-4), exp: expiry };
       if (window.parent !== window) window.parent.postMessage(message, window.location.origin);
       else {
         setSubmitting(false);

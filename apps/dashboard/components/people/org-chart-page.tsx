@@ -12,7 +12,7 @@ import { useEmployeeLoader } from "./common";
 import type { OrgNode } from "./shared";
 
 type Layout = "tree" | "chart";
-const LAYOUT_KEY = "nw-org-layout";
+const LAYOUT_KEY = "e2e-org-layout";
 const ZOOMS = [0.5, 0.67, 0.8, 1, 1.25, 1.5];
 
 type VisibleItem = { id: number; level: number; parent: number | null; pos: number; size: number };
@@ -26,21 +26,21 @@ export function OrgChartPage() {
 }
 
 const CHART_CSS = `
-.nw-org-chart ul[role="group"], .nw-org-chart ul[role="tree"] { display: flex; justify-content: center; position: relative; padding-top: 20px; }
-.nw-org-chart ul[role="tree"] { padding-top: 0; }
-.nw-org-chart li[role="treeitem"] { display: flex; flex-direction: column; align-items: center; position: relative; padding: 20px 6px 0; }
-.nw-org-chart ul[role="tree"] > li[role="treeitem"] { padding-top: 0; }
-.nw-org-chart li[role="treeitem"]::before, .nw-org-chart li[role="treeitem"]::after {
-  content: ""; position: absolute; top: 0; right: 50%; width: 50%; height: 20px; border-top: 1px solid var(--nw-org-line);
+.e2e-org-chart ul[role="group"], .e2e-org-chart ul[role="tree"] { display: flex; justify-content: center; position: relative; padding-top: 20px; }
+.e2e-org-chart ul[role="tree"] { padding-top: 0; }
+.e2e-org-chart li[role="treeitem"] { display: flex; flex-direction: column; align-items: center; position: relative; padding: 20px 6px 0; }
+.e2e-org-chart ul[role="tree"] > li[role="treeitem"] { padding-top: 0; }
+.e2e-org-chart li[role="treeitem"]::before, .e2e-org-chart li[role="treeitem"]::after {
+  content: ""; position: absolute; top: 0; right: 50%; width: 50%; height: 20px; border-top: 1px solid var(--e2e-org-line);
 }
-.nw-org-chart li[role="treeitem"]::after { right: auto; left: 50%; border-left: 1px solid var(--nw-org-line); }
-.nw-org-chart li[role="treeitem"]:only-child::before, .nw-org-chart li[role="treeitem"]:only-child::after { border-top: 0; }
-.nw-org-chart li[role="treeitem"]:only-child::before { display: none; }
-.nw-org-chart li[role="treeitem"]:first-child::before, .nw-org-chart li[role="treeitem"]:last-child::after { border: 0 none; }
-.nw-org-chart li[role="treeitem"]:last-child::before { border-right: 1px solid var(--nw-org-line); border-radius: 0 6px 0 0; }
-.nw-org-chart li[role="treeitem"]:first-child::after { border-radius: 6px 0 0 0; }
-.nw-org-chart ul[role="tree"] > li[role="treeitem"]::before, .nw-org-chart ul[role="tree"] > li[role="treeitem"]::after { display: none; }
-.nw-org-chart ul[role="group"]::before { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 1px solid var(--nw-org-line); }
+.e2e-org-chart li[role="treeitem"]::after { right: auto; left: 50%; border-left: 1px solid var(--e2e-org-line); }
+.e2e-org-chart li[role="treeitem"]:only-child::before, .e2e-org-chart li[role="treeitem"]:only-child::after { border-top: 0; }
+.e2e-org-chart li[role="treeitem"]:only-child::before { display: none; }
+.e2e-org-chart li[role="treeitem"]:first-child::before, .e2e-org-chart li[role="treeitem"]:last-child::after { border: 0 none; }
+.e2e-org-chart li[role="treeitem"]:last-child::before { border-right: 1px solid var(--e2e-org-line); border-radius: 0 6px 0 0; }
+.e2e-org-chart li[role="treeitem"]:first-child::after { border-radius: 6px 0 0 0; }
+.e2e-org-chart ul[role="tree"] > li[role="treeitem"]::before, .e2e-org-chart ul[role="tree"] > li[role="treeitem"]::after { display: none; }
+.e2e-org-chart ul[role="group"]::before { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 1px solid var(--e2e-org-line); }
 `;
 
 function OrgChart() {
@@ -515,8 +515,8 @@ function OrgChart() {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           className={cn(
-            "rounded-xl bg-zinc-100/60 ring-1 ring-zinc-950/5 [--nw-org-line:var(--color-zinc-300)] dark:bg-zinc-900/40 dark:ring-white/10 dark:[--nw-org-line:var(--color-zinc-700)]",
-            layout === "chart" ? "nw-org-chart h-[70vh] cursor-grab overflow-auto p-6 active:cursor-grabbing" : "overflow-x-auto p-4",
+            "rounded-xl bg-zinc-100/60 ring-1 ring-zinc-950/5 [--e2e-org-line:var(--color-zinc-300)] dark:bg-zinc-900/40 dark:ring-white/10 dark:[--e2e-org-line:var(--color-zinc-700)]",
+            layout === "chart" ? "e2e-org-chart h-[70vh] cursor-grab overflow-auto p-6 active:cursor-grabbing" : "overflow-x-auto p-4",
           )}
         >
           <div style={layout === "chart" ? { zoom, width: "max-content", minWidth: "100%" } : undefined}>

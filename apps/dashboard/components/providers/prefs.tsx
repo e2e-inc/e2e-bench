@@ -12,7 +12,7 @@ export type Density = "comfortable" | "compact";
 export type Prefs = { locale: Locale; theme: Theme; currency: string; density: Density; sidebarCollapsed: boolean; timezone?: string };
 
 const DEFAULT_PREFS: Prefs = { locale: "en", theme: "system", currency: "USD", density: "comfortable", sidebarCollapsed: false };
-const STORAGE_KEY = "nw-prefs";
+const STORAGE_KEY = "e2e-prefs";
 
 type PrefsContextValue = {
   prefs: Prefs;

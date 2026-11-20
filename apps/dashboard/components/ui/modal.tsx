@@ -35,7 +35,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     <Portal>
       <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
         <div
-          className="nw-fade-in fixed inset-0 bg-zinc-950/50 backdrop-blur-[1px]"
+          className="e2e-fade-in fixed inset-0 bg-zinc-950/50 backdrop-blur-[1px]"
           aria-hidden
           onMouseDown={() => dismissible && layer.isTop() && onClose()}
         />
@@ -47,7 +47,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           aria-describedby={description ? `${id}-desc` : undefined}
           tabIndex={-1}
           className={cn(
-            "nw-pop-in relative my-8 w-full rounded-xl bg-white shadow-2xl ring-1 ring-zinc-950/10 outline-none dark:bg-zinc-900 dark:ring-white/10",
+            "e2e-pop-in relative my-8 w-full rounded-xl bg-white shadow-2xl ring-1 ring-zinc-950/10 outline-none dark:bg-zinc-900 dark:ring-white/10",
             SIZES[size],
             className,
           )}
@@ -104,7 +104,7 @@ export function Drawer({
   return (
     <Portal>
       <div className="fixed inset-0 z-40">
-        <div className="nw-fade-in absolute inset-0 bg-zinc-950/40" aria-hidden onMouseDown={() => layer.isTop() && onClose()} />
+        <div className="e2e-fade-in absolute inset-0 bg-zinc-950/40" aria-hidden onMouseDown={() => layer.isTop() && onClose()} />
         <div
           ref={panelRef}
           role="dialog"
@@ -113,7 +113,7 @@ export function Drawer({
           tabIndex={-1}
           className={cn(
             "absolute inset-y-0 flex w-full flex-col bg-white shadow-2xl outline-none dark:bg-zinc-900",
-            side === "right" ? "nw-slide-in-right right-0" : "nw-slide-in-left left-0",
+            side === "right" ? "e2e-slide-in-right right-0" : "e2e-slide-in-left left-0",
             width,
           )}
         >

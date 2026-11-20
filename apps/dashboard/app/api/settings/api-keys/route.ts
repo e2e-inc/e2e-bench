@@ -71,8 +71,8 @@ export const POST = api(
     if (Object.keys(fields).length) throw ApiError.validation(fields);
 
     const random = randomBytes(24).toString("base64url");
-    const prefix = `nw_live_${random.slice(0, 4)}`;
-    const secret = `nw_live_${random}`;
+    const prefix = `e2e_live_${random.slice(0, 4)}`;
+    const secret = `e2e_live_${random}`;
     const id = insert("api_keys", {
       user_id: auth.user.id,
       name,

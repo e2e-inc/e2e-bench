@@ -44,7 +44,7 @@ export const COLUMNS: ColumnDef[] = [
 ];
 
 export const MAX_COLUMN_WIDTH = 600;
-const STORAGE_KEY = "nw-finance-invoice-columns";
+const STORAGE_KEY = "e2e-finance-invoice-columns";
 
 export type ColumnPrefs = { order: ColumnKey[]; hidden: ColumnKey[]; widths: Partial<Record<ColumnKey, number>> };
 

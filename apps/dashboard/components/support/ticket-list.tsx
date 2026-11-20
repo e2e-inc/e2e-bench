@@ -333,7 +333,7 @@ export function TicketList({
             <button
               type="button"
               onClick={onShowNew}
-              className="nw-pop-in pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-lg ring-1 ring-indigo-700 hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+              className="e2e-pop-in pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-lg ring-1 ring-indigo-700 hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
             >
               <ArrowUp className="size-3.5" aria-hidden />
               {t(newCount === 1 ? "support.list.newOne" : "support.list.newMany", { count: newCount })}

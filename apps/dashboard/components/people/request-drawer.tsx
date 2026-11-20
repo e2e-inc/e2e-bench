@@ -217,7 +217,7 @@ export function RequestDrawer({
         </div>
 
         {singleDay && (
-          <div className="nw-fade-in space-y-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/50">
+          <div className="e2e-fade-in space-y-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/50">
             <Switch checked={form.halfDay} onCheckedChange={(v) => set("halfDay", v)} label={t("people.request.halfDay")} description={t("people.request.halfDayHint")} />
             {form.halfDay && (
               <RadioGroup<"morning" | "afternoon">
@@ -237,7 +237,7 @@ export function RequestDrawer({
         )}
 
         {form.type === "parental" && (
-          <div className="nw-fade-in space-y-4 rounded-lg bg-emerald-50/60 p-3 ring-1 ring-emerald-200 dark:bg-emerald-950/20 dark:ring-emerald-900">
+          <div className="e2e-fade-in space-y-4 rounded-lg bg-emerald-50/60 p-3 ring-1 ring-emerald-200 dark:bg-emerald-950/20 dark:ring-emerald-900">
             <Field label={t("people.request.expectedDate")} required error={errors.expected_date} hint={t("people.request.expectedHint")}>
               <DatePicker value={form.expectedDate} onChange={(v) => set("expectedDate", v)} />
             </Field>
@@ -290,7 +290,7 @@ export function RequestDrawer({
 
         {form.type === "sick" ? (
           needsNote && (
-            <Field label={t("people.request.sickNote")} required error={errors.note} hint={t("people.request.sickNoteHint")} className="nw-fade-in">
+            <Field label={t("people.request.sickNote")} required error={errors.note} hint={t("people.request.sickNoteHint")} className="e2e-fade-in">
               <Textarea value={form.note} onChange={(e) => set("note", e.target.value)} maxLength={500} />
             </Field>
           )

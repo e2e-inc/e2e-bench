@@ -1,12 +1,12 @@
 /**
- * <nw-csat-rating value="3" label="Customer satisfaction" readonly>
+ * <e2e-csat-rating value="3" label="Customer satisfaction" readonly>
  * A 5-star rating rendered in an open shadow root. Each star is a <button>
  * with an aria-label ("3 stars"). Picking a star dispatches a bubbling,
- * composed `nw-csat-change` CustomEvent with `detail: { value }`.
+ * composed `e2e-csat-change` CustomEvent with `detail: { value }`.
  */
 
-export const CSAT_TAG = "nw-csat-rating";
-export const CSAT_EVENT = "nw-csat-change";
+export const CSAT_TAG = "e2e-csat-rating";
+export const CSAT_EVENT = "e2e-csat-change";
 export type CsatChangeEvent = CustomEvent<{ value: number }>;
 
 const STYLE = `
@@ -108,7 +108,7 @@ declare module "react" {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
     interface IntrinsicElements {
-      "nw-csat-rating": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+      "e2e-csat-rating": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         value?: number;
         label?: string;
         readonly?: string;

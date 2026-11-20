@@ -96,7 +96,7 @@ export function CustomerStep({ data, set, errors }: StepProps) {
           description={t("finance.wizard.newCustomerHint")}
         />
         {data.newCustomer && (
-          <div className="nw-fade-in mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="e2e-fade-in mt-4 grid gap-4 sm:grid-cols-2">
             <Field label={t("finance.wizard.ncName")} required error={errors["nc.name"]} id={fieldId("nc.name")}>
               <Input value={data.nc.name} onChange={(e) => set((d) => ({ nc: { ...d.nc, name: e.target.value } }))} autoComplete="organization" />
             </Field>

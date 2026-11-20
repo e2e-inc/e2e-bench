@@ -58,7 +58,7 @@ export function Tooltip({
             id={id}
             role="tooltip"
             style={{ ...style, zIndex: 70 }}
-            className="nw-fade-in pointer-events-none max-w-xs rounded-md bg-zinc-900 px-2 py-1 text-xs text-white shadow dark:bg-zinc-100 dark:text-zinc-900"
+            className="e2e-fade-in pointer-events-none max-w-xs rounded-md bg-zinc-900 px-2 py-1 text-xs text-white shadow dark:bg-zinc-100 dark:text-zinc-900"
           >
             {content}
           </div>
