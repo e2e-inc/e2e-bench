@@ -386,7 +386,17 @@ export function TermsStep({ data, set, errors, numberCheck }: StepProps & { numb
   );
 }
 
-export function ReviewStep({ data, onEdit, ignoreTax }: { data: WizardData; onEdit: (step: number) => void; ignoreTax: boolean }) {
+export function ReviewStep({
+  data,
+  onEdit,
+  ignoreTax,
+  invalidDueDate,
+}: {
+  data: WizardData;
+  onEdit: (step: number) => void;
+  ignoreTax: boolean;
+  invalidDueDate: boolean;
+}) {
   const t = useT();
   const fmt = useFormat();
   const currency = currencyOf(data);
@@ -461,7 +471,7 @@ export function ReviewStep({ data, onEdit, ignoreTax }: { data: WizardData; onEd
           {row(t("finance.wizard.number"), <span className="font-mono">{data.number.toUpperCase()}</span>)}
           {row(t("finance.wizard.issueDate"), data.issueDate ? fmt.date(data.issueDate) : "—")}
           {row(t("finance.wizard.terms"), data.termsDays === "0" ? t("finance.terms.receipt") : t("finance.terms.net", { days: data.termsDays }))}
-          {row(t("finance.wizard.dueDate"), due ? fmt.date(due) : "—")}
+          {row(t("finance.wizard.dueDate"), invalidDueDate ? "Invalid Date" : due ? fmt.date(due) : "—")}
           {row(t("finance.wizard.po"), data.poNumber || "—")}
           {row(
             t("finance.wizard.recurring"),

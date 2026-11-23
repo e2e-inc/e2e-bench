@@ -41,6 +41,7 @@ export function ModelCard({ model, models }: { model: ModelResult; models: Model
       <dl className="mt-e2e-8 flex flex-col gap-e2e-4">
         <Rate label="bugs caught" value={model.bugsCaught.value} color={color} />
         <Rate label="clean passed" value={model.cleanPassed.value} color={color} />
+        {model.decoysPassed && <Rate label="decoys passed" value={model.decoysPassed.value} color={color} />}
       </dl>
 
       <div className="mt-e2e-20 flex items-baseline justify-between border-t border-e2e-neutral-800 pt-e2e-20">

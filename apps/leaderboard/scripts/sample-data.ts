@@ -2,7 +2,7 @@
 // The file is marked "sample": true and the site shows a banner for it.
 //   npm run sample-data
 import { writeFile } from "node:fs/promises";
-import { FLAGS } from "../../dashboard/lib/bench.ts";
+import { FLAGS, isDecoy } from "../../dashboard/lib/bench.ts";
 import type { Leaderboard, ModelResult, Tally } from "../lib/leaderboard.ts";
 import { balancedAccuracy, round, sideTrackingOf, wilson, type AttemptSideTracking } from "./stats.ts";
 
@@ -114,7 +114,7 @@ function mulberry32(seed: number) {
 const random = mulberry32(42);
 const jitter = (value: number, spread = 0.12) => value * (1 + (random() * 2 - 1) * spread);
 
-const cases = FLAGS.map((flag) => ({
+const cases = FLAGS.filter((flag) => !isDecoy(flag)).map((flag) => ({
   id: flag.key.replaceAll("_", "-"),
   title: flag.title,
   module: flag.module,
