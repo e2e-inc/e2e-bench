@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { percent, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
-import { META, SEGMENTS, segment } from "./ui";
+import { percent, seriesColors, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
+import { InfoTip } from "./hint";
+import { Segmented } from "./segmented";
+import { META } from "./ui";
+import { LabIcon } from "./lab-icon";
 
 const GROUPS = [
   { key: "all", label: "all" },
@@ -14,18 +17,18 @@ type Group = (typeof GROUPS)[number]["key"];
 const COLUMNS: { label: string; hint: string; cell: (t: Tracking) => React.ReactNode }[] = [
   {
     label: "went off-path",
-    hint: "Attempts that opened at least one page the case doesn't need",
+    hint: "Attempts that opened a page the case doesn't need",
     cell: (t) => percent(t.offPathShare, 0),
   },
   { label: "off-path pages", hint: "Distinct off-path pages per attempt", cell: (t) => <Median spread={t.offPathPages} /> },
   {
     label: "extra actions",
-    hint: "Actions beyond a scripted run of the case. Below zero means fewer.",
+    hint: "Actions beyond the scripted run. Below zero means fewer.",
     cell: (t) => <Median spread={t.extraActions} signed />,
   },
   {
     label: "extra calls",
-    hint: "Model calls beyond the scripted run's reference. Below zero means the agent batched actions.",
+    hint: "Model calls beyond the scripted run. Below zero means batched actions.",
     cell: (t) => <Median spread={t.extraModelCalls} signed />,
   },
   {
@@ -41,17 +44,17 @@ const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap";
 export function SideTracking({ models }: { models: ModelResult[] }) {
   const [group, setGroup] = useState<Group>("all");
   const rows = models.filter((m) => m.sideTracking);
+  const colors = seriesColors(models);
 
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-        <div role="group" aria-label="Attempts" className={SEGMENTS}>
-          {GROUPS.map((g) => (
-            <button key={g.key} type="button" aria-pressed={group === g.key} onClick={() => setGroup(g.key)} className={segment(group === g.key)}>
-              {g.label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Attempts"
+          value={group}
+          onChange={setGroup}
+          options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
+        />
         <p className={META}>median per attempt, p90 below</p>
       </div>
       <div className="overflow-x-auto [scrollbar-width:thin]">
@@ -61,18 +64,27 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
               <th className="type-caption py-e2e-8 pr-e2e-20 font-normal whitespace-nowrap text-e2e-neutral-500">model</th>
               <th className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">attempts</th>
               {COLUMNS.map((col) => (
-                <th key={col.label} title={col.hint} className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">
-                  {col.label}
+                <th key={col.label} className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">
+                  <InfoTip content={col.hint}>{col.label}</InfoTip>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((model) => {
+            {rows.map((model, i) => {
               const tracking = model.sideTracking?.[group];
               return (
-                <tr key={model.id} className="border-b border-e2e-neutral-800">
-                  <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">{model.name}</td>
+                <tr
+                  key={model.id}
+                  className="reveal-row border-b border-e2e-neutral-800"
+                  style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+                >
+                  <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">
+                    <span className="flex items-center gap-e2e-8">
+                      <LabIcon modelId={model.id} className="size-4" style={{ color: colors.get(model.id) }} />
+                      {model.name}
+                    </span>
+                  </td>
                   <td className={`${CELL} text-e2e-neutral-500`}>{tracking?.attempts ?? 0}</td>
                   {COLUMNS.map((col) => (
                     <td key={col.label} className={`${CELL} text-e2e-neutral-300`}>

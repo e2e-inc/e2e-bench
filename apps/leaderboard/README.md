@@ -2,7 +2,7 @@
 
 The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../../results/leaderboard.json) at build time and renders a static page:
 
-- A score chart against cost, time, tokens or steps. The x axis is reversed, so the best models sit top right. Hover or tap a point for its numbers. The dotted line joins the best-value models.
+- A score chart against cost, time, tokens or steps. The x axis is reversed, so the best models sit top right. Each model has its own colour, and a line joins its reasoning efforts, from least to most. Hover or tap a point for its effort and numbers. The dotted line joins the best-value models.
 - A sortable table that shares the chart's selected metric and hover state
 - Wrong attempts by kind of mistake
 - Results per case and model, for buggy and clean runs
@@ -29,12 +29,18 @@ Open http://localhost:3100.
 
 The page uses the e2e design system from e2e-site (`apps/design-system`): Cassette type, the e2e colour tokens, no radii or shadows, lowercase UI and bracketed labels. It's dark only, like e2e.com.
 
+Motion follows e2e.com and the design system's motion page:
+
+- The hero draws the scores as a raster: one column of horizontal scan lines per model, as tall as its score, that drifts and lights up around the mouse. The renderer in [`components/motion/`](components/motion) is adapted from e2e.com's hero field.
+- Section openers play the eyebrow reveal, the headline line reveal and the fade up as they scroll into view. Rows, bars and matrix cells follow in a stagger. Re-sorting the table slides rows to their new places.
+- With reduced motion, everything renders in its end state and the raster is a still frame.
+
 [`design-system/`](design-system) is a vendored copy of the tokens, type styles, fonts and the few component classes this app uses. `theme.css` and `typography.css` are verbatim copies. To update them, copy them again from e2e-site rather than editing them here. [`components/logo.tsx`](components/logo.tsx) is the e2e logo from the same package.
 
 ## Moving it to the e2e website
 
-The page has no dependencies beyond Next.js, React, Tailwind and the e2e design system, and it draws the chart in plain SVG. To move it:
+The page has no dependencies beyond Next.js, React, Tailwind, the e2e design system and Base UI (`@base-ui/react`, the version e2e-site uses), and it draws the chart in plain SVG. Base UI provides the segmented controls (`components/segmented.tsx`) and the tooltips and infotips (`components/hint.tsx`). To move it:
 
-1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx`, and the `--cell-*` variables from [`app/globals.css`](app/globals.css). The site already has the design system.
+1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx`, and the `--cell-*` variables and motion rules from [`app/globals.css`](app/globals.css). The site already has the design system and the raster helpers in `components/motion/raster.ts`.
 2. Load `leaderboard.json` from this repo, or from this site's `/leaderboard.json`.
 3. Pass `models` to `<Leaderboard>`, `<ErrorTypes>` and `<CaseMatrix>`. `<CaseMatrix>` also takes `cases`.

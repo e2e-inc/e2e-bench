@@ -88,6 +88,69 @@ export type Leaderboard = {
   models: ModelResult[];
 };
 
+/** Reasoning efforts from least to most, as the gateway names them. */
+const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "default"];
+
+/** One model at all its reasoning efforts: the leaderboard has a row for each. */
+export type Family = {
+  /** The gateway model ID without its effort, such as "openai/gpt-6-luna". */
+  key: string;
+  /** The model's name without its effort, such as "GPT-6 Luna". */
+  name: string;
+  /** The family's place in the chart's series colours. */
+  series: number;
+  /** From the least reasoning effort to the most. */
+  models: ModelResult[];
+};
+
+export const familyKey = (model: ModelResult) => model.id.split(":")[0];
+
+/** Groups rows by model, in the order their best row appears, so the leading model gets the first colour. */
+export function families(models: ModelResult[]): Family[] {
+  const byKey = new Map<string, Family>();
+  for (const model of models) {
+    const key = familyKey(model);
+    const family = byKey.get(key) ?? {
+      key,
+      name: model.name.replace(` (${model.reasoningEffort})`, ""),
+      series: byKey.size,
+      models: [],
+    };
+    family.models.push(model);
+    byKey.set(key, family);
+  }
+  const rank = (effort: string) => (EFFORTS.includes(effort) ? EFFORTS.indexOf(effort) : EFFORTS.length);
+  for (const family of byKey.values()) family.models.sort((a, b) => rank(a.reasoningEffort) - rank(b.reasoningEffort));
+  return [...byKey.values()];
+}
+
+/**
+ * Series colours from the e2e palette. Pass and Fail only report states, so they're left out; the
+ * blues, Blank and cyan carry the series, and from the fifth model the colours repeat on dashed lines.
+ * Signal isn't a text colour at this size on Terminal, so names stay neutral next to a swatch.
+ */
+const SERIES_COLORS = [
+  "var(--color-e2e-blue-400)",
+  "var(--color-e2e-blank)",
+  "var(--color-e2e-cyan-400)",
+  "var(--color-e2e-signal)",
+];
+
+export function seriesStyle(series: number) {
+  return {
+    color: SERIES_COLORS[series % SERIES_COLORS.length],
+    dash: Math.floor(series / SERIES_COLORS.length) % 2 ? "6 4" : undefined,
+  };
+}
+
+/** The table row's element ID for a model, for links such as the hero's columns. */
+export const rowId = (modelId: string) => `model-${modelId.replace(/[^a-z0-9]+/gi, "-")}`;
+
+/** Each row's series colour, keyed by its model ID with effort. */
+export function seriesColors(models: ModelResult[]) {
+  return new Map(families(models).flatMap((f) => f.models.map((m) => [m.id, seriesStyle(f.series).color])));
+}
+
 /** Metrics the chart's x axis can show. Lower is better for all of them. */
 export const X_METRICS = {
   costUsd: { label: "Cost", axis: "Average cost per attempt" },
@@ -113,7 +176,8 @@ export function formatMetric(metric: XMetric, value: number) {
 
 /** Shorter labels for axis ticks. */
 export function formatTick(metric: XMetric, value: number) {
-  if (metric === "costUsd") return value === 0 ? "$0" : Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`;
+  // Up to four decimals and no trailing zeros, so sub-cent ticks stay distinct: $0.0025, $0.005.
+  if (metric === "costUsd") return `$${Number(value.toFixed(4))}`;
   if (metric === "timeSec") return value === 0 ? "0" : value % 60 === 0 ? `${value / 60}m` : formatDuration(value);
   return formatMetric(metric, value);
 }

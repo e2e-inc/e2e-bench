@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
-import { META, SEGMENTS, segment } from "./ui";
+import { Hint } from "./hint";
+import { Segmented } from "./segmented";
+import { META } from "./ui";
+import { LabIcon } from "./lab-icon";
 
 const VARIANTS = {
   buggy: { label: "buggy runs", caption: "How often each model caught the bug." },
-  clean: { label: "clean runs", caption: "How often each model passed the case with no bug." },
+  clean: { label: "clean runs", caption: "How often each model passed the clean app." },
 } as const;
 
 type Variant = keyof typeof VARIANTS;
@@ -22,25 +25,19 @@ const LEGEND = [
 export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: ModelResult[] }) {
   const [variant, setVariant] = useState<Variant>("buggy");
   const modules = [...new Set(cases.map((c) => c.module))];
+  // Cells scan in line by line, top to bottom, like the raster.
+  const line = new Map(modules.flatMap((m) => cases.filter((c) => c.module === m)).map((c, i) => [c.id, i]));
 
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
         <div className="flex flex-wrap items-center gap-e2e-20">
-          <div role="radiogroup" aria-label="Variant" className={SEGMENTS}>
-            {(Object.keys(VARIANTS) as Variant[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={variant === key}
-                onClick={() => setVariant(key)}
-                className={segment(variant === key)}
-              >
-                {VARIANTS[key].label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Variant"
+            value={variant}
+            onChange={setVariant}
+            options={(Object.keys(VARIANTS) as Variant[]).map((key) => ({ value: key, label: VARIANTS[key].label }))}
+          />
           <p className="type-body-s text-e2e-neutral-500">{VARIANTS[variant].caption}</p>
         </div>
         <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
@@ -60,8 +57,9 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
               {models.map((model) => (
                 <th
                   key={model.id}
-                  className="type-body-s px-e2e-4 pb-e2e-8 align-bottom font-normal text-e2e-neutral-400"
+                  className="type-body-s px-e2e-4 pb-e2e-8 align-top font-normal text-e2e-neutral-400"
                 >
+                  <LabIcon modelId={model.id} className="mx-auto mb-e2e-8 size-4" />
                   {model.name}
                 </th>
               ))}
@@ -79,19 +77,37 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                 .map((c) => (
                   <tr key={c.id}>
                     <th className="type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300">{c.title}</th>
-                    {models.map((model) => {
+                    {models.map((model, column) => {
                       const tally = model.cases[c.id]?.[variant];
-                      if (!tally?.attempts) return <td key={model.id} style={{ background: "var(--cell-empty)" }} />;
+                      const delay = `${150 + (line.get(c.id) ?? 0) * 120 + column * 30}ms`;
+                      if (!tally?.attempts)
+                        return (
+                          <td
+                            key={model.id}
+                            className="reveal-cell"
+                            style={{ background: "var(--cell-empty)", "--d": delay } as React.CSSProperties}
+                          />
+                        );
                       const cell = cellKind(tally.correct / tally.attempts);
                       return (
-                        <td
+                        <Hint
                           key={model.id}
-                          title={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
-                          className="h-8 text-center font-cassette-mono text-xs tabular-nums"
-                          style={{ background: `var(--cell-${cell})`, color: `var(--cell-${cell}-text)` }}
+                          content={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
+                          render={
+                            <td
+                              className="reveal-cell h-8 text-center font-cassette-mono text-xs tabular-nums transition-colors"
+                              style={
+                                {
+                                  background: `var(--cell-${cell})`,
+                                  color: `var(--cell-${cell}-text)`,
+                                  "--d": delay,
+                                } as React.CSSProperties
+                              }
+                            />
+                          }
                         >
                           {tally.correct}/{tally.attempts}
-                        </td>
+                        </Hint>
                       );
                     })}
                   </tr>
