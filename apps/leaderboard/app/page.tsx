@@ -112,7 +112,7 @@ export default async function Home() {
                   "sandbox",
                   `${setup.sandbox.cpu} CPU cores, ${setup.sandbox.memoryGiB} GiB memory, ${setup.sandbox.diskGiB} GiB disk`,
                 ],
-                ["agent", `e2e ${setup.e2eVersion}, models through ${setup.gateway} at default reasoning effort`],
+                ["agent", `e2e ${setup.e2eVersion}, models through ${setup.gateway}, each at the reasoning effort in its name`],
               ].map(([term, detail]) => (
                 <SetupRow key={term} term={term}>
                   {detail}

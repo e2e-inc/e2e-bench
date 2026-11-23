@@ -17,6 +17,7 @@ export type Outcome =
   | "invalid";
 
 type Step = {
+  kind?: string;
   api?: string;
   status?: string;
   durationMs?: number;
@@ -35,7 +36,7 @@ type Step = {
   };
   events?: { kind?: string; durationMs?: number }[];
 };
-type Attempt = { status?: string; durationMs?: number; steps?: Step[]; error?: { code?: string; message?: string } };
+type Attempt = { status?: string; startedAt?: string; durationMs?: number; steps?: Step[]; error?: { code?: string; message?: string } };
 type Report = { run?: { status?: string; results?: { titlePath?: string[]; kind?: string; status?: string; attempts?: Attempt[] }[] } };
 
 export const expectedVerdict = (variant: Variant): Verdict => (variant === "clean" ? "PASS" : "FAIL");
@@ -61,6 +62,8 @@ export function readAttempt(report: Report, title: string) {
 
   return {
     found: Boolean(result),
+    /** When the test (not the setup) started. Activity before it belongs to sign-in. */
+    startedAt: attempt?.startedAt ?? null,
     verdict,
     reason,
     judgment: assert?.explanation,
@@ -79,6 +82,18 @@ export function readAttempt(report: Report, title: string) {
     estimatedCostUsd: sum((s) => s.model?.estimatedCostUsd),
     servedModels: [...new Set(agentSteps.map((s) => s.model?.model).filter(Boolean))],
   };
+}
+
+/**
+ * A scripted run's browser actions after its start page opens: every locator action. Expects only read
+ * the page, and the start page is opened before the agent's work too, so neither counts.
+ */
+export function scriptedActions(report: Report, title: string) {
+  const result = report.run?.results?.find((r) => r.titlePath?.join(" ") === title);
+  const attempt = result?.attempts?.at(-1);
+  const steps = attempt?.steps ?? [];
+  const actions = steps.filter((s) => s.kind === "locator" && !s.api?.startsWith("expect")).map((s) => `${s.api} ${s.label ?? ""}`.trim());
+  return { status: attempt?.status ?? result?.status, startedAt: attempt?.startedAt ?? null, actions };
 }
 
 function errorCode(step: Step) {

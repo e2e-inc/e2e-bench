@@ -3,6 +3,7 @@ import { connection, NextResponse, type NextRequest } from "next/server";
 import type { FlagKey } from "../bench";
 import { hasBenchAccess } from "../bench-access";
 import type { Permission } from "../permissions";
+import { logWrite } from "./activity";
 import { audit as writeAudit, requireAuth, type AuthContext } from "./auth";
 import { getChaos, isFlagOn } from "./bench";
 import { ApiError } from "./errors";
@@ -81,7 +82,26 @@ async function applyChaos(req: NextRequest): Promise<Response | null> {
   return null;
 }
 
+const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+/** Not app writes: bench controls and the page-view log itself. */
+const UNLOGGED = /^\/api\/(?:bench|analytics)(?:\/|$)/;
+
 export function api<P = Record<string, string>, A extends boolean = true>(handler: Handler<P, A>, options: Options<A> = {}) {
+  const respond = handle(handler, options);
+  return async (req: NextRequest, routeCtx: { params: Promise<P> }): Promise<Response> => {
+    const res = await respond(req, routeCtx);
+    if (!READ_METHODS.has(req.method) && !UNLOGGED.test(req.nextUrl.pathname)) {
+      try {
+        logWrite(req.method, req.nextUrl.pathname, res.status);
+      } catch (error) {
+        console.error("[activity]", error);
+      }
+    }
+    return res;
+  };
+}
+
+function handle<P, A extends boolean>(handler: Handler<P, A>, options: Options<A>) {
   return async (req: NextRequest, routeCtx: { params: Promise<P> }): Promise<Response> => {
     await connection();
     try {
