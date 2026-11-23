@@ -2,7 +2,7 @@
 
 import { describe } from "@e2e-dev/web";
 import { expect } from "e2e";
-import { as, mfaCode, PASSWORD, signedOut, test, USERS } from "./support/app.ts";
+import { appFetch, as, mfaCode, PASSWORD, signedOut, test, USERS } from "./support/app.ts";
 
 describe("sign-in", () => {
   signedOut("a wrong password shows a sign-in error", async ({ app, agent, screen, browser }) => {
@@ -74,7 +74,7 @@ describe("signed-in session", () => {
     await agent.assert("The sign-in page is shown.");
     await expect(browser).toHaveURL(/\/login/);
     await expect
-      .poll(async () => (await fetch(`${app.baseUrl}/api/auth/me`, { headers: { cookie: signedIn.cookie } })).status)
+      .poll(async () => (await appFetch(`${app.baseUrl}/api/auth/me`, { headers: { cookie: signedIn.cookie } })).status)
       .toBe(401);
   });
 

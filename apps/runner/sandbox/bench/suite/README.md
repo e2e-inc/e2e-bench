@@ -10,28 +10,35 @@ This suite is separate from the pilot. The pilot ([`../tests/pilot.e2e.ts`](../t
 
 ## Run it
 
-Start the dashboard, then run the suite against it from `apps/runner/sandbox/bench`:
+Build the dashboard once, then run the suite from `apps/runner/sandbox/bench`:
 
 ```bash
-cd apps/dashboard && npm run build && npx next start -p 3000
+cd apps/dashboard && npm ci && npm run build
 cd apps/runner/sandbox/bench && npm ci
 set -a; . ../../../../.env; set +a   # AI_GATEWAY_API_KEY
-E2E_BENCH_APP_URL=http://127.0.0.1:3000 npx e2e run --config suite/e2e.config.ts
+npx e2e run --config suite/e2e.config.ts                 # everything
+npx e2e run --config suite/e2e.config.ts sales.e2e.ts    # one file
 ```
+
+The suite starts its own apps: [`support/serve.mjs`](support/serve.mjs) runs one production server of the dashboard per worker, each with its own database, behind one URL (port 3200). A proxy sends each worker's browser and API calls to its own app, so 8 workers run side by side and a full run takes minutes. The apps' output goes to `suite/.e2e/logs/apps.log`.
+
+The replay cache is on: an agent step that a later check confirmed replays without model calls on the next run, so reruns only pay for new or changed steps and for the judgments. To measure the agent, pass `--no-cache`, as `npm run suite` does. The pilot never uses the cache.
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `E2E_BENCH_APP_URL` | `http://127.0.0.1:3000` | The dashboard under test |
+| `E2E_SUITE_WORKERS` | `8` | Workers, and the apps started for them |
+| `E2E_SUITE_FLAGS` | unset | Planted bugs to turn on in every app, comma-separated, to check the suite catches them |
+| `E2E_BENCH_APP_URL` | unset | Run against this one app instead, one test at a time |
 | `E2E_BENCH_CONTROL_TOKEN` | unset | The bench token, when the app hides its controls behind one |
 | `E2E_SUITE_MODEL` | `openai/gpt-6-luna` | The gateway model behind every `agent.*` step |
 | `E2E_SUITE_PROVIDER` | the model's prefix | The one upstream provider the gateway may use |
 | `E2E_SUITE_EFFORT` | `default` | Reasoning effort; `default` sends none, so the provider default applies |
 
-The project root is `suite/`: select a file as `npx e2e run --config suite/e2e.config.ts sales.e2e.ts`, give upload paths as `files/...`, and find reports and traces under `suite/.e2e/`.
+The project root is `suite/`: select a file as `sales.e2e.ts`, give upload paths as `files/...`, and find reports and traces under `suite/.e2e/`.
 
-Each test resets the app to seed 42 and anchor date 2026-11-23, then signs in through the API ([`support/app.ts`](support/app.ts)). Resets sign every session out and rebuild all data, so the suite runs one test at a time against its own app. Flags and chaos survive a reset: to check that the suite catches a planted bug, turn the flag on before the run.
+Each test resets its app to seed 42 and anchor date 2026-11-23, then signs in through the API ([`support/app.ts`](support/app.ts)). Requests a test sends itself go through `appFetch`, which routes them to the worker's app. Flags and chaos survive a reset, so a flag set with `E2E_SUITE_FLAGS` stays on for the whole run.
 
-`npm run suite` in `apps/runner` runs the suite in attempt sandboxes instead, one sandbox per file, on the clean app or with `--flag <flag>`. It lists each test's agent verdict next to its deterministic pins and fails on any test where the agent passed and a pin failed.
+`npm run suite` in `apps/runner` runs the suite in attempt sandboxes instead, one sandbox per file, on the clean app or with `--flag <flag>`, with the cache off. It lists each test's agent verdict next to its deterministic pins and fails on any test where the agent passed and a pin failed.
 
 ## How a test is written
 

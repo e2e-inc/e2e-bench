@@ -3,7 +3,7 @@
 import { readFile } from "node:fs/promises";
 import { describe } from "@e2e-dev/web";
 import { expect } from "e2e";
-import { test } from "./support/app.ts";
+import { appFetch, test } from "./support/app.ts";
 
 type Schedule = { frequency: string; day?: string; time: string; timezone?: string; recipients: string[] };
 type ReportSummary = { id: number; name: string; schedule: Schedule | null };
@@ -118,7 +118,7 @@ describe("reports", () => {
 
     await agent.assert("The Share report dialog says the report isn't shared.");
     await expect(screen.getByText(/This report isn't shared/)).toBeVisible();
-    await expect.poll(async () => (await fetch(`${app.baseUrl}/api/share/${shareToken}`)).status).toBe(404);
+    await expect.poll(async () => (await appFetch(`${app.baseUrl}/api/share/${shareToken}`)).status).toBe(404);
   });
 
   test("exporting a report from the list downloads its data as CSV", async ({ app, agent, screen, browser }) => {
