@@ -54,15 +54,15 @@ export default async function Home() {
             <div data-reveal data-in className={`${CONTAINER} pt-e2e-80`}>
               <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench · {board.version} ]</p>
               <h1 className="type-h1 e2e-lines-reveal mt-e2e-20 max-w-[16ch] text-balance">
-                <span>which model tests</span>
-                <span>a web app best?</span>
+                <span>a benchmark for</span>
+                <span>browser testing.</span>
               </h1>
               <div className="mt-e2e-40 grid gap-e2e-40 lg:grid-cols-[1fr_auto] lg:items-end">
                 <p
                   className="type-body-l e2e-fade-up max-w-[640px] text-pretty text-e2e-neutral-400"
                   style={{ "--d": "100ms" } as React.CSSProperties}
                 >
-                  Models test a real web app with e2e. Half the runs hide a bug.
+                  We evaluate models on browser tests with and without bugs, measuring accuracy, cost, and speed.
                 </p>
                 <dl className="grid grid-cols-3 gap-e2e-20 lg:gap-e2e-40">
                   <Stat label="models" value={board.models.length} delay={150} />
@@ -78,7 +78,7 @@ export default async function Home() {
                 >
                   <p className="type-caption shrink-0 text-e2e-blue-300">[ sample data ]</p>
                   <p className="type-body-s text-e2e-neutral-400">
-                    Placeholder numbers. Real results replace them after the pilot.
+                    Sample data for preview only. Benchmark results will follow after the pilot.
                   </p>
                 </div>
               )}
@@ -92,14 +92,14 @@ export default async function Home() {
           <Section
             id="results"
             eyebrow="results"
-            title="the leaderboard."
+            title="model performance"
           >
             <Leaderboard models={board.models} />
           </Section>
 
           <Section
             eyebrow="mistakes"
-            title="where attempts go wrong."
+            title="errors by type"
           >
             <ErrorTypes models={board.models} />
           </Section>
@@ -107,7 +107,7 @@ export default async function Home() {
           {board.models.some((m) => m.sideTracking) && (
             <Section
               eyebrow="side-tracking"
-              title="how far agents wander."
+              title="agent efficiency"
             >
               <SideTracking models={board.models} />
             </Section>
@@ -116,18 +116,18 @@ export default async function Home() {
           <Section
             id="cases"
             eyebrow="cases"
-            title="results by case."
+            title="results by test case"
           >
             <CaseMatrix cases={board.cases} models={board.models} />
           </Section>
 
-          <Section id="method" eyebrow="method" title="how it's scored.">
+          <Section id="method" eyebrow="method" title="evaluation method">
             <div className="grid gap-e2e-40 md:grid-cols-2">
               <ul className="type-body-m flex flex-col gap-e2e-20 text-e2e-neutral-400">
                 {[
-                  "Each case runs once with a bug and once without. The agent can't tell which.",
-                  "A verdict counts only if the agent did the case's steps.",
-                  "Score is the mean of bugs caught and clean runs passed. Guessing scores 50%.",
+                  "Each test runs with and without a known bug. The agent receives the same instructions for both.",
+                  "A correct result requires completing the test's steps and reporting the expected pass or fail.",
+                  "The score averages the bug detection rate and the correct pass rate on clean tests, weighted equally.",
                 ].map((item, i) => (
                   <li
                     key={item}
@@ -140,8 +140,8 @@ export default async function Home() {
               </ul>
               <dl className="content-start border-t border-e2e-neutral-800">
                 {[
-                  ["cases", `${board.cases.length}, buggy and clean`],
-                  ["attempts", `${setup.attemptsPerVariant} per case and run, fresh sandbox each`],
+                  ["cases", `${board.cases.length}, with and without bugs`],
+                  ["attempts", `${setup.attemptsPerVariant} per case version and model, each in a fresh sandbox`],
                   [
                     "sandbox",
                     `${setup.sandbox.cpu} CPU cores, ${setup.sandbox.memoryGiB} GiB memory, ${setup.sandbox.diskGiB} GiB disk`,
@@ -167,17 +167,17 @@ export default async function Home() {
 
           <section className="border-t border-e2e-neutral-800">
             <div data-reveal className={`${CONTAINER} pt-e2e-120 pb-e2e-80`}>
-              <p className={`${EYEBROW} e2e-label-reveal`}>[ run it yourself ]</p>
+              <p className={`${EYEBROW} e2e-label-reveal`}>[ try e2e ]</p>
               <h2 className="type-h2 e2e-lines-reveal mt-e2e-20">
                 <span>test your app</span>
-                <span>the way they did.</span>
+                <span>with e2e.</span>
               </h2>
               <div className="mt-e2e-40 flex flex-col gap-e2e-40 md:flex-row md:items-end md:justify-between">
                 <p
                   className="type-body-l e2e-fade-up max-w-[520px] text-pretty text-e2e-neutral-400"
                   style={{ "--d": "80ms" } as React.CSSProperties}
                 >
-                  Write a test in plain words. An agent runs it in a real browser.
+                  Write tests in plain English. Run them in a real browser with the agent behind this benchmark.
                 </p>
                 <div className="e2e-fade-up flex flex-wrap items-center gap-e2e-20" style={{ "--d": "120ms" } as React.CSSProperties}>
                   <Command command="npx e2e init" />

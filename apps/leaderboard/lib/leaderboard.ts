@@ -154,7 +154,7 @@ export function seriesColors(models: ModelResult[]) {
 /** Metrics the chart's x axis can show. Lower is better for all of them. */
 export const X_METRICS = {
   costUsd: { label: "Cost", axis: "Average cost per attempt" },
-  timeSec: { label: "Time", axis: "Average wall-clock time per attempt" },
+  timeSec: { label: "Time", axis: "Average time per attempt" },
   tokens: { label: "Tokens", axis: "Average tokens per attempt" },
   steps: { label: "Steps", axis: "Average agent steps per attempt" },
 } as const;
