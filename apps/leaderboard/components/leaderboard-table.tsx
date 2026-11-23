@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { formatMetric, percent, rowId, seriesColors, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { formatMetric, percent, rowId, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 import { Hint } from "./hint";
 import { LabIcon } from "./lab-icon";
 
@@ -51,7 +51,6 @@ type Props = {
 export function LeaderboardTable({ models, metric, onMetricChange, highlighted, onHighlight }: Props) {
   const [sort, setSort] = useState<{ key: SortKey; best: boolean }>({ key: "score", best: true });
   const rank = new Map(models.map((m, i) => [m.id, i + 1]));
-  const colors = seriesColors(models);
   const sorted = [...models].sort((a, b) => {
     const diff = value(a, sort.key) - value(b, sort.key);
     const bestFirst = HIGHER_IS_BETTER.has(sort.key) ? -diff : diff;
@@ -144,7 +143,7 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
               </td>
               <td className="py-e2e-8 pr-e2e-20">
                 <div className="flex items-center gap-e2e-20">
-                  <LabIcon modelId={model.id} className="size-5" style={{ color: colors.get(model.id) }} />
+                  <LabIcon modelId={model.id} className="size-5 text-e2e-blank" />
                   <div>
                     <div className="type-body-m whitespace-nowrap">{model.name}</div>
                     <div className="type-caption mt-e2e-4 text-e2e-neutral-500">{model.provider}</div>
