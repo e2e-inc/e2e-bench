@@ -7,7 +7,9 @@
   "scripts": {
     "smoke": "node --env-file-if-exists=../../.env scripts/smoke.ts",
     "typecheck": "tsc",
-    "image:local": "node scripts/build-image-local.ts"
+    "image:local": "node scripts/build-image-local.ts",
+    "pilot": "node --env-file-if-exists=../../.env scripts/pilot.ts",
+    "summarize": "node scripts/summarize.ts"
   },
   "engines": {
     "node": ">=24"
