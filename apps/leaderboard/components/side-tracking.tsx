@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { percent, seriesColors, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
+import { percent, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
 import { InfoTip } from "./hint";
 import { Segmented } from "./segmented";
 import { META } from "./ui";
@@ -44,7 +44,6 @@ const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap";
 export function SideTracking({ models }: { models: ModelResult[] }) {
   const [group, setGroup] = useState<Group>("all");
   const rows = models.filter((m) => m.sideTracking);
-  const colors = seriesColors(models);
 
   return (
     <div>
@@ -81,7 +80,7 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
                 >
                   <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">
                     <span className="flex items-center gap-e2e-8">
-                      <LabIcon modelId={model.id} className="size-4" style={{ color: colors.get(model.id) }} />
+                      <LabIcon modelId={model.id} className="size-4 text-e2e-blank" />
                       {model.name}
                     </span>
                   </td>
