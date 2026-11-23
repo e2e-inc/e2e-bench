@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { percent, rowId, type ModelResult } from "@/lib/leaderboard";
+import { bestPerModel, percent, rowId, type ModelResult } from "@/lib/leaderboard";
 import { LabIcon } from "./lab-icon";
 import { CARD_WIDTH, ModelCard } from "./model-card";
 import { mountField, type FieldShape } from "./motion/field";
@@ -17,12 +17,13 @@ const NAMED_WIDTH = 120;
 const CARD_GAP = 8;
 
 /**
- * The leaderboard as a raster: one column of scan lines per model, as tall as its score, rising
- * from a floor that runs the full width of the page. The leader's column gets a Pass line.
- * Hovering a column, or focusing its label, opens the model's card; clicking either goes to its
- * row in the table.
+ * The leaderboard as a raster: one column of scan lines per model, at its best reasoning effort, as
+ * tall as its score, rising from a floor that runs the full width of the page. The leader's column
+ * gets a Pass line. Hovering a column, or focusing its label, opens the model's card; clicking
+ * either goes to its row in the table.
  */
-export function ScoreField({ models, className = "" }: { models: ModelResult[]; className?: string }) {
+export function ScoreField({ models: all, className = "" }: { models: ModelResult[]; className?: string }) {
+  const models = bestPerModel(all);
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const region = useRef<HTMLDivElement>(null);
@@ -157,7 +158,7 @@ export function ScoreField({ models, className = "" }: { models: ModelResult[]; 
                 transition: "left 250ms var(--ease-e2e-expo-out)",
               }}
             >
-              <ModelCard model={models[active]} models={models} />
+              <ModelCard model={models[active]} models={models} all={all} />
             </div>
           )}
         </div>

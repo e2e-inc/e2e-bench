@@ -35,6 +35,8 @@ const DIM_POINT = "var(--color-e2e-neutral-600)";
 
 type Props = {
   models: ModelResult[];
+  /** Every row, when `models` is a subset, so each model keeps its colour. */
+  all?: ModelResult[];
   metric: XMetric;
   highlighted: string | null;
   onHighlight: (id: string | null) => void;
@@ -49,7 +51,7 @@ type XY = { x: SpringValue<number>; y: SpringValue<number> };
  * Every point is a spring, and the lines are drawn through the springs, so switching the metric
  * glides points and lines together.
  */
-export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) {
+export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
   const entered = useEntered(ref);
@@ -68,7 +70,7 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
   const y = (value: number) => yScale(value) ?? 0;
   const yTicks = range(yMin, yMax, yStep);
 
-  const families = groupFamilies(models);
+  const families = groupFamilies(models, all);
   const points: Point[] = families.flatMap((family) =>
     family.models.map((m) => ({ model: m, family, px: x(m.perAttempt[metric]), py: y(m.score.value) })),
   );

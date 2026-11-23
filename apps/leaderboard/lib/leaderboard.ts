@@ -115,15 +115,19 @@ export type Family = {
 
 export const familyKey = (model: ModelResult) => model.id.split(":")[0];
 
-/** Groups rows by model, in the order their best row appears, so the leading model gets the first colour. */
-export function families(models: ModelResult[]): Family[] {
+/**
+ * Groups rows by model, in the order their best row appears, so the leading model gets the first colour.
+ * Pass every row as `all` when grouping a subset, so each model keeps the colour it has on the full board.
+ */
+export function families(models: ModelResult[], all?: ModelResult[]): Family[] {
+  const series = all ? new Map(families(all).map((f) => [f.key, f.series])) : null;
   const byKey = new Map<string, Family>();
   for (const model of models) {
     const key = familyKey(model);
     const family = byKey.get(key) ?? {
       key,
       name: model.name.replace(` (${model.reasoningEffort})`, ""),
-      series: byKey.size,
+      series: series?.get(key) ?? byKey.size,
       models: [],
     };
     family.models.push(model);
@@ -132,6 +136,18 @@ export function families(models: ModelResult[]): Family[] {
   const rank = (effort: string) => (EFFORTS.includes(effort) ? EFFORTS.indexOf(effort) : EFFORTS.length);
   for (const family of byKey.values()) family.models.sort((a, b) => rank(a.reasoningEffort) - rank(b.reasoningEffort));
   return [...byKey.values()];
+}
+
+/**
+ * Each model's best row: its top score, and the cheapest effort among ties. Ordered by score, then
+ * by cost, so the list reads as a leaderboard of models rather than of efforts.
+ */
+export function bestPerModel(models: ModelResult[]): ModelResult[] {
+  const better = (a: ModelResult, b: ModelResult) =>
+    b.score.value - a.score.value || a.perAttempt.costUsd - b.perAttempt.costUsd;
+  return families(models)
+    .map((family) => [...family.models].sort(better)[0])
+    .sort(better);
 }
 
 /**

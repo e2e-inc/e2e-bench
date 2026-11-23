@@ -1,4 +1,7 @@
+"use client";
+
 import { percent, type ModelResult } from "@/lib/leaderboard";
+import { EffortsToggle, useShownModels } from "./efforts";
 import { Hint, InfoTip } from "./hint";
 import { LabIcon } from "./lab-icon";
 import { META } from "./ui";
@@ -21,18 +24,22 @@ const KINDS = [
 ] as const;
 
 /** Share of all attempts that went wrong, split by why. */
-export function ErrorTypes({ models }: { models: ModelResult[] }) {
+export function ErrorTypes({ models: all }: { models: ModelResult[] }) {
+  const models = useShownModels(all);
   const max = Math.max(...models.map((m) => wrong(m) / m.attempts.total));
   return (
     <div>
-      <ul className={`${META} mb-e2e-20 flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
+      <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
+        <EffortsToggle />
+        <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
         {KINDS.map((kind) => (
           <li key={kind.key} className="flex items-center gap-e2e-8">
             <span className={`size-2 ${kind.color}`} />
             <InfoTip content={kind.hint}>{kind.label}</InfoTip>
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
       <div className="border-t border-e2e-neutral-800">
         {models.map((model, i) => (
           <div
