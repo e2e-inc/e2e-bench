@@ -17,18 +17,18 @@ type Group = (typeof GROUPS)[number]["key"];
 const COLUMNS: { label: string; hint: string; cell: (t: Tracking) => React.ReactNode }[] = [
   {
     label: "went off-path",
-    hint: "Attempts that opened at least one page the case doesn't need",
+    hint: "Attempts that opened a page the case doesn't need",
     cell: (t) => percent(t.offPathShare, 0),
   },
   { label: "off-path pages", hint: "Distinct off-path pages per attempt", cell: (t) => <Median spread={t.offPathPages} /> },
   {
     label: "extra actions",
-    hint: "Actions beyond a scripted run of the case. Below zero means fewer.",
+    hint: "Actions beyond the scripted run. Below zero means fewer.",
     cell: (t) => <Median spread={t.extraActions} signed />,
   },
   {
     label: "extra calls",
-    hint: "Model calls beyond the scripted run's reference. Below zero means the agent batched actions.",
+    hint: "Model calls beyond the scripted run. Below zero means batched actions.",
     cell: (t) => <Median spread={t.extraModelCalls} signed />,
   },
   {

@@ -47,8 +47,8 @@ export function Leaderboard({ models }: { models: ModelResult[] }) {
         </div>
         <ScoreChart models={models} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
         <figcaption className="type-body-s mt-e2e-8 text-e2e-neutral-500">
-          Each line joins one model&apos;s reasoning efforts, from least to most. Hover a point for its effort.
-          The dotted line joins models that no other model beats on both score and{" "}
+          Each line is one model, from least to most reasoning effort. The dotted line joins models no other model
+          beats on both score and{" "}
           {X_METRICS[metric].label.toLowerCase()}.
         </figcaption>
       </figure>

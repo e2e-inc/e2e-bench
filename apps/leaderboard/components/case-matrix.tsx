@@ -9,7 +9,7 @@ import { LabIcon } from "./lab-icon";
 
 const VARIANTS = {
   buggy: { label: "buggy runs", caption: "How often each model caught the bug." },
-  clean: { label: "clean runs", caption: "How often each model passed the case with no bug." },
+  clean: { label: "clean runs", caption: "How often each model passed the clean app." },
 } as const;
 
 type Variant = keyof typeof VARIANTS;
