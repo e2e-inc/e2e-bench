@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Leaderboard } from "./leaderboard";
 
-/** results/ at the repo root. `next dev` and `next build` run from apps/site. */
+/** results/ at the repo root. `next dev` and `next build` run from apps/leaderboard. */
 export const RESULTS_FILE = path.join(process.cwd(), "../../results/leaderboard.json");
 
 export async function loadLeaderboard(): Promise<Leaderboard> {

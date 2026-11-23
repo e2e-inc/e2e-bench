@@ -1,4 +1,4 @@
-# e2e bench site
+# e2e bench leaderboard
 
 The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../../results/leaderboard.json) at build time and renders a static page:
 
