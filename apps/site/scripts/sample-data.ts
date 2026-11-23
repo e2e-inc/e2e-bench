@@ -124,16 +124,16 @@ const cases = FLAGS.map((flag) => ({
 const difficulty = new Map(cases.map((c) => [c.id, random() * 0.4 - 0.25]));
 
 const models: ModelResult[] = MODELS.map((model) => {
-  const errors = { missedBug: 0, falseAlarm: 0, skippedSteps: 0, noVerdict: 0 };
+  const errors = { falsePass: 0, falseFail: 0, unsupported: 0, noVerdict: 0 };
   const buggyTotal: Tally = { correct: 0, attempts: 0 };
   const cleanTotal: Tally = { correct: 0, attempts: 0 };
   const perCase: ModelResult["cases"] = {};
 
   // Returns whether the attempt counts as correct, and records why it doesn't.
-  const attempt = (chance: number, wrongVerdict: "missedBug" | "falseAlarm") => {
+  const attempt = (chance: number, wrongVerdict: "falsePass" | "falseFail") => {
     if (random() < 0.03) return (void errors.noVerdict++, false);
     if (random() >= chance) return (void errors[wrongVerdict]++, false);
-    if (random() < 0.04) return (void errors.skippedSteps++, false);
+    if (random() < 0.04) return (void errors.unsupported++, false);
     return true;
   };
 
@@ -141,8 +141,8 @@ const models: ModelResult[] = MODELS.map((model) => {
     const buggy: Tally = { correct: 0, attempts: ATTEMPTS_PER_VARIANT };
     const clean: Tally = { correct: 0, attempts: ATTEMPTS_PER_VARIANT };
     for (let i = 0; i < ATTEMPTS_PER_VARIANT; i++) {
-      if (attempt(Math.min(0.98, model.catch + difficulty.get(c.id)!), "missedBug")) buggy.correct++;
-      if (attempt(model.clean, "falseAlarm")) clean.correct++;
+      if (attempt(Math.min(0.98, model.catch + difficulty.get(c.id)!), "falsePass")) buggy.correct++;
+      if (attempt(model.clean, "falseFail")) clean.correct++;
     }
     perCase[c.id] = { buggy, clean };
     buggyTotal.correct += buggy.correct;
