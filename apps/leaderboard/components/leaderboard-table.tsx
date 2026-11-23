@@ -11,7 +11,7 @@ const COLUMNS: { key: SortKey; label: string; hint: string }[] = [
   {
     key: "score",
     label: "score",
-    hint: "Balanced accuracy: the mean of bugs caught and clean runs passed. 50% is chance.",
+    hint: "Mean of bugs caught and clean runs passed. 50% is chance.",
   },
   {
     key: "bugsCaught",

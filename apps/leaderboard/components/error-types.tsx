@@ -9,7 +9,7 @@ const KINDS = [
   {
     key: "unsupported",
     label: "skipped steps",
-    hint: "Right verdict, but the agent didn't do the required steps",
+    hint: "Right verdict without the required steps",
     color: "bg-e2e-blue-200",
   },
   {
