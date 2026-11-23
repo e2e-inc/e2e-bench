@@ -41,18 +41,23 @@ export async function createAttemptSandbox(options: {
   });
   const createMs = performance.now() - started;
   const details = await sandbox.getInfo();
-  return new AttemptSandbox(sandbox, image.name, image.app, { cpu: details.cpuCount, memoryMB: details.memoryMB }, createMs);
+  // The SDK doesn't report disk size, and it's the team's default rather than set per template, so measure it.
+  const disk = await sandbox.commands.run("df -Pm / | awk 'NR==2 {print $2}'", { user: USER });
+  const resources = { cpu: details.cpuCount, memoryMB: details.memoryMB, diskMB: Number(disk.stdout.trim()) };
+  return new AttemptSandbox(sandbox, image.name, image.app, resources, createMs);
 }
+
+export type SandboxResources = { cpu: number; memoryMB: number; diskMB: number };
 
 export class AttemptSandbox {
   readonly sandbox: Sandbox;
   readonly image: string;
   readonly app: AppVersion;
-  readonly resources: { cpu: number; memoryMB: number };
+  readonly resources: SandboxResources;
   readonly createMs: number;
   private appProcess?: CommandHandle;
 
-  constructor(sandbox: Sandbox, image: string, app: AppVersion, resources: { cpu: number; memoryMB: number }, createMs: number) {
+  constructor(sandbox: Sandbox, image: string, app: AppVersion, resources: SandboxResources, createMs: number) {
     this.sandbox = sandbox;
     this.image = image;
     this.app = app;

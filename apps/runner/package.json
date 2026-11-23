@@ -9,7 +9,8 @@
     "typecheck": "tsc",
     "image:local": "node scripts/build-image-local.ts",
     "pilot": "node --env-file-if-exists=../../.env scripts/pilot.ts",
-    "summarize": "node scripts/summarize.ts"
+    "summarize": "node scripts/summarize.ts",
+    "leaderboard": "node scripts/leaderboard.ts"
   },
   "engines": {
     "node": ">=24"
