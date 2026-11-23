@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
 import { META, SEGMENTS, segment } from "./ui";
+import { LabIcon } from "./lab-icon";
 
 const VARIANTS = {
   buggy: { label: "buggy runs", caption: "How often each model caught the bug." },
@@ -64,6 +65,7 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                   key={model.id}
                   className="type-body-s px-e2e-4 pb-e2e-8 align-bottom font-normal text-e2e-neutral-400"
                 >
+                  <LabIcon modelId={model.id} className="mx-auto mb-e2e-8 size-4" />
                   {model.name}
                 </th>
               ))}

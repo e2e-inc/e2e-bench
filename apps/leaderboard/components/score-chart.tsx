@@ -9,6 +9,7 @@ import {
   type ModelResult,
   type XMetric,
 } from "@/lib/leaderboard";
+import { LabIcon } from "./lab-icon";
 
 const MARGIN = { top: 40, right: 28, bottom: 64, left: 52 };
 const LABEL_HEIGHT = 16;
@@ -278,7 +279,10 @@ function Tooltip({
         transition: "top 500ms var(--ease-e2e-expo-out), left 500ms var(--ease-e2e-expo-out)",
       }}
     >
-      <div className="type-body-m">{model.name}</div>
+      <div className="type-body-m flex items-center gap-e2e-8">
+        <LabIcon modelId={model.id} className="size-4" />
+        {model.name}
+      </div>
       <div className="type-code-s mb-e2e-8 text-e2e-neutral-500">{model.id}</div>
       <dl className="type-body-s grid grid-cols-[1fr_auto] gap-x-e2e-20 gap-y-e2e-4 border-t border-e2e-neutral-800 pt-e2e-8">
         {rows.map(([label, value, current]) => (

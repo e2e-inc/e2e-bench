@@ -1,5 +1,6 @@
 import { percent, type ModelResult } from "@/lib/leaderboard";
 import { META } from "./ui";
+import { LabIcon } from "./lab-icon";
 
 const KINDS = [
   { key: "falsePass", label: "missed bug", hint: "Buggy run, final assert passed", color: "bg-e2e-fail" },
@@ -38,7 +39,10 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
             style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
             className="reveal-row grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
           >
-            <div className="type-body-s truncate">{model.name}</div>
+            <div className="type-body-s flex min-w-0 items-center gap-e2e-8">
+              <LabIcon modelId={model.id} className="size-4 text-e2e-neutral-400" />
+              <span className="truncate">{model.name}</span>
+            </div>
             <div
               className="reveal-grow flex h-5 gap-px"
               style={

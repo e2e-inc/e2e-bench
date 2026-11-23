@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { percent, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
 import { META, SEGMENTS, segment } from "./ui";
+import { LabIcon } from "./lab-icon";
 
 const GROUPS = [
   { key: "all", label: "all" },
@@ -76,7 +77,12 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
                   className="reveal-row border-b border-e2e-neutral-800"
                   style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
                 >
-                  <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">{model.name}</td>
+                  <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">
+                    <span className="flex items-center gap-e2e-8">
+                      <LabIcon modelId={model.id} className="size-4 text-e2e-neutral-400" />
+                      {model.name}
+                    </span>
+                  </td>
                   <td className={`${CELL} text-e2e-neutral-500`}>{tracking?.attempts ?? 0}</td>
                   {COLUMNS.map((col) => (
                     <td key={col.label} className={`${CELL} text-e2e-neutral-300`}>

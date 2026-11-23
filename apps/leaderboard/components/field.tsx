@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { percent } from "@/lib/leaderboard";
+import { LabIcon } from "./lab-icon";
 import { mountField, type FieldShape } from "./motion/field";
 import { CONTAINER } from "./ui";
 
@@ -94,11 +95,12 @@ export function ScoreField({ models, className = "" }: { models: Column[]; class
                   )}
                   {pitch >= NAMED_WIDTH && (
                     <span
-                      className={`type-body-s block truncate transition-colors duration-(--duration-e2e-hover) ease-e2e-expo-out ${
+                      className={`type-body-s flex items-center gap-e2e-8 transition-colors duration-(--duration-e2e-hover) ease-e2e-expo-out ${
                         hovered === i ? "text-e2e-blank" : "text-e2e-neutral-500"
                       }`}
                     >
-                      {model.name}
+                      <LabIcon modelId={model.id} className="size-4" />
+                      <span className="truncate">{model.name}</span>
                     </span>
                   )}
                 </li>

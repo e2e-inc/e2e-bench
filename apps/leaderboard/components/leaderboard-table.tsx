@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { formatMetric, percent, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { LabIcon } from "./lab-icon";
 
 type SortKey = "score" | "bugsCaught" | "cleanPassed" | XMetric;
 
@@ -135,8 +136,16 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                 {String(rank.get(model.id)).padStart(2, "0")}
               </td>
               <td className="py-e2e-8 pr-e2e-20">
-                <div className="type-body-m whitespace-nowrap">{model.name}</div>
-                <div className="type-caption mt-e2e-4 text-e2e-neutral-500">{model.provider}</div>
+                <div className="flex items-center gap-e2e-20">
+                  <LabIcon
+                    modelId={model.id}
+                    className={`size-5 transition-colors ${highlighted === model.id ? "text-e2e-blank" : "text-e2e-neutral-400"}`}
+                  />
+                  <div>
+                    <div className="type-body-m whitespace-nowrap">{model.name}</div>
+                    <div className="type-caption mt-e2e-4 text-e2e-neutral-500">{model.provider}</div>
+                  </div>
+                </div>
               </td>
               <td className={CELL}>
                 <div className="flex items-center justify-end gap-e2e-20">
