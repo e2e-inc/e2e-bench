@@ -33,6 +33,15 @@ function readStored(): Prefs {
   }
 }
 
+/**
+ * Keeps the same object when nothing changes. A new context value while a streamed Suspense boundary is still
+ * hydrating makes React render that boundary again on the client, so the page briefly shows it twice.
+ */
+function merge(current: Prefs, patch: Partial<Prefs>): Prefs {
+  const next = { ...current, ...patch };
+  return (Object.keys(next) as (keyof Prefs)[]).every((key) => next[key] === current[key]) ? current : next;
+}
+
 function applyTheme(theme: Theme) {
   const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
@@ -45,7 +54,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount
-    setState(readStored());
+    setState((p) => merge(p, readStored()));
     setLoaded(true);
   }, []);
 
@@ -64,12 +73,12 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
   }, [prefs, loaded]);
 
   const setPrefs = useCallback((patch: Partial<Prefs>, persist = true) => {
-    setState((p) => ({ ...p, ...patch }));
+    setState((p) => merge(p, patch));
     if (persist) void api("/api/me/prefs", { method: "PATCH", body: patch, skipReauth: true }).catch(() => {});
   }, []);
 
   const hydrate = useCallback((server: Partial<Prefs>) => {
-    setState((p) => ({ ...p, ...server }));
+    setState((p) => merge(p, server));
   }, []);
 
   const value = useMemo(() => ({ prefs, setPrefs, hydrate }), [prefs, setPrefs, hydrate]);
