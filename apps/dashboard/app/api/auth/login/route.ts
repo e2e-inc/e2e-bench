@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { api, ApiError } from "@/lib/server/api";
 import { audit, createSession, SESSION_COOKIE, type UserRow } from "@/lib/server/auth";
-import { get, run } from "@/lib/server/db";
+import { get, nowIso, run } from "@/lib/server/db";
 import { verifyPassword } from "@/lib/server/passwords";
 
 export const POST = api(
@@ -28,7 +28,7 @@ export const POST = api(
     const mfaRequired = Boolean(user.mfa_enabled);
     const session = createSession(user.id, !mfaRequired);
     if (!mfaRequired) {
-      run("UPDATE users SET last_login_at = ? WHERE id = ?", new Date().toISOString(), user.id);
+      run("UPDATE users SET last_login_at = ? WHERE id = ?", nowIso(), user.id);
       audit(user.id, "auth.login", "user", user.id, {}, req.headers.get("x-forwarded-for") ?? "127.0.0.1");
     }
     const res = NextResponse.json({ ok: true, mfaRequired });

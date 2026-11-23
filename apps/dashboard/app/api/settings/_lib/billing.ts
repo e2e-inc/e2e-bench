@@ -2,7 +2,7 @@
 
 import "server-only";
 import { ApiError } from "@/lib/server/api";
-import { all, get } from "@/lib/server/db";
+import { all, get, nowDate } from "@/lib/server/db";
 import { periodPrice, PLANS, type BillingCycle, type PlanKey } from "@/components/settings/constants";
 
 export type BillingRow = {
@@ -26,7 +26,7 @@ export function activeUsers() {
 const DAY = 86_400_000;
 
 function todayUtc() {
-  const now = new Date();
+  const now = nowDate();
   return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 }
 

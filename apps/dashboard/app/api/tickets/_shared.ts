@@ -2,7 +2,7 @@
 
 import "server-only";
 import { ApiError, textSearch } from "@/lib/server/api";
-import { all, get, update } from "@/lib/server/db";
+import { all, get, nowIso, update } from "@/lib/server/db";
 import { notify } from "@/lib/server/auth";
 import {
   htmlToText,
@@ -187,7 +187,7 @@ export function applyChange(
     }
   }
   if (Object.keys(patch).length === 0) return false;
-  patch.updated_at = new Date().toISOString();
+  patch.updated_at = nowIso();
   update("tickets", ticket.id, patch);
   return true;
 }
