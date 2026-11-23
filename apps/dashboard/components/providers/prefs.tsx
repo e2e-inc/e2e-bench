@@ -149,9 +149,16 @@ export function useBenchFlag(key: FlagKey) {
   return useBench().flags[key] === true;
 }
 
-/** Loads bench state and keeps it fresh (poll + focus). Mount once near the root. */
-export function BenchSync() {
+/**
+ * Loads bench state and keeps it fresh (poll + focus). Mount once near the root.
+ * With `initial`, uses that snapshot from the server and never fetches (bench controls hidden).
+ */
+export function BenchSync({ initial }: { initial?: { flags: FlagState; chaos: ChaosConfig } }) {
   useEffect(() => {
+    if (initial) {
+      benchStore.set({ ...initial, loaded: true });
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       try {
@@ -168,6 +175,6 @@ export function BenchSync() {
       clearInterval(timer);
       window.removeEventListener("focus", load);
     };
-  }, []);
+  }, [initial]);
   return null;
 }

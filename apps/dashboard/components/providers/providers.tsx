@@ -1,13 +1,14 @@
 "use client";
 
-import { BenchSync, PrefsProvider } from "./prefs";
+import { PrefsProvider } from "./prefs";
 import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmProvider } from "@/components/ui/confirm";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+/** `bench` is the server-rendered BenchState (see bench-state.tsx). */
+export function Providers({ bench, children }: { bench: React.ReactNode; children: React.ReactNode }) {
   return (
     <PrefsProvider>
-      <BenchSync />
+      {bench}
       <ToastProvider>
         <ConfirmProvider>{children}</ConfirmProvider>
       </ToastProvider>

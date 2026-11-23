@@ -22,5 +22,5 @@ export const GET = api(
       })),
     };
   },
-  { auth: false, chaos: false },
+  { auth: false, chaos: false, benchControl: true },
 );

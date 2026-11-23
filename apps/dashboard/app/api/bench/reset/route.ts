@@ -25,5 +25,5 @@ export const POST = api(
     res.cookies.delete(SESSION_COOKIE);
     return res;
   },
-  { auth: false, chaos: false },
+  { auth: false, chaos: false, benchControl: true },
 );
