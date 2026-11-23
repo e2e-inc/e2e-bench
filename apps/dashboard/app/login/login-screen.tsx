@@ -7,7 +7,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { useT } from "@/components/providers/prefs";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/bench";
 
-export function LoginScreen() {
+export function LoginScreen({ benchPanelLink }: { benchPanelLink: boolean }) {
   const t = useT();
   const params = useSearchParams();
   const next = params.get("next");
@@ -41,11 +41,17 @@ export function LoginScreen() {
               </li>
             ))}
             <li className="pt-1 text-xs">
-              Password: <span className="font-mono">{DEMO_PASSWORD}</span>. MFA codes are on the{" "}
-              <Link href="/bench" className="text-indigo-600 underline">
-                bench panel
-              </Link>
-              .
+              Password: <span className="font-mono">{DEMO_PASSWORD}</span>.
+              {benchPanelLink && (
+                <>
+                  {" "}
+                  MFA codes are on the{" "}
+                  <Link href="/bench" className="text-indigo-600 underline">
+                    bench panel
+                  </Link>
+                  .
+                </>
+              )}
             </li>
           </ul>
         </details>

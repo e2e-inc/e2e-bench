@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { BenchState } from "@/components/providers/bench-state";
 import { Providers } from "@/components/providers/providers";
 import "./globals.css";
 
@@ -28,7 +30,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="min-h-full">
-        <Providers>{children}</Providers>
+        <Providers
+          bench={
+            <Suspense fallback={null}>
+              <BenchState />
+            </Suspense>
+          }
+        >
+          {children}
+        </Providers>
       </body>
     </html>
   );

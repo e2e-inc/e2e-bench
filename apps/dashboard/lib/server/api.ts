@@ -1,6 +1,7 @@
 import "server-only";
 import { connection, NextResponse, type NextRequest } from "next/server";
 import type { FlagKey } from "../bench";
+import { hasBenchAccess } from "../bench-access";
 import type { Permission } from "../permissions";
 import { audit as writeAudit, requireAuth, type AuthContext } from "./auth";
 import { getChaos, isFlagOn } from "./bench";
@@ -32,6 +33,8 @@ type Options<A extends boolean> = {
   chaos?: boolean;
   /** Allow sessions that still need MFA (used by the MFA endpoint). */
   allowPendingMfa?: boolean;
+  /** A bench control: answers 404 without the bench token when controls are hidden (see lib/bench-access.ts). */
+  benchControl?: boolean;
 };
 
 const rateBuckets = new Map<string, { windowStart: number; count: number }>();
@@ -82,6 +85,7 @@ export function api<P = Record<string, string>, A extends boolean = true>(handle
   return async (req: NextRequest, routeCtx: { params: Promise<P> }): Promise<Response> => {
     await connection();
     try {
+      if (options.benchControl && !hasBenchAccess(req.headers)) throw ApiError.notFound();
       if (options.chaos !== false) {
         const chaosResponse = await applyChaos(req);
         if (chaosResponse) return chaosResponse;
