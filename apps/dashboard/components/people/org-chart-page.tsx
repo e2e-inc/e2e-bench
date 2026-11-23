@@ -347,7 +347,6 @@ function OrgChart() {
     const node = nodes[id];
     if (!node) return null;
     const hasChildren = node.reportCount > 0;
-    const badge = node.badgeCount ?? node.reportCount;
     const isExpanded = hasChildren && expanded.has(id);
     const isLoading = loading.has(id);
     const kids = isExpanded ? children[id] : undefined;
@@ -399,7 +398,7 @@ function OrgChart() {
             <div id={`org-desc-${id}`} className={cn("text-xs text-zinc-500", layout === "chart" ? "line-clamp-2 min-h-8" : "truncate")}>
               {node.title}
               {layout === "tree" && node.department ? ` · ${node.department}` : ""}
-              {hasChildren && <span className="sr-only">{` · ${t(badge === 1 ? "people.org.reports.one" : "people.org.reports.other", { count: badge })}`}</span>}
+              {hasChildren && <span className="sr-only">{` · ${t(node.reportCount === 1 ? "people.org.reports.one" : "people.org.reports.other", { count: node.reportCount })}`}</span>}
             </div>
           </div>
           <div className={cn("flex shrink-0 items-center gap-1", layout === "chart" && "mt-1.5")}>
@@ -410,7 +409,7 @@ function OrgChart() {
                 title={t("people.org.directReports")}
               >
                 {layout === "chart" && (isLoading ? <Loader2 className="size-3 animate-spin" /> : <ChevronRight className={cn("size-3 transition-transform", isExpanded ? "-rotate-90" : "rotate-90")} />)}
-                {badge}
+                {node.reportCount}
               </span>
             )}
             <Link

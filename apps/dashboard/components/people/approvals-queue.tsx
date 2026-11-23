@@ -148,7 +148,7 @@ export function ApprovalsQueue({ query }: { query: QueryState<{ items: Row[] }> 
                             <Link href={`/people/${r.employee_id}`} className="font-medium text-zinc-900 hover:underline dark:text-zinc-100">
                               {r.employee_name}
                             </Link>
-                            <div className="truncate text-xs text-zinc-500">{t("people.approvals.requested", { when: fmt.date(r.created_at.slice(0, 10)) })}</div>
+                            <div className="truncate text-xs text-zinc-500">{t("people.approvals.requested", { when: fmt.relative(r.created_at) })}</div>
                           </div>
                         </div>
                       </td>

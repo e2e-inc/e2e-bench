@@ -17,7 +17,7 @@ function wrongStatus(inv: InvoiceRow, action: string) {
  * POST /api/invoices/:id/:action
  */
 export const POST = api<{ id: string; action: string }>(
-  async ({ params, body, auth, audit, require, flag }) => {
+  async ({ params, body, auth, audit, require }) => {
     const inv = loadInvoice(params.id);
     const input = await body<Input>();
     const now = nowIso();
@@ -41,7 +41,7 @@ export const POST = api<{ id: string; action: string }>(
         const note = str(input.note) || null;
         const required = approvalsRequired(inv);
         if (!inv.approved_by) {
-          const final = required === 1 || flag("large_approval_single_step");
+          const final = required === 1;
           run(
             `UPDATE invoices SET approved_by = ?, approved_at = ?, status = ?, updated_at = ? WHERE id = ?`,
             me,
