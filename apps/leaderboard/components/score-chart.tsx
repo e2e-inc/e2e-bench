@@ -5,7 +5,6 @@ import {
   formatMetric,
   formatTick,
   percent,
-  providerColor,
   X_METRICS,
   type ModelResult,
   type XMetric,
@@ -15,7 +14,7 @@ const MARGIN = { top: 40, right: 28, bottom: 64, left: 52 };
 const LABEL_HEIGHT = 16;
 const CHAR_WIDTH = 7;
 const TOOLTIP_WIDTH = 256;
-const EASE = "600ms cubic-bezier(0.4, 0, 0.2, 1)";
+const EASE = "600ms var(--ease-e2e-expo-out)";
 
 type Props = {
   models: ModelResult[];
@@ -53,29 +52,29 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
           height={height}
           role="img"
           aria-label={`Score by ${X_METRICS[metric].axis.toLowerCase()}`}
-          className="block overflow-visible font-sans"
+          className="block overflow-visible font-cassette-mono"
           onPointerLeave={() => onHighlight(null)}
         >
-          <text x={MARGIN.left} y={18} className="fill-zinc-500 text-[13px] dark:fill-zinc-400">
-            Score (balanced accuracy)
+          <text x={MARGIN.left} y={18} className="fill-e2e-neutral-400 text-[12px] tracking-[0.04em]">
+            score (balanced accuracy)
           </text>
           <text
             x={width - MARGIN.right}
             y={18}
             textAnchor="end"
-            className="fill-zinc-400 text-[13px] dark:fill-zinc-500"
+            className="fill-e2e-pass text-[12px] tracking-[0.04em]"
           >
-            Better ↗
+            [ better ↗ ]
           </text>
 
           {yTicks.map((tick) => (
             <g key={`y${tick}`} transform={`translate(0 ${y(tick)})`}>
-              <line x1={MARGIN.left} x2={width - MARGIN.right} className="stroke-zinc-200 dark:stroke-zinc-800" />
+              <line x1={MARGIN.left} x2={width - MARGIN.right} className="stroke-e2e-neutral-800" />
               <text
                 x={MARGIN.left - 10}
                 dy="0.32em"
                 textAnchor="end"
-                className="fill-zinc-500 text-[12px] tabular-nums"
+                className="fill-e2e-neutral-500 text-[12px] tabular-nums"
               >
                 {percent(tick, 0)}
               </text>
@@ -83,18 +82,18 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
           ))}
           {xTicks.map((tick) => (
             <g key={`x${metric}${tick}`} style={{ transform: `translateX(${x(tick)}px)` }}>
-              <line y1={MARGIN.top} y2={height - MARGIN.bottom} className="stroke-zinc-100 dark:stroke-zinc-900" />
+              <line y1={MARGIN.top} y2={height - MARGIN.bottom} className="stroke-e2e-neutral-800" strokeDasharray="1 3" />
               <text
                 y={height - MARGIN.bottom + 22}
                 textAnchor="middle"
-                className="fill-zinc-500 text-[12px] tabular-nums"
+                className="fill-e2e-neutral-500 text-[12px] tabular-nums"
               >
                 {formatTick(metric, tick)}
               </text>
             </g>
           ))}
-          <text x={MARGIN.left + plot.w / 2} y={height - 14} textAnchor="middle" className="fill-zinc-500 text-[13px]">
-            {X_METRICS[metric].axis}
+          <text x={MARGIN.left + plot.w / 2} y={height - 14} textAnchor="middle" className="fill-e2e-neutral-400 text-[12px] tracking-[0.04em]">
+            {X_METRICS[metric].axis.toLowerCase()}
           </text>
 
           {yMin <= 0.5 && (
@@ -103,9 +102,9 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
                 x1={MARGIN.left}
                 x2={width - MARGIN.right}
                 strokeDasharray="4 4"
-                className="stroke-zinc-400 dark:stroke-zinc-600"
+                className="stroke-e2e-neutral-600"
               />
-              <text x={MARGIN.left + 8} y={-7} className="fill-zinc-400 text-[12px] dark:fill-zinc-500">
+              <text x={MARGIN.left + 8} y={-7} className="fill-e2e-neutral-500 text-[12px] tracking-[0.04em]">
                 {width < 640 ? "50%: chance" : "50%: same as always answering pass, or always fail"}
               </text>
             </g>
@@ -116,18 +115,18 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
               points={frontier.join(" ")}
               fill="none"
               strokeWidth={2}
-              strokeDasharray="1 5"
-              strokeLinecap="round"
-              className="stroke-zinc-400 dark:stroke-zinc-500"
+              strokeDasharray="2 4"
+              className="stroke-e2e-neutral-400"
               style={{ transition: `all ${EASE}` }}
             />
           )}
 
           {points.map(({ model, px, py }) => {
-            const color = providerColor(model.provider);
             const dimmed = highlighted !== null && highlighted !== model.id;
+            const isActive = highlighted === model.id;
+            const size = isActive ? 16 : 12;
             const label =
-              labels.get(model.id) ?? (highlighted === model.id ? fallbackLabel(px, model.name, width) : null);
+              labels.get(model.id) ?? (isActive ? fallbackLabel(px, model.name, width) : null);
             return (
               <g
                 key={model.id}
@@ -147,17 +146,17 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
                 <line
                   y1={y(model.score.ci95[0]) - py}
                   y2={y(model.score.ci95[1]) - py}
-                  stroke={color}
-                  strokeOpacity={0.35}
                   strokeWidth={2}
-                  strokeLinecap="round"
+                  className={isActive ? "stroke-e2e-blank/50" : "stroke-e2e-blue-400/50"}
                 />
-                <circle r={18} fill="transparent" />
-                <circle
-                  r={highlighted === model.id ? 8 : 6.5}
-                  fill={color}
-                  strokeWidth={2.5}
-                  className="stroke-white dark:stroke-zinc-950"
+                <rect x={-18} y={-18} width={36} height={36} fill="transparent" />
+                <rect
+                  x={-size / 2}
+                  y={-size / 2}
+                  width={size}
+                  height={size}
+                  strokeWidth={3}
+                  className={`stroke-e2e-terminal ${isActive ? "fill-e2e-blank" : "fill-e2e-blue-400"}`}
                 />
                 {label && (
                   <text
@@ -168,7 +167,7 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
                     paintOrder="stroke"
                     strokeWidth={4}
                     strokeLinejoin="round"
-                    className="fill-zinc-700 stroke-white text-[12.5px] font-medium dark:fill-zinc-200 dark:stroke-zinc-950"
+                    className="fill-e2e-neutral-200 stroke-e2e-terminal font-cassette text-[13px]"
                   >
                     {model.name}
                   </text>
@@ -197,15 +196,15 @@ function Tooltip({
   const left = Math.max(0, Math.min(width - TOOLTIP_WIDTH, side));
   const rows: [string, string, boolean][] = [
     [
-      "Score",
+      "score",
       `${percent(model.score.value)} (${percent(model.score.ci95[0], 0)}–${percent(model.score.ci95[1], 0)})`,
       false,
     ],
-    ["Bugs caught", percent(model.bugsCaught.value), false],
-    ["Clean passed", percent(model.cleanPassed.value), false],
+    ["bugs caught", percent(model.bugsCaught.value), false],
+    ["clean passed", percent(model.cleanPassed.value), false],
     ...(Object.keys(X_METRICS) as XMetric[]).map(
       (key) =>
-        [`${X_METRICS[key].label} / attempt`, formatMetric(key, model.perAttempt[key]), key === metric] as [
+        [`${X_METRICS[key].label.toLowerCase()} / attempt`, formatMetric(key, model.perAttempt[key]), key === metric] as [
           string,
           string,
           boolean,
@@ -214,23 +213,20 @@ function Tooltip({
   ];
   return (
     <div
-      className="pointer-events-none absolute z-10 rounded-lg border border-zinc-200 bg-white/95 p-3 text-[13px] shadow-lg backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95"
+      className="pointer-events-none absolute z-10 border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20"
       style={{ top: py, left, width: TOOLTIP_WIDTH, transform: "translateY(-50%)" }}
     >
-      <div className="flex items-center gap-2 font-semibold">
-        <span className="size-2.5 rounded-full" style={{ background: providerColor(model.provider) }} />
-        {model.name}
-      </div>
-      <div className="mb-2 font-mono text-[11px] text-zinc-500">{model.id}</div>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+      <div className="type-body-m">{model.name}</div>
+      <div className="type-code-s mb-e2e-8 text-e2e-neutral-500">{model.id}</div>
+      <dl className="type-body-s grid grid-cols-[1fr_auto] gap-x-e2e-20 gap-y-e2e-4 border-t border-e2e-neutral-800 pt-e2e-8">
         {rows.map(([label, value, current]) => (
           <div key={label} className="contents">
             <dt
-              className={`whitespace-nowrap ${current ? "font-medium text-zinc-900 dark:text-zinc-100" : "text-zinc-500"}`}
+              className={`whitespace-nowrap ${current ? "text-e2e-pass" : "text-e2e-neutral-500"}`}
             >
               {label}
             </dt>
-            <dd className="text-right whitespace-nowrap tabular-nums">{value}</dd>
+            <dd className="text-right whitespace-nowrap">{value}</dd>
           </div>
         ))}
       </dl>

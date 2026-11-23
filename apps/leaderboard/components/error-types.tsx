@@ -1,15 +1,21 @@
 import { percent, type ModelResult } from "@/lib/leaderboard";
+import { META } from "./ui";
 
 const KINDS = [
-  { key: "falsePass", label: "Missed bug", hint: "Buggy run, final assert passed", color: "#ef4444" },
-  { key: "falseFail", label: "False alarm", hint: "Clean run, final assert failed", color: "#f59e0b" },
+  { key: "falsePass", label: "missed bug", hint: "Buggy run, final assert passed", color: "bg-e2e-fail" },
+  { key: "falseFail", label: "false alarm", hint: "Clean run, final assert failed", color: "bg-e2e-blue-500" },
   {
     key: "unsupported",
-    label: "Skipped steps",
+    label: "skipped steps",
     hint: "Right verdict, but the agent didn't do the required steps",
-    color: "#8b5cf6",
+    color: "bg-e2e-blue-200",
   },
-  { key: "noVerdict", label: "No verdict", hint: "Crashed or timed out before the final assert", color: "#71717a" },
+  {
+    key: "noVerdict",
+    label: "no verdict",
+    hint: "Crashed or timed out before the final assert",
+    color: "bg-e2e-neutral-600",
+  },
 ] as const;
 
 /** Share of all attempts that went wrong, split by why. */
@@ -17,25 +23,22 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
   const max = Math.max(...models.map((m) => wrong(m) / m.attempts.total));
   return (
     <div>
-      <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-500">
+      <ul className={`${META} mb-e2e-20 flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
         {KINDS.map((kind) => (
-          <li key={kind.key} className="flex items-center gap-1.5" title={kind.hint}>
-            <span className="size-2.5 rounded-sm" style={{ background: kind.color }} />
+          <li key={kind.key} className="flex items-center gap-e2e-8" title={kind.hint}>
+            <span className={`size-2 ${kind.color}`} />
             {kind.label}
           </li>
         ))}
       </ul>
-      <div className="space-y-2">
+      <div className="border-t border-e2e-neutral-800">
         {models.map((model) => (
           <div
             key={model.id}
-            className="grid grid-cols-[9rem_1fr_3.5rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_3.5rem]"
+            className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
           >
-            <div className="truncate">{model.name}</div>
-            <div
-              className="flex h-4 overflow-hidden rounded"
-              style={{ width: `${(wrong(model) / model.attempts.total / max) * 100}%` }}
-            >
+            <div className="type-body-s truncate">{model.name}</div>
+            <div className="flex h-5 gap-px" style={{ width: `${(wrong(model) / model.attempts.total / max) * 100}%` }}>
               {KINDS.map((kind) => {
                 const count = model.errors[kind.key];
                 if (!count) return null;
@@ -43,12 +46,13 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
                   <div
                     key={kind.key}
                     title={`${kind.label}: ${count} of ${model.attempts.total} attempts`}
-                    style={{ flexGrow: count, background: kind.color }}
+                    className={kind.color}
+                    style={{ flexGrow: count }}
                   />
                 );
               })}
             </div>
-            <div className="text-right text-zinc-500 tabular-nums">
+            <div className="type-body-s text-right text-e2e-neutral-400">
               {percent(wrong(model) / model.attempts.total, 0)}
             </div>
           </div>

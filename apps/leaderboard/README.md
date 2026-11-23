@@ -25,10 +25,16 @@ Open http://localhost:3100.
 | `npm run check-data` | Validates `results/leaderboard.json` against its schema and checks that its numbers add up |
 | `npm run sample-data` | Overwrites `results/leaderboard.json` with made-up results, marked `"sample": true` |
 
+## Design
+
+The page uses the e2e design system from e2e-site (`apps/design-system`): Cassette type, the e2e colour tokens, no radii or shadows, lowercase UI and bracketed labels. It's dark only, like e2e.com.
+
+[`design-system/`](design-system) is a vendored copy of the tokens, type styles, fonts and the few component classes this app uses. `theme.css` and `typography.css` are verbatim copies. To update them, copy them again from e2e-site rather than editing them here. [`components/logo.tsx`](components/logo.tsx) is the e2e logo from the same package.
+
 ## Moving it to the e2e website
 
-The page has no dependencies beyond Next.js, React and Tailwind, and it draws the chart in plain SVG. To move it:
+The page has no dependencies beyond Next.js, React, Tailwind and the e2e design system, and it draws the chart in plain SVG. To move it:
 
-1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting) the files in [`components/`](components), and the `--cell-*` color variables from [`app/globals.css`](app/globals.css).
+1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx`, and the `--cell-*` variables from [`app/globals.css`](app/globals.css). The site already has the design system.
 2. Load `leaderboard.json` from this repo, or from this site's `/leaderboard.json`.
 3. Pass `models` to `<Leaderboard>`, `<ErrorTypes>` and `<CaseMatrix>`. `<CaseMatrix>` also takes `cases`.

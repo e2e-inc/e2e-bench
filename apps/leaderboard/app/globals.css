@@ -1,31 +1,37 @@
 @import "tailwindcss";
+@import "../design-system/styles/index.css";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Case matrix cells: Pass when every attempt was right, Fail when none was. */
 :root {
-  --cell-full: #059669;
-  --cell-empty: #f4f4f5;
-  --cell-text: #18181b;
-  --cell-none: #fee2e2;
-  --cell-none-text: #b91c1c;
+  --cell-full: var(--color-e2e-pass);
+  --cell-full-text: var(--color-e2e-terminal);
+  --cell-most: var(--color-e2e-green-700);
+  --cell-most-text: var(--color-e2e-blank);
+  --cell-some: var(--color-e2e-neutral-700);
+  --cell-some-text: var(--color-e2e-blank);
+  --cell-none: var(--color-e2e-fail);
+  --cell-none-text: var(--color-e2e-blank);
+  --cell-empty: var(--color-e2e-neutral-800);
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --cell-full: #10b981;
-    --cell-empty: #18181b;
-    --cell-text: #f4f4f5;
-    --cell-none: #450a0a;
-    --cell-none-text: #fca5a5;
+    color-scheme: dark;
   }
-}
-
-body {
-  @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-black dark:text-zinc-100;
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  html,
+  body {
+    background-color: var(--color-e2e-terminal);
+    scrollbar-color: var(--color-e2e-neutral-600) var(--color-e2e-terminal);
+  }
+  body {
+    @apply font-cassette text-e2e-blank antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-e2e-pass;
+  }
+  ::selection {
+    @apply bg-e2e-signal text-e2e-blank;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
