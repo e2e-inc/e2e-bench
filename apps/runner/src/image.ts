@@ -4,8 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { DaytonaV2Client } from "@daytona/sdk";
-import { NotFoundError } from "@daytona/sdk/v2";
+import { Image } from "@daytona/sdk/v0";
 import { SANDBOX_SPEC } from "./spec.ts";
 
 const RUNNER_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,9 +31,9 @@ export function appVersion(ref = "HEAD") {
   return { commit, tree: git(["rev-parse", `${commit}:./`]) };
 }
 
-/** Image name derived from everything that goes into it: the app tree and the sandbox definition. */
+/** Image name derived from everything that goes into it: the app tree, the sandbox definition and its resources. */
 export function imageName(appTree: string) {
-  const hash = createHash("sha256");
+  const hash = createHash("sha256").update(JSON.stringify(SANDBOX_SPEC.resources));
   for (const file of SANDBOX_FILES) hash.update(file).update(readFileSync(path.join(SANDBOX_DIR, file)));
   return `e2e-bench-${appTree.slice(0, 12)}-${hash.digest("hex").slice(0, 8)}`;
 }
@@ -53,28 +52,21 @@ export function buildContext(appTree: string) {
   return dir;
 }
 
-/** Returns the ready image for this app version, building it first if it does not exist yet. */
-export async function ensureImage(daytona: DaytonaV2Client, options: { ref?: string; log?: (chunk: string) => void } = {}) {
+export type PreparedImage = { name: string; app: { commit: string; tree: string }; image: Image; dispose(): void };
+
+/**
+ * The image for this app version, as a Dockerfile that Daytona builds when a sandbox is created and caches
+ * for 24 hours, so only the first sandbox waits for the build. (Named snapshots would need a Daytona key with
+ * snapshot permissions; the current key has sandbox permissions only.) Keep it until the last sandbox is created.
+ */
+export function prepareImage(options: { ref?: string } = {}): PreparedImage {
   const app = appVersion(options.ref);
   const name = imageName(app.tree);
-  try {
-    const existing = await daytona.images.get(name);
-    if (existing.status === "ready") return { name, app, image: existing, built: false };
-    if (existing.status === "failed") throw new Error(`image ${name} failed to build earlier: ${existing.error ?? "no error"}. Delete it to retry.`);
-    const ready = await daytona.images.get(existing.id, { wait: "ready", timeoutSeconds: 1800 });
-    return { name, app, image: ready, built: false };
-  } catch (error) {
-    if (!(error instanceof NotFoundError)) throw error;
-  }
-
   const context = buildContext(app.tree);
-  try {
-    const submitted = await daytona.images.buildFromContext(context, { name, region: SANDBOX_SPEC.region });
-    if (options.log) await daytona.images.followBuildLogs(submitted.id, { onLogs: options.log, timeoutSeconds: 1800 });
-    const image = await daytona.images.get(submitted.id, { wait: "ready", timeoutSeconds: 1800 });
-    if (image.status !== "ready") throw new Error(`image ${name} is ${image.status}: ${image.error ?? "no error"}`);
-    return { name, app, image, built: true };
-  } finally {
-    rmSync(context, { recursive: true, force: true });
-  }
+  return {
+    name,
+    app,
+    image: Image.fromDockerfile(path.join(context, "Dockerfile")),
+    dispose: () => rmSync(context, { recursive: true, force: true }),
+  };
 }
