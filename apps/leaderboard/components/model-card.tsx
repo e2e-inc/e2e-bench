@@ -8,8 +8,8 @@ export const CARD_WIDTH = 300;
  * with its interval and the two rates behind it, and each per-attempt metric with a bar and a rank
  * against every other row. Bars are in the model's series colour; lower is better for the metrics.
  */
-export function ModelCard({ model, models }: { model: ModelResult; models: ModelResult[] }) {
-  const family = families(models).find((f) => f.key === familyKey(model));
+export function ModelCard({ model, models, all }: { model: ModelResult; models: ModelResult[]; all?: ModelResult[] }) {
+  const family = families(models, all).find((f) => f.key === familyKey(model));
   const color = seriesStyle(family?.series ?? 0).color;
   const rank = models.findIndex((m) => m.id === model.id) + 1;
   const effort = model.reasoningEffort === "default" ? "default reasoning effort" : `${model.reasoningEffort} reasoning effort`;

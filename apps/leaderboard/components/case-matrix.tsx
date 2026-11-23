@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
+import { EffortsToggle, useShownModels } from "./efforts";
 import { Hint } from "./hint";
 import { Segmented } from "./segmented";
 import { META } from "./ui";
@@ -23,7 +24,8 @@ const LEGEND = [
 ] as const;
 
 /** Every case against every model, for the buggy, the clean or the decoy variant. Decoy shows once a run has it. */
-export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: ModelResult[] }) {
+export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models: ModelResult[] }) {
+  const models = useShownModels(all);
   const [variant, setVariant] = useState<Variant>("buggy");
   const variants = (Object.keys(VARIANTS) as Variant[]).filter((key) => key !== "decoy" || models.some((m) => m.decoysPassed));
   const modules = [...new Set(cases.map((c) => c.module))];
@@ -33,12 +35,15 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-        <Segmented
-          label="Variant"
-          value={variant}
-          onChange={setVariant}
-          options={variants.map((key) => ({ value: key, label: VARIANTS[key].label }))}
-        />
+        <div className="flex flex-wrap items-center gap-e2e-8">
+          <Segmented
+            label="Variant"
+            value={variant}
+            onChange={setVariant}
+            options={variants.map((key) => ({ value: key, label: VARIANTS[key].label }))}
+          />
+          <EffortsToggle />
+        </div>
         <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
           {LEGEND.map((item) => (
             <li key={item.cell} className="flex items-center gap-e2e-8">

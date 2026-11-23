@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { percent, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
+import { EffortsToggle, useShownModels } from "./efforts";
 import { InfoTip } from "./hint";
 import { Segmented } from "./segmented";
 import { META } from "./ui";
@@ -43,17 +44,20 @@ const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap";
 /** How far each model wandered from the path the cases need. Rows follow the leaderboard's order. */
 export function SideTracking({ models }: { models: ModelResult[] }) {
   const [group, setGroup] = useState<Group>("all");
-  const rows = models.filter((m) => m.sideTracking);
+  const rows = useShownModels(models).filter((m) => m.sideTracking);
 
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-        <Segmented
-          label="Attempts"
-          value={group}
-          onChange={setGroup}
-          options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
-        />
+        <div className="flex flex-wrap items-center gap-e2e-8">
+          <Segmented
+            label="Attempts"
+            value={group}
+            onChange={setGroup}
+            options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
+          />
+          <EffortsToggle />
+        </div>
         <p className={META}>median · p90 below</p>
       </div>
       <div className="overflow-x-auto [scrollbar-width:thin]">
