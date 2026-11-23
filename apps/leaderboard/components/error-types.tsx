@@ -1,4 +1,4 @@
-import { percent, type ModelResult } from "@/lib/leaderboard";
+import { percent, seriesColors, type ModelResult } from "@/lib/leaderboard";
 import { META } from "./ui";
 import { LabIcon } from "./lab-icon";
 
@@ -21,6 +21,7 @@ const KINDS = [
 
 /** Share of all attempts that went wrong, split by why. */
 export function ErrorTypes({ models }: { models: ModelResult[] }) {
+  const colors = seriesColors(models);
   const max = Math.max(...models.map((m) => wrong(m) / m.attempts.total));
   return (
     <div>
@@ -40,7 +41,7 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
             className="reveal-row grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
           >
             <div className="type-body-s flex min-w-0 items-center gap-e2e-8">
-              <LabIcon modelId={model.id} className="size-4 text-e2e-neutral-400" />
+              <LabIcon modelId={model.id} className="size-4" style={{ color: colors.get(model.id) }} />
               <span className="truncate">{model.name}</span>
             </div>
             <div

@@ -2,7 +2,7 @@
 
 The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../../results/leaderboard.json) at build time and renders a static page:
 
-- A score chart against cost, time, tokens or steps. The x axis is reversed, so the best models sit top right. Hover or tap a point for its numbers. The dotted line joins the best-value models.
+- A score chart against cost, time, tokens or steps. The x axis is reversed, so the best models sit top right. Each model has its own colour, and a line joins its reasoning efforts, from least to most. Hover or tap a point for its effort and numbers. The dotted line joins the best-value models.
 - A sortable table that shares the chart's selected metric and hover state
 - Wrong attempts by kind of mistake
 - Results per case and model, for buggy and clean runs

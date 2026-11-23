@@ -52,11 +52,19 @@ export function labOf(modelId: string) {
  * The logo of the lab that makes a model, in the text's colour. A model from a lab without a logo
  * here gets an empty slot of the same size, so names stay aligned.
  */
-export function LabIcon({ modelId, className = "size-4" }: { modelId: string; className?: string }) {
+export function LabIcon({
+  modelId,
+  className = "size-4",
+  style,
+}: {
+  modelId: string;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const lab = labOf(modelId);
-  if (!lab) return <span aria-hidden className={`inline-block shrink-0 ${className}`} />;
+  if (!lab) return <span aria-hidden className={`inline-block shrink-0 ${className}`} style={style} />;
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden className={`shrink-0 ${className}`}>
+    <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden className={`shrink-0 ${className}`} style={style}>
       {lab.paths.map((d) => (
         <path key={d} d={d} />
       ))}
