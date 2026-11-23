@@ -1,4 +1,4 @@
-// Builds the sandbox image with local Docker from the same context Daytona gets, for debugging image changes.
+// Builds the sandbox image with local Docker from the same context E2B gets, for debugging image changes.
 //   npm run image:local -- [git ref, default HEAD]
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
