@@ -60,15 +60,14 @@ export default async function Home() {
               <div className="mt-e2e-40 grid gap-e2e-40 lg:grid-cols-[1fr_auto] lg:items-end">
                 <p
                   className="type-body-l e2e-fade-up max-w-[640px] text-pretty text-e2e-neutral-400"
-                  style={{ "--d": "300ms" } as React.CSSProperties}
+                  style={{ "--d": "100ms" } as React.CSSProperties}
                 >
-                  Each model tests a real admin dashboard in a browser with e2e. Half the runs have a bug. A good tester
-                  catches the bug and passes the clean app.
+                  Models test a real web app with e2e. Half the runs hide a bug.
                 </p>
                 <dl className="grid grid-cols-3 gap-e2e-20 lg:gap-e2e-40">
-                  <Stat label="models" value={board.models.length} delay={450} />
-                  <Stat label="cases" value={board.cases.length} delay={540} />
-                  <Stat label="attempts" value={attempts} delay={630} />
+                  <Stat label="models" value={board.models.length} delay={150} />
+                  <Stat label="cases" value={board.cases.length} delay={200} />
+                  <Stat label="attempts" value={attempts} delay={250} />
                 </dl>
               </div>
 
@@ -94,7 +93,6 @@ export default async function Home() {
             id="results"
             eyebrow="results"
             title="the leaderboard."
-            description="Top right is best: a high score for little cost, time, tokens or steps."
           >
             <Leaderboard models={board.models} />
           </Section>
@@ -102,7 +100,6 @@ export default async function Home() {
           <Section
             eyebrow="mistakes"
             title="where attempts go wrong."
-            description="Share of attempts that went wrong, by kind."
           >
             <ErrorTypes models={board.models} />
           </Section>
@@ -111,7 +108,6 @@ export default async function Home() {
             <Section
               eyebrow="side-tracking"
               title="how far agents wander."
-              description="Each attempt against a scripted run of its case. Wandering doesn't change the score."
             >
               <SideTracking models={board.models} />
             </Section>
@@ -121,7 +117,6 @@ export default async function Home() {
             id="cases"
             eyebrow="cases"
             title="results by case."
-            description={`Correct attempts out of ${setup.attemptsPerVariant} for each case and run.`}
           >
             <CaseMatrix cases={board.cases} models={board.models} />
           </Section>
@@ -130,14 +125,14 @@ export default async function Home() {
             <div className="grid gap-e2e-40 md:grid-cols-2">
               <ul className="type-body-m flex flex-col gap-e2e-20 text-e2e-neutral-400">
                 {[
-                  "Each case runs with one bug and without it. The agent gets the same task both times and can't tell which run it's in.",
-                  "The verdict is the agent's final assert, or a fail when it reports the bug mid-task. It counts only if the app's state shows the agent did the required steps.",
-                  "The score is balanced accuracy: the mean of bugs caught and clean runs passed. Always pass or always fail scores 50%.",
+                  "Each case runs once with a bug and once without. The agent can't tell which.",
+                  "A verdict counts only if the agent did the case's steps.",
+                  "Score is the mean of bugs caught and clean runs passed. Guessing scores 50%.",
                 ].map((item, i) => (
                   <li
                     key={item}
                     className="reveal-row relative pl-e2e-20 before:absolute before:top-[0.6em] before:left-0 before:h-0.5 before:w-e2e-8 before:bg-e2e-pass"
-                    style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
+                    style={{ "--d": `${i * 40}ms` } as React.CSSProperties}
                   >
                     {item}
                   </li>
@@ -180,12 +175,11 @@ export default async function Home() {
               <div className="mt-e2e-40 flex flex-col gap-e2e-40 md:flex-row md:items-end md:justify-between">
                 <p
                   className="type-body-l e2e-fade-up max-w-[520px] text-pretty text-e2e-neutral-400"
-                  style={{ "--d": "200ms" } as React.CSSProperties}
+                  style={{ "--d": "80ms" } as React.CSSProperties}
                 >
-                  Every model here ran on e2e, the open source test framework. Write a test in plain words. An agent
-                  runs it in a real browser.
+                  Write a test in plain words. An agent runs it in a real browser.
                 </p>
-                <div className="e2e-fade-up flex flex-wrap items-center gap-e2e-20" style={{ "--d": "300ms" } as React.CSSProperties}>
+                <div className="e2e-fade-up flex flex-wrap items-center gap-e2e-20" style={{ "--d": "120ms" } as React.CSSProperties}>
                   <Command command="npx e2e init" />
                   <a href="https://e2e.com/docs" className={`${META} hover:text-e2e-pass`}>
                     [ read the docs ]
@@ -229,33 +223,21 @@ function Section({
   id,
   eyebrow,
   title,
-  description,
   children,
 }: {
   id?: string;
   eyebrow: string;
   title: string;
-  description?: string;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} className="scroll-mt-12 border-t border-e2e-neutral-800">
       <div className={`${CONTAINER} py-e2e-80 md:py-e2e-120`}>
-        <div data-reveal className="mb-e2e-40 flex flex-col gap-e2e-20 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0">
-            <p className={`${EYEBROW} e2e-label-reveal`}>[ {eyebrow} ]</p>
-            <h2 className="type-h2 e2e-lines-reveal mt-e2e-8">
-              <span>{title}</span>
-            </h2>
-          </div>
-          {description && (
-            <p
-              className="type-body-l e2e-fade-up max-w-[440px] text-e2e-neutral-500 md:w-[40%]"
-              style={{ "--d": "200ms" } as React.CSSProperties}
-            >
-              {description}
-            </p>
-          )}
+        <div data-reveal className="mb-e2e-40">
+          <p className={`${EYEBROW} e2e-label-reveal`}>[ {eyebrow} ]</p>
+          <h2 className="type-h2 e2e-lines-reveal mt-e2e-8">
+            <span>{title}</span>
+          </h2>
         </div>
         <div data-reveal>{children}</div>
       </div>

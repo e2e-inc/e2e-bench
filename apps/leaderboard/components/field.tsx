@@ -102,7 +102,7 @@ export function ScoreField({ models, className = "" }: { models: ModelResult[]; 
                       width: pitch,
                       bottom: columns[i] * CELL + 12,
                       "--rise": `${columns[i] * CELL}px`,
-                      "--d": `${200 + i * 120}ms`,
+                      "--d": `${80 + i * 40}ms`,
                     } as React.CSSProperties
                   }
                 >
@@ -154,7 +154,7 @@ export function ScoreField({ models, className = "" }: { models: ModelResult[]; 
                 left: card.left,
                 bottom: FLOOR * CELL + CARD_GAP,
                 transform: "none",
-                transition: "left 400ms var(--ease-e2e-expo-out)",
+                transition: "left 250ms var(--ease-e2e-expo-out)",
               }}
             >
               <ModelCard model={models[active]} models={models} />

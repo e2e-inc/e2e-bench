@@ -8,8 +8,8 @@ import { META } from "./ui";
 import { LabIcon } from "./lab-icon";
 
 const VARIANTS = {
-  buggy: { label: "buggy runs", caption: "How often each model caught the bug." },
-  clean: { label: "clean runs", caption: "How often each model passed the clean app." },
+  buggy: { label: "buggy runs" },
+  clean: { label: "clean runs" },
 } as const;
 
 type Variant = keyof typeof VARIANTS;
@@ -31,15 +31,12 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-        <div className="flex flex-wrap items-center gap-e2e-20">
-          <Segmented
-            label="Variant"
-            value={variant}
-            onChange={setVariant}
-            options={(Object.keys(VARIANTS) as Variant[]).map((key) => ({ value: key, label: VARIANTS[key].label }))}
-          />
-          <p className="type-body-s text-e2e-neutral-500">{VARIANTS[variant].caption}</p>
-        </div>
+        <Segmented
+          label="Variant"
+          value={variant}
+          onChange={setVariant}
+          options={(Object.keys(VARIANTS) as Variant[]).map((key) => ({ value: key, label: VARIANTS[key].label }))}
+        />
         <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
           {LEGEND.map((item) => (
             <li key={item.cell} className="flex items-center gap-e2e-8">
@@ -79,7 +76,7 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                     <th className="type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300">{c.title}</th>
                     {models.map((model, column) => {
                       const tally = model.cases[c.id]?.[variant];
-                      const delay = `${150 + (line.get(c.id) ?? 0) * 120 + column * 30}ms`;
+                      const delay = `${60 + (line.get(c.id) ?? 0) * 40 + column * 10}ms`;
                       if (!tally?.attempts)
                         return (
                           <td

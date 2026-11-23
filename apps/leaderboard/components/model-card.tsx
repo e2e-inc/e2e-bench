@@ -52,7 +52,7 @@ export function ModelCard({ model, models }: { model: ModelResult; models: Model
           <Metric key={metric} metric={metric} model={model} models={models} color={color} />
         ))}
       </dl>
-      <p className="type-caption mt-e2e-20 text-e2e-neutral-500">{model.attempts.total} attempts · click for the table</p>
+      <p className="type-caption mt-e2e-20 text-e2e-neutral-500">{model.attempts.total} attempts</p>
     </div>
   );
 }

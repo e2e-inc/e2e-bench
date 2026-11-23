@@ -55,7 +55,7 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
           onChange={setGroup}
           options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
         />
-        <p className={META}>median per attempt, p90 below</p>
+        <p className={META}>median · p90 below</p>
       </div>
       <div className="overflow-x-auto [scrollbar-width:thin]">
         <table className="w-full min-w-[720px] border-collapse">
@@ -77,7 +77,7 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
                 <tr
                   key={model.id}
                   className="reveal-row border-b border-e2e-neutral-800"
-                  style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+                  style={{ "--d": `${i * 25}ms` } as React.CSSProperties}
                 >
                   <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">
                     <span className="flex items-center gap-e2e-8">
