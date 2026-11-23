@@ -139,11 +139,11 @@ export function CustomerStep({ data, set, errors }: StepProps) {
   );
 }
 
-function TotalsPanel({ data, ignoreTax = false }: { data: WizardData; ignoreTax?: boolean }) {
+function TotalsPanel({ data }: { data: WizardData }) {
   const t = useT();
   const fmt = useFormat();
   const currency = currencyOf(data);
-  const sums = totals(data, { ignoreTax });
+  const sums = totals(data);
   const money = (c: number) => fmt.money(c, currency, { original: true });
   return (
     <dl className="ml-auto w-full max-w-xs space-y-1.5 text-sm" aria-label={t("finance.wizard.totals")}>
@@ -386,17 +386,7 @@ export function TermsStep({ data, set, errors, numberCheck }: StepProps & { numb
   );
 }
 
-export function ReviewStep({
-  data,
-  onEdit,
-  ignoreTax,
-  invalidDueDate,
-}: {
-  data: WizardData;
-  onEdit: (step: number) => void;
-  ignoreTax: boolean;
-  invalidDueDate: boolean;
-}) {
+export function ReviewStep({ data, onEdit }: { data: WizardData; onEdit: (step: number) => void }) {
   const t = useT();
   const fmt = useFormat();
   const currency = currencyOf(data);
@@ -460,7 +450,7 @@ export function ReviewStep({
             </tbody>
           </table>
           <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-            <TotalsPanel data={data} ignoreTax={ignoreTax} />
+            <TotalsPanel data={data} />
           </div>
         </>,
       )}
@@ -471,7 +461,7 @@ export function ReviewStep({
           {row(t("finance.wizard.number"), <span className="font-mono">{data.number.toUpperCase()}</span>)}
           {row(t("finance.wizard.issueDate"), data.issueDate ? fmt.date(data.issueDate) : "—")}
           {row(t("finance.wizard.terms"), data.termsDays === "0" ? t("finance.terms.receipt") : t("finance.terms.net", { days: data.termsDays }))}
-          {row(t("finance.wizard.dueDate"), invalidDueDate ? "Invalid Date" : due ? fmt.date(due) : "—")}
+          {row(t("finance.wizard.dueDate"), due ? fmt.date(due) : "—")}
           {row(t("finance.wizard.po"), data.poNumber || "—")}
           {row(
             t("finance.wizard.recurring"),

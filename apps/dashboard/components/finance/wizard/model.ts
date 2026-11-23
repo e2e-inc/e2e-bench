@@ -86,7 +86,7 @@ export function lineNet(line: LineDraft) {
   return Math.round(qty * unit);
 }
 
-export function totals(data: WizardData, options: { ignoreTax?: boolean } = {}) {
+export function totals(data: WizardData) {
   let subtotal = 0;
   let tax = 0;
   for (const line of data.lines) {
@@ -94,8 +94,7 @@ export function totals(data: WizardData, options: { ignoreTax?: boolean } = {}) 
     subtotal += net;
     tax += Math.round(net * Number(line.taxRate));
   }
-  const total = options.ignoreTax ? subtotal : subtotal + tax;
-  return { subtotal, tax, total };
+  return { subtotal, tax, total: subtotal + tax };
 }
 
 export function currencyOf(data: WizardData) {

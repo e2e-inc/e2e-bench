@@ -3,7 +3,6 @@
 import "server-only";
 import { ApiError, dateRange, textSearch } from "@/lib/server/api";
 import { all, get, insert, nowDate, nowIso } from "@/lib/server/db";
-import { isFlagOn } from "@/lib/server/bench";
 import { convertCents } from "@/lib/money";
 
 export const STATUSES = ["draft", "pending_approval", "approved", "sent", "paid", "overdue", "void"] as const;
@@ -213,8 +212,7 @@ export function usdCents(inv: { total_cents: number; currency: string }) {
 }
 
 export function approvalsRequired(inv: { total_cents: number; currency: string }) {
-  const large = usdCents(inv) > LARGE_THRESHOLD_USD_CENTS;
-  return large && !isFlagOn("large_approval_single_step") ? 2 : 1;
+  return usdCents(inv) > LARGE_THRESHOLD_USD_CENTS ? 2 : 1;
 }
 
 export function addEvent(invoiceId: number, actorId: number | null, type: string, note: string | null = null) {

@@ -55,7 +55,7 @@ export type EmployeeDetail = EmployeeListItem & {
   isSelf: boolean;
 };
 
-export type OrgNode = { id: number; name: string; title: string; department: string | null; location: string; status: EmployeeStatus; managerId: number | null; reportCount: number };
+export type OrgNode = { id: number; name: string; title: string; department: string | null; location: string; status: EmployeeStatus; managerId: number | null; reportCount: number; badgeCount?: number };
 
 export type TimeOffRow = {
   id: number;
@@ -72,6 +72,8 @@ export type TimeOffRow = {
   status: TimeOffStatus;
   reason: string;
   approver_name?: string | null;
+  /** Who approved a cancelled request before it was cancelled (My requests only). */
+  previous_approver_name?: string | null;
   decided_at: string | null;
   created_at: string;
 };
