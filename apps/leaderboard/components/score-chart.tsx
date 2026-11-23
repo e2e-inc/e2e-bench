@@ -1,5 +1,8 @@
 "use client";
 
+import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { animated, Globals, to, useSprings, useTransition, type SpringValue } from "@react-spring/web";
+import { scaleLinear } from "@visx/scale";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   families as groupFamilies,
@@ -20,7 +23,10 @@ const CHAR_WIDTH = 7;
 /** The swatch and its gap before a model's name. */
 const SWATCH = 14;
 const TOOLTIP_WIDTH = 240;
-const EASE = "600ms var(--ease-e2e-expo-out)";
+/** One spring for everything that moves, so points, lines, names and ticks arrive together: about 300ms, no bounce. */
+const SPRING = { tension: 280, friction: 30 };
+/** Ms between points as they rise in. */
+const STAGGER = 25;
 /** How close, in px, the pointer must come to a point to pick it. */
 const SNAP = 64;
 /** Models other than the highlighted one fade to these greys, as in the table's dimmed rows. */
@@ -35,32 +41,31 @@ type Props = {
 };
 
 type Point = { model: ModelResult; family: Family; px: number; py: number };
+type XY = { x: SpringValue<number>; y: SpringValue<number> };
 
 /**
  * Score against cost, time, tokens or steps. The x axis runs from high to low, so the best models
  * sit top right. Each model has a colour, and a line joins its reasoning efforts from least to most.
+ * Every point is a spring, and the lines are drawn through the springs, so switching the metric
+ * glides points and lines together.
  */
 export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
   const entered = useEntered(ref);
-  // Points rise in one after another; once they're in, metric switches move them together.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!entered) return;
-    const timer = setTimeout(() => setSettled(true), 1000 + models.length * 90);
-    return () => clearTimeout(timer);
-  }, [entered, models.length]);
+  useReducedMotion();
   const height = Math.round(Math.min(560, Math.max(340, width * 0.56)));
   const plot = { w: width - MARGIN.left - MARGIN.right, h: height - MARGIN.top - MARGIN.bottom };
+  const bottom = height - MARGIN.bottom;
 
   const xValues = models.map((m) => m.perAttempt[metric]);
   const xTicks = niceTicks(Math.max(...xValues, 0) * 1.08, metric);
-  const xMax = xTicks.at(-1) ?? 1;
-  const x = (value: number) => MARGIN.left + plot.w * (1 - value / xMax);
+  const xScale = scaleLinear({ domain: [0, xTicks.at(-1) ?? 1], range: [width - MARGIN.right, MARGIN.left] });
+  const x = (value: number) => xScale(value) ?? 0;
 
   const [yMin, yMax, yStep] = scoreDomain(models);
-  const y = (value: number) => MARGIN.top + plot.h * (1 - (value - yMin) / (yMax - yMin));
+  const yScale = scaleLinear({ domain: [yMin, yMax], range: [bottom, MARGIN.top] });
+  const y = (value: number) => yScale(value) ?? 0;
   const yTicks = range(yMin, yMax, yStep);
 
   const families = groupFamilies(models);
@@ -68,11 +73,74 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
     family.models.map((m) => ({ model: m, family, px: x(m.perAttempt[metric]), py: y(m.score.value) })),
   );
   const labels = placeLabels(families, points, width);
-  const frontier = paretoFrontier(models, metric).map((m) => `${x(m.perAttempt[metric])},${y(m.score.value)}`);
   const active = points.find((p) => p.model.id === highlighted);
   const activeFamily = active?.family.key ?? null;
-  const bottom = height - MARGIN.bottom;
   const order = new Map(models.map((m, i) => [m.id, i]));
+
+  // Springs follow `models` order; labels follow `families` order. They're declared from the
+  // render, not started from effects, so a remount (as in StrictMode) replays the latest targets.
+  const targets = models.map((m) => ({ x: x(m.perAttempt[metric]), y: y(m.score.value) }));
+  const entrance = 150 + models.length * STAGGER;
+  // Once the points have risen in, later moves start together rather than one after another.
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (!entered) return;
+    const timer = setTimeout(() => setRevealed(true), entrance + 400);
+    return () => clearTimeout(timer);
+  }, [entered, entrance]);
+  const layout = JSON.stringify([width, targets, [...labels]]);
+  const [springs] = useSprings(
+    models.length,
+    (i, ctrl) => {
+      if (!width) return { x: 0, y: 0, o: 0, config: SPRING };
+      // Wait on the floor, already in place across.
+      if (!entered) return { x: targets[i].x, y: bottom, o: 0, immediate: true, config: SPRING };
+      const hidden = (ctrl.springs.o?.get() ?? 0) === 0;
+      return {
+        x: targets[i].x,
+        y: targets[i].y,
+        o: 1,
+        delay: revealed ? 0 : i * STAGGER,
+        immediate: (key: string) => hidden && key === "x",
+        config: SPRING,
+      };
+    },
+    [layout, entered],
+  );
+  const [labelSprings] = useSprings(
+    families.length,
+    (i, ctrl) => {
+      const label = entered ? labels.get(families[i].key) : undefined;
+      if (!label) {
+        // Fade out where it is.
+        return { x: ctrl.springs.x?.get() ?? 0, y: ctrl.springs.y?.get() ?? 0, o: 0, config: SPRING };
+      }
+      const hidden = (ctrl.springs.o?.get() ?? 0) === 0;
+      return {
+        x: labelLeft(label),
+        y: label.y,
+        o: 1,
+        delay: revealed ? 0 : entrance,
+        // A name that was hidden appears where it lands, rather than sliding in from where it last was.
+        immediate: (key: string) => hidden && key !== "o",
+        config: SPRING,
+      };
+    },
+    [layout, entered],
+  );
+
+  // Ticks are keyed by metric, so switching it cross-fades the old axis out and the new one in.
+  const ticks = useTransition(
+    width ? xTicks.map((tick) => ({ key: `${metric}:${tick}`, tick, px: x(tick) })) : [],
+    {
+      keys: (t) => t.key,
+      from: (t) => ({ o: 0, x: t.px }),
+      enter: (t) => ({ o: 1, x: t.px }),
+      update: (t) => ({ x: t.px }),
+      leave: { o: 0 },
+      config: SPRING,
+    },
+  );
 
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -89,6 +157,8 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
 
   // The highlighted model draws last, so its line and points sit above the greyed-out ones.
   const drawOrder = [...families].sort((a, b) => Number(a.key === activeFamily) - Number(b.key === activeFamily));
+  const through = (members: ModelResult[]) => polyline(members.map((m) => springs[order.get(m.id)!]));
+  const frontier = paretoFrontier(models, metric);
 
   return (
     <div ref={ref} className="relative w-full select-none">
@@ -103,15 +173,7 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
           onPointerLeave={() => onHighlight(null)}
         >
           <text x={MARGIN.left} y={18} className="fill-e2e-neutral-400 text-[12px] tracking-[0.04em]">
-            {width < 520 ? "score" : "score (balanced accuracy)"}
-          </text>
-          <text
-            x={width - MARGIN.right}
-            y={18}
-            textAnchor="end"
-            className="fill-e2e-pass text-[12px] tracking-[0.04em]"
-          >
-            [ better ↗ ]
+            score
           </text>
 
           {yTicks.map((tick) => (
@@ -127,13 +189,16 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
               </text>
             </g>
           ))}
-          {xTicks.map((tick) => (
-            <g key={`x${metric}${tick}`} style={{ transform: `translateX(${x(tick)}px)` }}>
+          {ticks((style, { tick, key }) => (
+            <animated.g
+              style={{ opacity: style.o, transform: style.x.to((v) => `translateX(${v}px)`) }}
+              aria-hidden={!key.startsWith(`${metric}:`)}
+            >
               <line y1={MARGIN.top} y2={bottom} className="stroke-e2e-neutral-800" strokeDasharray="1 3" />
               <text y={bottom + 22} textAnchor="middle" className="fill-e2e-neutral-500 text-[12px] tabular-nums">
-                {formatTick(metric, tick)}
+                {formatTick(key.slice(0, key.indexOf(":")) as XMetric, tick)}
               </text>
-            </g>
+            </animated.g>
           ))}
           <text
             x={MARGIN.left + plot.w / 2}
@@ -153,22 +218,21 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
                 className="stroke-e2e-neutral-600"
               />
               <text x={MARGIN.left + 8} y={-7} className="fill-e2e-neutral-500 text-[12px] tracking-[0.04em]">
-                {width < 640 ? "50%: chance" : "50%: same as always answering pass, or always fail"}
+                50%: chance
               </text>
             </g>
           )}
 
           {frontier.length > 1 && (
-            <polyline
-              points={frontier.join(" ")}
+            <animated.polyline
+              points={through(frontier)}
               fill="none"
               strokeWidth={2}
               strokeDasharray="2 4"
               className="stroke-e2e-neutral-500"
               style={{
-                clipPath: entered ? "inset(-8px)" : "inset(-8px 100% -8px -8px)",
-                opacity: activeFamily ? 0 : 1,
-                transition: `clip-path 1400ms var(--ease-e2e-reveal) 400ms, opacity 200ms`,
+                opacity: activeFamily || !entered ? 0 : 1,
+                transition: "opacity 200ms",
               }}
             />
           )}
@@ -176,19 +240,18 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
           {drawOrder.map((family) => {
             const style = seriesStyle(family.series);
             const dimmed = activeFamily !== null && activeFamily !== family.key;
-            const line = family.models.map((m) => `${x(m.perAttempt[metric])},${y(m.score.value)}`).join(" ");
             return (
-              <polyline
+              <animated.polyline
                 key={family.key}
-                points={line}
+                points={through(family.models)}
                 fill="none"
                 strokeWidth={activeFamily === family.key ? 2 : 1.5}
                 strokeDasharray={style.dash}
                 aria-hidden
                 style={{
                   stroke: dimmed ? DIM_LINE : style.color,
-                  clipPath: entered ? "inset(-8px)" : "inset(-8px 100% -8px -8px)",
-                  transition: `clip-path 1400ms var(--ease-e2e-reveal) ${300 + family.series * 120}ms, stroke 200ms`,
+                  opacity: springs[order.get(family.models[0].id)!].o,
+                  transition: "stroke 200ms",
                 }}
               />
             );
@@ -230,68 +293,56 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
           )}
 
           {drawOrder.flatMap((family) =>
-            points
-              .filter((p) => p.family === family)
-              .map(({ model, px, py }) => {
-                const style = seriesStyle(family.series);
-                const dimmed = activeFamily !== null && activeFamily !== family.key;
-                const isActive = highlighted === model.id;
-                const size = isActive ? 14 : 10;
-                const index = order.get(model.id) ?? 0;
-                return (
-                  <g
-                    key={model.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${family.name}, ${model.reasoningEffort} reasoning effort: score ${percent(model.score.value)}, ${formatMetric(metric, model.perAttempt[metric])} ${X_METRICS[metric].label.toLowerCase()} per attempt`}
-                    className="cursor-pointer outline-none"
-                    style={{
-                      transform: `translate(${px}px, ${entered ? py : bottom}px)`,
-                      transition: settled
-                        ? `transform ${EASE}, opacity 150ms`
-                        : `transform 1100ms var(--ease-e2e-expo-out) ${index * 60}ms, opacity 400ms ease ${index * 60}ms`,
-                      opacity: entered ? 1 : 0,
-                    }}
-                    onFocus={() => onHighlight(model.id)}
-                    onBlur={() => onHighlight(null)}
-                  >
-                    <rect x={-18} y={-18} width={36} height={36} fill="transparent" />
-                    <rect
-                      x={-size / 2}
-                      y={-size / 2}
-                      width={size}
-                      height={size}
-                      strokeWidth={3}
-                      className="stroke-e2e-terminal"
-                      style={{ fill: dimmed ? DIM_POINT : style.color, transition: "fill 200ms" }}
-                    />
-                  </g>
-                );
-              }),
+            family.models.map((model) => {
+              const style = seriesStyle(family.series);
+              const dimmed = activeFamily !== null && activeFamily !== family.key;
+              const size = highlighted === model.id ? 14 : 10;
+              const spring = springs[order.get(model.id)!];
+              return (
+                <animated.g
+                  key={model.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${family.name}, ${model.reasoningEffort} reasoning effort: score ${percent(model.score.value)}, ${formatMetric(metric, model.perAttempt[metric])} ${X_METRICS[metric].label.toLowerCase()} per attempt`}
+                  className="cursor-pointer outline-none"
+                  style={{
+                    transform: to([spring.x, spring.y], (px, py) => `translate(${px}px, ${py}px)`),
+                    opacity: spring.o,
+                  }}
+                  onFocus={() => onHighlight(model.id)}
+                  onBlur={() => onHighlight(null)}
+                >
+                  <rect x={-18} y={-18} width={36} height={36} fill="transparent" />
+                  <rect
+                    x={-size / 2}
+                    y={-size / 2}
+                    width={size}
+                    height={size}
+                    strokeWidth={3}
+                    className="stroke-e2e-terminal"
+                    style={{ fill: dimmed ? DIM_POINT : style.color, transition: "fill 200ms" }}
+                  />
+                </animated.g>
+              );
+            }),
           )}
 
-          {families.map((family) => {
-            const label = labels.get(family.key);
-            if (!label) return null;
+          {families.map((family, i) => {
             const dimmed = activeFamily !== null && activeFamily !== family.key;
-            const left = label.anchor === "end" ? label.x - label.w : label.anchor === "middle" ? label.x - label.w / 2 : label.x;
+            const spring = labelSprings[i];
             return (
-              <g
+              <animated.g
                 key={family.key}
                 aria-hidden
                 className="pointer-events-none"
-                style={{ opacity: entered ? (dimmed ? 0.35 : 1) : 0, transition: "opacity 400ms ease" }}
+                style={{
+                  opacity: spring.o.to((o) => o * (dimmed ? 0.35 : 1)),
+                  transform: to([spring.x, spring.y], (lx, ly) => `translate(${lx}px, ${ly}px)`),
+                }}
               >
-                <rect
-                  x={left}
-                  y={label.y - 4}
-                  width={8}
-                  height={8}
-                  style={{ fill: dimmed ? DIM_POINT : seriesStyle(family.series).color }}
-                />
+                <rect y={-4} width={8} height={8} style={{ fill: dimmed ? DIM_POINT : seriesStyle(family.series).color }} />
                 <text
-                  x={left + SWATCH}
-                  y={label.y}
+                  x={SWATCH}
                   dy="0.32em"
                   paintOrder="stroke"
                   strokeWidth={4}
@@ -300,36 +351,83 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
                 >
                   {family.name}
                 </text>
-              </g>
+              </animated.g>
             );
           })}
         </svg>
       )}
-      {active && <Tooltip point={active} metric={metric} width={width} />}
+      <Tooltip point={active} metric={metric} />
     </div>
   );
 }
 
-/** The highlighted point: its model, its reasoning effort, and its score and x value. */
-function Tooltip({ point, metric, width }: { point: Point; metric: XMetric; width: number }) {
-  const { model, family, px, py } = point;
-  const side = px > width / 2 ? px - 24 - TOOLTIP_WIDTH : px + 24;
-  const left = Math.max(0, Math.min(width - TOOLTIP_WIDTH, side));
+/** An SVG `points` list that follows springs as they move. */
+function polyline(springs: XY[]) {
+  return to(springs.flatMap((s) => [s.x, s.y]), (...values: number[]) => {
+    let out = "";
+    for (let i = 0; i < values.length; i += 2) out += `${values[i]},${values[i + 1]} `;
+    return out;
+  });
+}
+
+/** Skips every spring, the chart's and the ticks', for readers who ask for reduced motion. */
+function useReducedMotion() {
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => Globals.assign({ skipAnimation: query.matches });
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+}
+
+/**
+ * The highlighted point: its model, its reasoning effort, and its score and x value. Base UI places
+ * it beside the point and flips or shifts it to stay in the window, clear of the sticky header.
+ */
+function Tooltip({ point, metric }: { point: Point | undefined; metric: XMetric }) {
+  const anchor = useRef<HTMLDivElement>(null);
+  // Keep showing the last point while the popup fades out.
+  const [last, setLast] = useState(point);
+  if (point && (point.model.id !== last?.model.id || point.px !== last.px || point.py !== last.py)) setLast(point);
+  const shown = point ?? last;
+  return (
+    <>
+      <div
+        ref={anchor}
+        aria-hidden
+        className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2"
+        style={shown && { left: shown.px, top: shown.py }}
+      />
+      <BaseTooltip.Root open={!!point}>
+        <BaseTooltip.Portal>
+          <BaseTooltip.Positioner
+            anchor={anchor}
+            side="right"
+            sideOffset={16}
+            collisionPadding={{ top: 60, right: 12, bottom: 12, left: 12 }}
+            className="pointer-events-none z-50"
+          >
+            <BaseTooltip.Popup
+              className="border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20 transition-opacity duration-(--duration-e2e-menu) ease-e2e-menu data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none"
+              style={{ minWidth: TOOLTIP_WIDTH }}
+            >
+              {shown && <TooltipBody point={shown} metric={metric} />}
+            </BaseTooltip.Popup>
+          </BaseTooltip.Positioner>
+        </BaseTooltip.Portal>
+      </BaseTooltip.Root>
+    </>
+  );
+}
+
+function TooltipBody({ point: { model, family }, metric }: { point: Point; metric: XMetric }) {
   const rows: [string, string][] = [
     ["score", `${percent(model.score.value)} (${percent(model.score.ci95[0], 0)}–${percent(model.score.ci95[1], 0)})`],
     [`${X_METRICS[metric].label.toLowerCase()} / attempt`, formatMetric(metric, model.perAttempt[metric])],
   ];
   return (
-    <div
-      className="tooltip-in pointer-events-none absolute z-10 border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20"
-      style={{
-        top: py,
-        left,
-        width: TOOLTIP_WIDTH,
-        transform: "translateY(-50%)",
-        transition: "top 500ms var(--ease-e2e-expo-out), left 500ms var(--ease-e2e-expo-out)",
-      }}
-    >
+    <>
       <div className="type-body-m flex items-center gap-e2e-8">
         <LabIcon modelId={model.id} className="size-4" />
         {family.name}
@@ -346,7 +444,7 @@ function Tooltip({ point, metric, width }: { point: Point; metric: XMetric; widt
           </div>
         ))}
       </dl>
-    </div>
+    </>
   );
 }
 
@@ -430,6 +528,9 @@ function paretoFrontier(models: ModelResult[], metric: XMetric) {
 
 type Label = { x: number; y: number; w: number; anchor: "start" | "end" | "middle" };
 
+const labelLeft = (label: Label) =>
+  label.anchor === "end" ? label.x - label.w : label.anchor === "middle" ? label.x - label.w / 2 : label.x;
+
 /**
  * One name per model, next to one of its points where it overlaps neither other names nor points.
  * It tries the model's best point first, then the rest.
@@ -455,7 +556,7 @@ function placeLabels(families: Family[], points: Point[], width: number) {
       { x: px - 12, y: py + 18, w, anchor: "end" },
     ]);
     const boxOf = (c: Label) => {
-      const x1 = c.anchor === "end" ? c.x - c.w : c.anchor === "middle" ? c.x - c.w / 2 : c.x;
+      const x1 = labelLeft(c);
       return { x1, x2: x1 + c.w, y1: c.y - LABEL_HEIGHT / 2, y2: c.y + LABEL_HEIGHT / 2 };
     };
     // Leave the name off rather than overlap; the legend and the tooltip still name the model.

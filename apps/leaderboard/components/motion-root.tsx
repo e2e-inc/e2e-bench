@@ -61,7 +61,7 @@ export function MotionRoot() {
   return null;
 }
 
-/** Counts a number up from zero over 1100ms, the fade-up's time, easing out. */
+/** Counts a number up from zero over 500ms, the fade-up's time, easing out. */
 function countUp(element: HTMLElement, frames: Set<number>) {
   const target = Number(element.dataset.count);
   const delay = parseFloat(getComputedStyle(element).getPropertyValue("--d")) || 0;
@@ -70,7 +70,7 @@ function countUp(element: HTMLElement, frames: Set<number>) {
   const tick = (now: number) => {
     frames.delete(frame);
     start ??= now + delay;
-    const p = Math.min(1, Math.max(0, (now - start) / 1100));
+    const p = Math.min(1, Math.max(0, (now - start) / 500));
     element.textContent = Math.round(target * (1 - (1 - p) ** 4)).toLocaleString("en-US");
     if (p < 1) frames.add((frame = requestAnimationFrame(tick)));
   };

@@ -130,7 +130,7 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                 if (row) rows.current.set(model.id, row);
                 else rows.current.delete(model.id);
               }}
-              style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+              style={{ "--d": `${i * 25}ms` } as React.CSSProperties}
               onPointerEnter={() => onHighlight(model.id)}
               onPointerLeave={() => onHighlight(null)}
               className={`reveal-row relative scroll-mt-40 border-b border-e2e-neutral-800 transition-colors duration-(--duration-e2e-colour) target:bg-e2e-neutral-800 ${
@@ -159,7 +159,7 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                       className={`segments reveal-grow absolute inset-y-0 left-0 transition-colors ${
                         highlighted === model.id ? "bg-e2e-blank" : "bg-e2e-blue-400"
                       }`}
-                      style={{ width: percent(model.score.value), "--d": `${300 + i * 70}ms` } as React.CSSProperties}
+                      style={{ width: percent(model.score.value), "--d": `${120 + i * 25}ms` } as React.CSSProperties}
                     />
                   </div>
                   <Hint

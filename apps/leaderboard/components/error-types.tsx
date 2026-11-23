@@ -38,7 +38,7 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
         {models.map((model, i) => (
           <div
             key={model.id}
-            style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+            style={{ "--d": `${i * 25}ms` } as React.CSSProperties}
             className="reveal-row grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
           >
             <div className="type-body-s flex min-w-0 items-center gap-e2e-8">
@@ -50,7 +50,7 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
               style={
                 {
                   width: `${(wrong(model) / model.attempts.total / max) * 100}%`,
-                  "--d": `${200 + i * 70}ms`,
+                  "--d": `${100 + i * 25}ms`,
                 } as React.CSSProperties
               }
             >

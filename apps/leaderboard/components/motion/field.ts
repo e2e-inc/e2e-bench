@@ -24,7 +24,7 @@ const GAP = 4;
 /**
  * Draws a raster field in horizontal scan lines that drift slowly and light up around the mouse,
  * after e2e.com's hero (e2e-site/apps/site/components/motion/hero-renderer.ts). Columns rise into
- * place 120ms apart. With reduced motion it draws one still frame at rest.
+ * place 40ms apart. With reduced motion it draws one still frame at rest.
  */
 export function mountField(
   root: HTMLElement,
@@ -58,10 +58,10 @@ export function mountField(
   let heat = new Float32Array(0);
   let pointer: { x: number; y: number } | null = null;
 
-  /** Rows a column stands at `time`: it rises over 1000ms, ease-out cubic, 120ms after the one before. */
+  /** Rows a column stands at `time`: it rises over 600ms, ease-out cubic, 40ms after the one before. */
   const rise = (index: number, rows: number) => {
     if (motion.matches) return rows;
-    const enter = clamp((time - 200 - index * 120) / 1000);
+    const enter = clamp((time - 80 - index * 40) / 600);
     return Math.round((1 - (1 - enter) ** 3) * rows);
   };
 
