@@ -2,13 +2,21 @@
 
 import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
+import { META, SEGMENTS, segment } from "./ui";
 
 const VARIANTS = {
-  buggy: { label: "Buggy runs", caption: "How often each model caught the bug." },
-  clean: { label: "Clean runs", caption: "How often each model passed the case with no bug." },
+  buggy: { label: "buggy runs", caption: "How often each model caught the bug." },
+  clean: { label: "clean runs", caption: "How often each model passed the case with no bug." },
 } as const;
 
 type Variant = keyof typeof VARIANTS;
+
+const LEGEND = [
+  { label: "all correct", cell: "full" },
+  { label: "half or more", cell: "most" },
+  { label: "under half", cell: "some" },
+  { label: "none correct", cell: "none" },
+] as const;
 
 /** Every case against every model, for either the buggy or the clean variant. */
 export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: ModelResult[] }) {
@@ -17,38 +25,43 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div
-          role="radiogroup"
-          aria-label="Variant"
-          className="inline-flex rounded-lg border border-zinc-200 p-0.5 dark:border-zinc-800"
-        >
-          {(Object.keys(VARIANTS) as Variant[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="radio"
-              aria-checked={variant === key}
-              onClick={() => setVariant(key)}
-              className={`rounded-md px-3 py-1 text-sm transition-colors ${
-                variant === key
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-              }`}
-            >
-              {VARIANTS[key].label}
-            </button>
-          ))}
+      <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
+        <div className="flex flex-wrap items-center gap-e2e-20">
+          <div role="radiogroup" aria-label="Variant" className={SEGMENTS}>
+            {(Object.keys(VARIANTS) as Variant[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={variant === key}
+                onClick={() => setVariant(key)}
+                className={segment(variant === key)}
+              >
+                {VARIANTS[key].label}
+              </button>
+            ))}
+          </div>
+          <p className="type-body-s text-e2e-neutral-500">{VARIANTS[variant].caption}</p>
         </div>
-        <p className="text-sm text-zinc-500">{VARIANTS[variant].caption}</p>
+        <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
+          {LEGEND.map((item) => (
+            <li key={item.cell} className="flex items-center gap-e2e-8">
+              <span className="size-2" style={{ background: `var(--cell-${item.cell})` }} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] table-fixed border-separate border-spacing-0.5 text-sm">
+      <div className="overflow-x-auto [scrollbar-width:thin]">
+        <table className="w-full min-w-[880px] table-fixed border-separate border-spacing-px">
           <thead>
             <tr>
               <th className="w-72" />
               {models.map((model) => (
-                <th key={model.id} className="px-1 pb-2 align-bottom text-xs font-medium text-zinc-500">
+                <th
+                  key={model.id}
+                  className="type-body-s px-e2e-4 pb-e2e-8 align-bottom font-normal text-e2e-neutral-400"
+                >
                   {model.name}
                 </th>
               ))}
@@ -57,29 +70,25 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
           {modules.map((module) => (
             <tbody key={module}>
               <tr>
-                <th
-                  colSpan={models.length + 1}
-                  className="pt-4 pb-1 text-left text-xs font-medium tracking-wide text-zinc-400 uppercase"
-                >
-                  {module}
+                <th colSpan={models.length + 1} className="pt-e2e-20 pb-e2e-8 text-left font-normal">
+                  <span className={META}>[ {module} ]</span>
                 </th>
               </tr>
               {cases
                 .filter((c) => c.module === module)
                 .map((c) => (
                   <tr key={c.id}>
-                    <th className="pr-3 text-left font-normal text-zinc-700 dark:text-zinc-300">{c.title}</th>
+                    <th className="type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300">{c.title}</th>
                     {models.map((model) => {
                       const tally = model.cases[c.id]?.[variant];
-                      if (!tally?.attempts)
-                        return <td key={model.id} className="rounded bg-zinc-50 dark:bg-zinc-900" />;
-                      const share = tally.correct / tally.attempts;
+                      if (!tally?.attempts) return <td key={model.id} style={{ background: "var(--cell-empty)" }} />;
+                      const cell = cellKind(tally.correct / tally.attempts);
                       return (
                         <td
                           key={model.id}
                           title={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
-                          className="h-8 rounded text-center text-xs tabular-nums"
-                          style={cellStyle(share)}
+                          className="h-8 text-center font-cassette-mono text-xs tabular-nums"
+                          style={{ background: `var(--cell-${cell})`, color: `var(--cell-${cell}-text)` }}
                         >
                           {tally.correct}/{tally.attempts}
                         </td>
@@ -95,11 +104,9 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
   );
 }
 
-/** Deeper green for more correct attempts; red when none were correct. */
-function cellStyle(share: number): React.CSSProperties {
-  if (share === 0) return { background: "var(--cell-none)", color: "var(--cell-none-text)" };
-  return {
-    background: `color-mix(in srgb, var(--cell-full) ${Math.round(share * 100)}%, var(--cell-empty))`,
-    color: share > 0.7 ? "white" : "var(--cell-text)",
-  };
+/** Pass when every attempt was right, Fail when none was, and two steps in between. */
+function cellKind(share: number) {
+  if (share === 1) return "full";
+  if (share === 0) return "none";
+  return share >= 0.5 ? "most" : "some";
 }

@@ -1,0 +1,7 @@
+/* The e2e design system, vendored from e2e-site/apps/design-system (23e9e9a0). theme.css and
+   typography.css are verbatim copies; fonts.css and components.css keep only what this app
+   uses. Update them by copying again rather than editing here. */
+@import "./fonts.css";
+@import "./theme.css";
+@import "./typography.css";
+@import "./components.css";

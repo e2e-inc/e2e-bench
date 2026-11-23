@@ -105,22 +105,3 @@ export function formatDuration(seconds: number) {
 export function percent(value: number, digits = 1) {
   return `${(value * 100).toFixed(digits)}%`;
 }
-
-const PROVIDER_COLORS: Record<string, string> = {
-  Anthropic: "#d97757",
-  OpenAI: "#10a37f",
-  Google: "#4285f4",
-  xAI: "#8b5cf6",
-  Meta: "#0866ff",
-  Mistral: "#f59e0b",
-  DeepSeek: "#ec4899",
-};
-
-const FALLBACK_COLORS = ["#14b8a6", "#ef4444", "#84cc16", "#06b6d4", "#a855f7"];
-
-export function providerColor(provider: string) {
-  if (PROVIDER_COLORS[provider]) return PROVIDER_COLORS[provider];
-  let hash = 0;
-  for (const char of provider) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
-}

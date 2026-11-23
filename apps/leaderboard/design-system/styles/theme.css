@@ -1,0 +1,94 @@
+/* The e2e brand tokens: the one source for colour, type families, spacing and motion.
+   Values are the brand guidelines' (Tonik, slides 21-37) and e2e.com's where they are
+   silent; the /brand pages and /brand/tokens render this file.
+ */
+@theme static {
+  /* One typeface in one weight (slide 28); the fallbacks are for non-web contexts (33). */
+  --font-cassette: "Cassette", "Geist", "Inter", "Helvetica", "Arial", sans-serif;
+  --font-cassette-mono: "Cassette Mono", "Geist Mono", "Menlo", monospace;
+  /* The e2e line typeface: sub-brand descriptors only. */
+  --font-e2e-line: "e2e line", "Cassette", Arial, sans-serif;
+
+  /* Web scales (slide 23): UI states and text hierarchy only. Exactly these steps. */
+  --color-e2e-blue-200: #cfe0ff;
+  --color-e2e-blue-300: #acc8ff;
+  --color-e2e-blue-400: #88b0ff;
+  --color-e2e-blue-500: #558cff;
+  --color-e2e-blue-600: #1a5fff;
+  --color-e2e-blue-700: #0032a8;
+
+  --color-e2e-neutral-100: #f7f7f7;
+  --color-e2e-neutral-200: #dfdfdf;
+  --color-e2e-neutral-300: #c8c8c8;
+  --color-e2e-neutral-400: #b1b1b1;
+  --color-e2e-neutral-500: #8d8d8d;
+  --color-e2e-neutral-600: #686868;
+  --color-e2e-neutral-700: #434343;
+  --color-e2e-neutral-800: #1c1c1c;
+  --color-e2e-neutral-900: #000000;
+
+  --color-e2e-green-200: #b9ffcc;
+  --color-e2e-green-300: #64ff9d;
+  --color-e2e-green-400: #25e17b;
+  --color-e2e-green-700: #007139;
+
+  /* Links and info only. */
+  --color-e2e-cyan-400: #00e6ef;
+
+  /* Fail is a core colour with no scale. */
+  --color-e2e-fail: #d00045;
+
+  /* Spacing (slide 37): only these steps; pick the closest, never one in between. 320 is
+     for the hero and the closing call to action. `p-e2e-20` is 20px. */
+  --spacing-e2e-0: 0rem;
+  --spacing-e2e-4: 0.25rem;
+  --spacing-e2e-8: 0.5rem;
+  --spacing-e2e-20: 1.25rem;
+  --spacing-e2e-40: 2.5rem;
+  --spacing-e2e-80: 5rem;
+  --spacing-e2e-120: 7.5rem;
+  --spacing-e2e-320: 20rem;
+
+  /* Motion, as e2e.com ships it. */
+  --ease-e2e-reveal: cubic-bezier(0.77, 0, 0.18, 1);
+  --ease-e2e-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-e2e-glyph: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-e2e-menu: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-e2e-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* The core six (slide 21), each with one job. Brand surfaces use only these. Static, so
+   a canvas can read them as variables (`palette()` in `components/raster.ts`). */
+@theme static {
+  --color-e2e-signal: var(--color-e2e-blue-600);
+  --color-e2e-pipeline: var(--color-e2e-blue-700);
+  --color-e2e-terminal: var(--color-e2e-neutral-900);
+  --color-e2e-blank: var(--color-e2e-neutral-100);
+  --color-e2e-pass: var(--color-e2e-green-300);
+}
+
+/* Durations have no Tailwind namespace: `duration-(--duration-e2e-reveal)`. The grid
+   (slide 35) is 12 columns from 1024px, 4 below. */
+:root {
+  --duration-e2e-reveal: 700ms;
+  --duration-e2e-line: 1200ms;
+  --duration-e2e-line-stagger: 90ms;
+  --duration-e2e-fade: 1100ms;
+  --duration-e2e-press: 150ms;
+  --duration-e2e-colour: 200ms;
+  --duration-e2e-accordion: 450ms;
+  --duration-e2e-hover: 500ms;
+  --duration-e2e-image: 600ms;
+  --duration-e2e-menu: 180ms;
+  --duration-e2e-crossfade: 300ms;
+  --duration-e2e-glyph: 450ms;
+
+  --e2e-grid-columns: 4;
+  --e2e-grid-gutter: 16px;
+  --e2e-grid-margin: 20px;
+  @media (width >= 64rem) {
+    --e2e-grid-columns: 12;
+    --e2e-grid-gutter: 20px;
+    --e2e-grid-margin: 40px;
+  }
+}

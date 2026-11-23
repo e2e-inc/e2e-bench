@@ -1,33 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { formatMetric, percent, providerColor, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { formatMetric, percent, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 
 type SortKey = "score" | "bugsCaught" | "cleanPassed" | XMetric;
 
 const COLUMNS: { key: SortKey; label: string; hint: string }[] = [
   {
     key: "score",
-    label: "Score",
+    label: "score",
     hint: "Balanced accuracy: the mean of bugs caught and clean runs passed. 50% is chance.",
   },
   {
     key: "bugsCaught",
-    label: "Bugs caught",
+    label: "bugs caught",
     hint: "Buggy runs where the agent did the steps and its final assert failed.",
   },
   {
     key: "cleanPassed",
-    label: "Clean passed",
+    label: "clean passed",
     hint: "Clean runs where the agent did the steps and its final assert passed.",
   },
-  { key: "costUsd", label: "Cost", hint: "Average cost per attempt" },
-  { key: "timeSec", label: "Time", hint: "Average wall-clock time per attempt" },
-  { key: "tokens", label: "Tokens", hint: "Average tokens per attempt" },
-  { key: "steps", label: "Steps", hint: "Average agent steps per attempt" },
+  { key: "costUsd", label: "cost", hint: "Average cost per attempt" },
+  { key: "timeSec", label: "time", hint: "Average wall-clock time per attempt" },
+  { key: "tokens", label: "tokens", hint: "Average tokens per attempt" },
+  { key: "steps", label: "steps", hint: "Average agent steps per attempt" },
 ];
 
 const HIGHER_IS_BETTER = new Set<SortKey>(["score", "bugsCaught", "cleanPassed"]);
+
+const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap";
 
 function value(model: ModelResult, key: SortKey) {
   if (key === "score") return model.score.value;
@@ -59,12 +61,12 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-sm">
+    <div className="overflow-x-auto [scrollbar-width:thin]">
+      <table className="w-full min-w-[820px] border-collapse">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-zinc-500 dark:border-zinc-800">
-            <th className="w-10 py-2.5 pr-2 font-normal">#</th>
-            <th className="py-2.5 pr-4 font-normal">Model</th>
+          <tr className="border-b border-e2e-neutral-700 text-left">
+            <th className="type-caption w-12 py-e2e-8 pr-e2e-8 font-normal text-e2e-neutral-500">#</th>
+            <th className="type-caption py-e2e-8 pr-e2e-20 font-normal text-e2e-neutral-500">model</th>
             {COLUMNS.map((col) => {
               const sorted = sort.key === col.key;
               const isChartAxis = col.key === metric;
@@ -74,19 +76,19 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                   aria-sort={
                     sorted ? (sort.best === HIGHER_IS_BETTER.has(col.key) ? "descending" : "ascending") : undefined
                   }
-                  className="py-1.5 pl-3 text-right font-normal"
+                  className="py-e2e-4 pl-e2e-20 text-right font-normal"
                 >
                   <button
                     type="button"
                     title={col.hint}
                     onClick={() => onSort(col.key)}
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 ${
-                      sorted || isChartAxis ? "text-zinc-900 dark:text-zinc-100" : ""
-                    } ${isChartAxis ? "bg-zinc-100 dark:bg-zinc-800" : ""}`}
+                    className={`type-caption e2e-press inline-flex cursor-pointer items-center gap-e2e-4 px-e2e-4 py-e2e-4 whitespace-nowrap hover:text-e2e-pass ${
+                      sorted ? "text-e2e-blank" : "text-e2e-neutral-500"
+                    } ${isChartAxis ? "bg-e2e-neutral-800" : ""}`}
                   >
                     {col.label}
-                    <span aria-hidden className={`text-[10px] ${sorted ? "" : "invisible"}`}>
-                      {sort.best === HIGHER_IS_BETTER.has(col.key) ? "▼" : "▲"}
+                    <span aria-hidden className={sorted ? "" : "invisible"}>
+                      {sort.best === HIGHER_IS_BETTER.has(col.key) ? "↓" : "↑"}
                     </span>
                   </button>
                 </th>
@@ -100,43 +102,38 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
               key={model.id}
               onPointerEnter={() => onHighlight(model.id)}
               onPointerLeave={() => onHighlight(null)}
-              className={`border-b border-zinc-100 transition-colors dark:border-zinc-900 ${
-                highlighted === model.id ? "bg-zinc-100/80 dark:bg-zinc-900" : ""
+              className={`border-b border-e2e-neutral-800 transition-colors ${
+                highlighted === model.id ? "bg-e2e-neutral-800" : ""
               }`}
             >
-              <td className="py-3 pr-2 text-zinc-400 tabular-nums">{rank.get(model.id)}</td>
-              <td className="py-3 pr-4">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ background: providerColor(model.provider) }}
-                  />
-                  <div>
-                    <div className="font-medium whitespace-nowrap">{model.name}</div>
-                    <div className="text-xs text-zinc-500">{model.provider}</div>
-                  </div>
-                </div>
+              <td className="type-caption py-e2e-8 pr-e2e-8 text-e2e-neutral-500">
+                {String(rank.get(model.id)).padStart(2, "0")}
               </td>
-              <td className="py-3 pl-3 text-right">
-                <div className="flex items-center justify-end gap-3">
-                  <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-zinc-100 sm:block dark:bg-zinc-800">
+              <td className="py-e2e-8 pr-e2e-20">
+                <div className="type-body-m whitespace-nowrap">{model.name}</div>
+                <div className="type-caption mt-e2e-4 text-e2e-neutral-500">{model.provider}</div>
+              </td>
+              <td className={CELL}>
+                <div className="flex items-center justify-end gap-e2e-20">
+                  <div className="relative hidden h-2 w-24 sm:block" aria-hidden>
+                    <div className="segments absolute inset-0 bg-e2e-neutral-800" />
                     <div
-                      className="h-full rounded-full"
-                      style={{ width: percent(model.score.value), background: providerColor(model.provider) }}
+                      className="segments absolute inset-y-0 left-0 bg-e2e-blue-400"
+                      style={{ width: percent(model.score.value) }}
                     />
                   </div>
                   <span
-                    className="w-14 font-semibold tabular-nums"
+                    className="w-16 text-e2e-blank"
                     title={`95% interval: ${percent(model.score.ci95[0])} to ${percent(model.score.ci95[1])}`}
                   >
                     {percent(model.score.value)}
                   </span>
                 </div>
               </td>
-              <td className="py-3 pl-3 text-right tabular-nums">{percent(model.bugsCaught.value)}</td>
-              <td className="py-3 pl-3 text-right tabular-nums">{percent(model.cleanPassed.value)}</td>
+              <td className={`${CELL} text-e2e-neutral-300`}>{percent(model.bugsCaught.value)}</td>
+              <td className={`${CELL} text-e2e-neutral-300`}>{percent(model.cleanPassed.value)}</td>
               {(Object.keys(X_METRICS) as XMetric[]).map((key) => (
-                <td key={key} className="py-3 pl-3 text-right text-zinc-600 tabular-nums dark:text-zinc-300">
+                <td key={key} className={`${CELL} text-e2e-neutral-400`}>
                   {formatMetric(key, model.perAttempt[key])}
                 </td>
               ))}

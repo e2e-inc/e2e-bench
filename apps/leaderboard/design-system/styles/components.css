@@ -1,0 +1,42 @@
+/* The e2e-site component classes the leaderboard uses, copied from
+   e2e-site/apps/design-system/styles/components.css and apps/site/app/globals.css. */
+
+@utility e2e-press {
+  transition:
+    color var(--duration-e2e-colour),
+    background-color var(--duration-e2e-colour),
+    border-color var(--duration-e2e-colour),
+    scale var(--duration-e2e-press) var(--ease-e2e-press);
+  @apply active:scale-[0.97] motion-reduce:active:scale-100;
+}
+
+@utility segments {
+  mask-image: repeating-linear-gradient(to right, black 0 2px, transparent 2px 6px);
+}
+
+@layer components {
+  .e2e-button {
+    @apply type-mono-m e2e-press inline-flex min-h-12 cursor-pointer items-center justify-center gap-e2e-8 px-e2e-20 disabled:cursor-not-allowed disabled:opacity-50;
+    &:focus-visible {
+      @apply outline-2 outline-offset-4 outline-e2e-pass;
+    }
+  }
+  .e2e-button-outline {
+    @apply border border-e2e-neutral-700 text-e2e-blank not-disabled:hover:border-e2e-blank;
+  }
+  .e2e-button-compact {
+    @apply type-caption min-h-[33px] px-e2e-8;
+  }
+  .e2e-label {
+    @apply type-caption text-e2e-pass;
+  }
+  .e2e-badge {
+    @apply inline-block px-[10px] py-e2e-4 font-cassette-mono text-[0.9375rem] leading-[0.9375rem];
+  }
+  .e2e-badge-pass {
+    @apply bg-e2e-pass text-e2e-terminal;
+  }
+  .e2e-badge-fail {
+    @apply bg-e2e-fail text-e2e-blank;
+  }
+}
