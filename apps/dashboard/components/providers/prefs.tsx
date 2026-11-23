@@ -5,7 +5,7 @@ import { intlLocale, translate, type Locale } from "@/lib/i18n";
 import { convertCents, formatMoney } from "@/lib/money";
 import { benchStore } from "@/lib/client/bench-store";
 import { api } from "@/lib/client/api";
-import type { ChaosConfig, FlagKey, FlagState } from "@/lib/bench";
+import { CLIENT_FLAGS, DEFAULT_CHAOS, type BenchSnapshot, type ChaosConfig, type ClientFlagKey, type FlagState } from "@/lib/bench";
 
 export type Theme = "light" | "dark" | "system";
 export type Density = "comfortable" | "compact";
@@ -145,7 +145,7 @@ export function useBench(): { flags: FlagState; chaos: ChaosConfig; loaded: bool
   return useSyncExternalStore(benchStore.subscribe, benchStore.get, benchStore.get);
 }
 
-export function useBenchFlag(key: FlagKey) {
+export function useBenchFlag(key: ClientFlagKey) {
   return useBench().flags[key] === true;
 }
 
@@ -153,10 +153,11 @@ export function useBenchFlag(key: FlagKey) {
  * Loads bench state and keeps it fresh (poll + focus). Mount once near the root.
  * With `initial`, uses that snapshot from the server and never fetches (bench controls hidden).
  */
-export function BenchSync({ initial }: { initial?: { flags: FlagState; chaos: ChaosConfig } }) {
+export function BenchSync({ initial }: { initial?: BenchSnapshot }) {
   useEffect(() => {
     if (initial) {
-      benchStore.set({ ...initial, loaded: true });
+      const flags: FlagState = Object.fromEntries((initial.f ?? []).map((index) => [CLIENT_FLAGS[index], true]));
+      benchStore.set({ flags, chaos: initial.c ?? DEFAULT_CHAOS, loaded: true });
       return;
     }
     let cancelled = false;

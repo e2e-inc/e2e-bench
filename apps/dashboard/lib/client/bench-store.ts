@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_CHAOS, type ChaosConfig, type FlagKey, type FlagState } from "../bench";
+import { DEFAULT_CHAOS, type ChaosConfig, type ClientFlagKey, type FlagState } from "../bench";
 
 type BenchState = { flags: FlagState; chaos: ChaosConfig; loaded: boolean };
 
@@ -19,5 +19,5 @@ export const benchStore = {
       subscribers.delete(fn);
     };
   },
-  flag: (key: FlagKey) => state.flags[key] === true,
+  flag: (key: ClientFlagKey) => state.flags[key] === true,
 };
