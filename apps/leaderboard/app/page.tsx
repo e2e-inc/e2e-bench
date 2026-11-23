@@ -55,7 +55,7 @@ export default async function Home() {
               <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench · {board.version} ]</p>
               <h1 className="type-h1 e2e-lines-reveal mt-e2e-20 max-w-[16ch] text-balance">
                 <span>a benchmark for</span>
-                <span>browser testing.</span>
+                <span>agentic testing.</span>
               </h1>
               <div className="mt-e2e-40 grid gap-e2e-40 lg:grid-cols-[1fr_auto] lg:items-end">
                 <p
