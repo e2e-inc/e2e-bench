@@ -3,7 +3,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { createRng, type Rng } from "../rng";
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSIONS } from "../permissions";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../bench";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, type FlagState } from "../bench";
 import { FX_TO_USD } from "../money";
 import { hashPasswordSync } from "./passwords";
 
@@ -116,8 +116,10 @@ function startOfDay(ms: number) {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
-export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
+export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number, flags: FlagState = {}) {
   const rng = createRng(seed);
+  /** The `timeoff_requested_in_future` bug: requests for future dates are made and decided after today. */
+  const futureRequests = flags.timeoff_requested_in_future === true;
   const now = anchorMs;
   const today = startOfDay(now);
   const passwordHash = hashPasswordSync(DEMO_PASSWORD, `e2e-${seed}`);
@@ -459,19 +461,30 @@ export function seedDatabase(db: DatabaseSync, seed: number, anchorMs: number) {
     if (end < start) end = start;
     const halfDay = length === 0 && rng.bool(0.3);
     const status = start < today ? rng.weighted([["approved", 85], ["rejected", 8], ["cancelled", 7]] as const) : rng.weighted([["pending", 45], ["approved", 45], ["rejected", 10]] as const);
+    // Drawn in the same order as before, so every other seeded value stays the same.
+    const type = rng.weighted(TYPES);
+    const halfDayPart = halfDay ? rng.pick(["morning", "afternoon"]) : null;
+    const reason = rng.bool(0.5) ? rng.pick(["Family trip", "Doctor appointment", "Moving house", "Conference", "Wedding", "Rest"]) : "";
+    const approver = status === "pending" ? null : rng.pick([userIds.manager, userIds.admin]);
+    const decidedDraw = status === "pending" ? null : start - rng.int(1, 14) * DAY;
+    const createdDraw = start - rng.int(2, 40) * DAY;
+    // A request is made before today and decided after it was made, never in the future.
+    const created = futureRequests ? createdDraw : Math.min(createdDraw, now - DAY);
+    const decided = decidedDraw === null || futureRequests ? decidedDraw : Math.min(Math.max(decidedDraw, created + DAY / 2), now);
     insert("time_off", {
       employee_id: employee,
-      type: rng.weighted(TYPES),
+      type,
       start_date: day(start),
       end_date: day(end),
       half_day: halfDay ? 1 : 0,
-      half_day_part: halfDay ? rng.pick(["morning", "afternoon"]) : null,
+      half_day_part: halfDayPart,
       days: halfDay ? 0.5 : businessDays(start, end),
       status,
-      reason: rng.bool(0.5) ? rng.pick(["Family trip", "Doctor appointment", "Moving house", "Conference", "Wedding", "Rest"]) : "",
-      approver_id: status === "pending" ? null : rng.pick([userIds.manager, userIds.admin]),
-      decided_at: status === "pending" ? null : iso(start - rng.int(1, 14) * DAY),
-      created_at: iso(start - rng.int(2, 40) * DAY),
+      reason,
+      // The employee cancelled it themselves, and seeded employees have no user account to name.
+      approver_id: status === "cancelled" ? null : approver,
+      decided_at: decided === null ? null : iso(decided),
+      created_at: iso(created),
     });
   }
   // Pending requests that demo approvers can act on

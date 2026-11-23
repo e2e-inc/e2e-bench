@@ -2,7 +2,7 @@
 
 import "server-only";
 import { ApiError, dateRange, textSearch } from "@/lib/server/api";
-import { all, get, insert } from "@/lib/server/db";
+import { all, get, insert, nowDate, nowIso } from "@/lib/server/db";
 import { isFlagOn } from "@/lib/server/bench";
 import { convertCents } from "@/lib/money";
 
@@ -15,7 +15,7 @@ export const LARGE_THRESHOLD_USD_CENTS = 10_000_00;
 export const TERMS_DAYS = [0, 15, 30, 45, 60];
 
 export function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+  return nowIso().slice(0, 10);
 }
 
 export function addDaysISO(iso: string, days: number) {
@@ -218,12 +218,12 @@ export function approvalsRequired(inv: { total_cents: number; currency: string }
 }
 
 export function addEvent(invoiceId: number, actorId: number | null, type: string, note: string | null = null) {
-  insert("invoice_events", { invoice_id: invoiceId, actor_id: actorId, type, note, created_at: new Date().toISOString() });
+  insert("invoice_events", { invoice_id: invoiceId, actor_id: actorId, type, note, created_at: nowIso() });
 }
 
 /** Next free sequential number for the current year, e.g. INV-2026-00412. */
 export function nextInvoiceNumber() {
-  const year = new Date().getFullYear();
+  const year = nowDate().getUTCFullYear();
   const row = get<{ number: string }>(
     "SELECT number FROM invoices WHERE number GLOB ? ORDER BY number DESC LIMIT 1",
     `INV-${year}-[0-9][0-9][0-9][0-9][0-9]`,

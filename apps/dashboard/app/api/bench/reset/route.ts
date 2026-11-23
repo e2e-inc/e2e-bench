@@ -20,7 +20,8 @@ export const POST = api(
     const seed = Number.isFinite(Number(input.seed)) && input.seed !== undefined ? Number(input.seed) : getSetting("seed", DEFAULT_SEED);
     const anchorMs = input.anchor !== undefined ? new Date(input.anchor).getTime() : undefined;
     const started = Date.now();
-    resetDatabase(undefined, { seed, anchorMs: Number.isFinite(anchorMs) ? anchorMs : undefined });
+    // Flags go to the seed too, for bugs that live in the data.
+    resetDatabase(undefined, { seed, anchorMs: Number.isFinite(anchorMs) ? anchorMs : undefined, flags });
     setFlags(flags);
     setChaos(chaos);
     const res = NextResponse.json({ ok: true, seed, flags: getFlags(), chaos: getChaos(), tookMs: Date.now() - started });

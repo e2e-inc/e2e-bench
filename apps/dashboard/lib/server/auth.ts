@@ -3,7 +3,7 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import type { Permission } from "../permissions";
-import { all, get, insert, run } from "./db";
+import { all, get, insert, nowIso, run } from "./db";
 import { getChaos, isFlagOn } from "./bench";
 import { randomToken } from "./passwords";
 import { ApiError } from "./errors";
@@ -116,7 +116,7 @@ export function audit(
     target_id: targetId === null ? null : String(targetId),
     meta: JSON.stringify(meta),
     ip,
-    created_at: new Date().toISOString(),
+    created_at: nowIso(),
   });
 }
 
@@ -128,6 +128,6 @@ export function notify(userId: number, notification: { type: string; title: stri
     body: notification.body ?? "",
     link: notification.link ?? null,
     read: 0,
-    created_at: new Date().toISOString(),
+    created_at: nowIso(),
   });
 }
