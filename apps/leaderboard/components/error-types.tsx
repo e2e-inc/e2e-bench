@@ -13,7 +13,7 @@ const KINDS = [
   {
     key: "noVerdict",
     label: "no verdict",
-    hint: "Crashed or timed out before the final assert",
+    hint: "Got lost, crashed or timed out before giving a verdict",
     color: "bg-e2e-neutral-600",
   },
 ] as const;
