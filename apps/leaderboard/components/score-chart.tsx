@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   formatMetric,
   formatTick,
@@ -15,6 +15,8 @@ const LABEL_HEIGHT = 16;
 const CHAR_WIDTH = 7;
 const TOOLTIP_WIDTH = 256;
 const EASE = "600ms var(--ease-e2e-expo-out)";
+/** How close, in px, the pointer must come to a point to pick it. */
+const SNAP = 64;
 
 type Props = {
   models: ModelResult[];
@@ -27,6 +29,14 @@ type Props = {
 export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
+  const entered = useEntered(ref);
+  // Points rise in one after another; once they're in, metric switches move them together.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!entered) return;
+    const timer = setTimeout(() => setSettled(true), 1000 + models.length * 90);
+    return () => clearTimeout(timer);
+  }, [entered, models.length]);
   const height = Math.round(Math.min(560, Math.max(340, width * 0.56)));
   const plot = { w: width - MARGIN.left - MARGIN.right, h: height - MARGIN.top - MARGIN.bottom };
 
@@ -43,6 +53,20 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
   const labels = placeLabels(points, width);
   const frontier = paretoFrontier(models, metric).map((m) => `${x(m.perAttempt[metric])},${y(m.score.value)}`);
   const active = points.find((p) => p.model.id === highlighted);
+  const bottom = height - MARGIN.bottom;
+
+  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const px = event.clientX - box.left,
+      py = event.clientY - box.top;
+    let nearest: string | null = null,
+      distance = SNAP;
+    for (const point of points) {
+      const d = Math.hypot(point.px - px, point.py - py);
+      if (d < distance) [nearest, distance] = [point.model.id, d];
+    }
+    if (nearest !== highlighted) onHighlight(nearest);
+  };
 
   return (
     <div ref={ref} className="relative w-full select-none">
@@ -53,10 +77,11 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
           role="img"
           aria-label={`Score by ${X_METRICS[metric].axis.toLowerCase()}`}
           className="block overflow-visible font-cassette-mono"
+          onPointerMove={onPointerMove}
           onPointerLeave={() => onHighlight(null)}
         >
           <text x={MARGIN.left} y={18} className="fill-e2e-neutral-400 text-[12px] tracking-[0.04em]">
-            score (balanced accuracy)
+            {width < 520 ? "score" : "score (balanced accuracy)"}
           </text>
           <text
             x={width - MARGIN.right}
@@ -117,11 +142,41 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
               strokeWidth={2}
               strokeDasharray="2 4"
               className="stroke-e2e-neutral-400"
-              style={{ transition: `all ${EASE}` }}
+              style={{
+                clipPath: entered ? "inset(-8px)" : "inset(-8px 100% -8px -8px)",
+                transition: `clip-path 1400ms var(--ease-e2e-reveal) 400ms, opacity ${EASE}`,
+              }}
             />
           )}
 
-          {points.map(({ model, px, py }) => {
+          {active && (
+            <g aria-hidden className="pointer-events-none">
+              <line
+                x1={MARGIN.left}
+                x2={active.px}
+                y1={active.py}
+                y2={active.py}
+                strokeDasharray="2 2"
+                className="stroke-e2e-neutral-600"
+              />
+              <line
+                x1={active.px}
+                x2={active.px}
+                y1={active.py}
+                y2={bottom}
+                strokeDasharray="2 2"
+                className="stroke-e2e-neutral-600"
+              />
+              <AxisChip x={MARGIN.left - 4} y={active.py} anchor="end">
+                {percent(active.model.score.value)}
+              </AxisChip>
+              <AxisChip x={active.px} y={bottom + 18} anchor="middle">
+                {formatMetric(metric, active.model.perAttempt[metric])}
+              </AxisChip>
+            </g>
+          )}
+
+          {points.map(({ model, px, py }, index) => {
             const dimmed = highlighted !== null && highlighted !== model.id;
             const isActive = highlighted === model.id;
             const size = isActive ? 16 : 12;
@@ -135,11 +190,12 @@ export function ScoreChart({ models, metric, highlighted, onHighlight }: Props) 
                 aria-label={`${model.name}: score ${percent(model.score.value)}, ${formatMetric(metric, model.perAttempt[metric])} ${X_METRICS[metric].label.toLowerCase()} per attempt`}
                 className="cursor-pointer outline-none"
                 style={{
-                  transform: `translate(${px}px, ${py}px)`,
-                  transition: `transform ${EASE}, opacity 150ms`,
-                  opacity: dimmed ? 0.25 : 1,
+                  transform: `translate(${px}px, ${entered ? py : bottom}px)`,
+                  transition: settled
+                    ? `transform ${EASE}, opacity 150ms`
+                    : `transform 1100ms var(--ease-e2e-expo-out) ${index * 90}ms, opacity 400ms ease ${index * 90}ms`,
+                  opacity: !entered ? 0 : dimmed ? 0.25 : 1,
                 }}
-                onPointerEnter={() => onHighlight(model.id)}
                 onFocus={() => onHighlight(model.id)}
                 onBlur={() => onHighlight(null)}
               >
@@ -213,8 +269,14 @@ function Tooltip({
   ];
   return (
     <div
-      className="pointer-events-none absolute z-10 border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20"
-      style={{ top: py, left, width: TOOLTIP_WIDTH, transform: "translateY(-50%)" }}
+      className="tooltip-in pointer-events-none absolute z-10 border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20"
+      style={{
+        top: py,
+        left,
+        width: TOOLTIP_WIDTH,
+        transform: "translateY(-50%)",
+        transition: "top 500ms var(--ease-e2e-expo-out), left 500ms var(--ease-e2e-expo-out)",
+      }}
     >
       <div className="type-body-m">{model.name}</div>
       <div className="type-code-s mb-e2e-8 text-e2e-neutral-500">{model.id}</div>
@@ -232,6 +294,40 @@ function Tooltip({
       </dl>
     </div>
   );
+}
+
+/** A Blank chip on an axis with the active point's value. */
+function AxisChip({ x, y, anchor, children }: { x: number; y: number; anchor: "end" | "middle"; children: string }) {
+  const w = children.length * CHAR_WIDTH + 12;
+  const left = anchor === "end" ? x - w : x - w / 2;
+  return (
+    <g>
+      <rect x={left} y={y - 10} width={w} height={20} className="fill-e2e-blank" />
+      <text x={left + w / 2} y={y} dy="0.32em" textAnchor="middle" className="fill-e2e-terminal text-[12px] tabular-nums">
+        {children}
+      </text>
+    </g>
+  );
+}
+
+/** Whether the element has come into view; it stays true after. */
+function useEntered(ref: React.RefObject<HTMLElement | null>) {
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setEntered(true);
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -15% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return entered;
 }
 
 function useWidth(ref: React.RefObject<HTMLElement | null>) {

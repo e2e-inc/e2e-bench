@@ -32,13 +32,22 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
         ))}
       </ul>
       <div className="border-t border-e2e-neutral-800">
-        {models.map((model) => (
+        {models.map((model, i) => (
           <div
             key={model.id}
-            className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
+            style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+            className="reveal-row grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
           >
             <div className="type-body-s truncate">{model.name}</div>
-            <div className="flex h-5 gap-px" style={{ width: `${(wrong(model) / model.attempts.total / max) * 100}%` }}>
+            <div
+              className="reveal-grow flex h-5 gap-px"
+              style={
+                {
+                  width: `${(wrong(model) / model.attempts.total / max) * 100}%`,
+                  "--d": `${200 + i * 70}ms`,
+                } as React.CSSProperties
+              }
+            >
               {KINDS.map((kind) => {
                 const count = model.errors[kind.key];
                 if (!count) return null;

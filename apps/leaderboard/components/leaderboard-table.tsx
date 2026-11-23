@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { formatMetric, percent, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 
 type SortKey = "score" | "bugsCaught" | "cleanPassed" | XMetric;
@@ -55,7 +55,25 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
     return sort.best ? bestFirst : -bestFirst;
   });
 
+  // Rows glide from where they were to their new place when the sort changes.
+  const rows = useRef(new Map<string, HTMLTableRowElement>());
+  const before = useRef<Map<string, number> | null>(null);
+  useLayoutEffect(() => {
+    const previous = before.current;
+    before.current = null;
+    if (!previous || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    rows.current.forEach((row, id) => {
+      const shift = (previous.get(id) ?? 0) - row.getBoundingClientRect().top;
+      if (Math.abs(shift) < 1) return;
+      row.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
+        duration: 600,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      });
+    });
+  }, [sort]);
+
   const onSort = (key: SortKey) => {
+    before.current = new Map([...rows.current].map(([id, row]) => [id, row.getBoundingClientRect().top]));
     setSort((s) => ({ key, best: s.key === key ? !s.best : true }));
     if (key in X_METRICS) onMetricChange(key as XMetric);
   };
@@ -97,16 +115,23 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
           </tr>
         </thead>
         <tbody>
-          {sorted.map((model) => (
+          {sorted.map((model, i) => (
             <tr
               key={model.id}
+              ref={(row) => {
+                if (row) rows.current.set(model.id, row);
+                else rows.current.delete(model.id);
+              }}
+              style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
               onPointerEnter={() => onHighlight(model.id)}
               onPointerLeave={() => onHighlight(null)}
-              className={`border-b border-e2e-neutral-800 transition-colors ${
+              className={`reveal-row relative border-b border-e2e-neutral-800 transition-colors duration-(--duration-e2e-colour) ${
                 highlighted === model.id ? "bg-e2e-neutral-800" : ""
               }`}
             >
-              <td className="type-caption py-e2e-8 pr-e2e-8 text-e2e-neutral-500">
+              <td
+                className={`type-caption py-e2e-8 pr-e2e-8 ${rank.get(model.id) === 1 ? "text-e2e-pass" : "text-e2e-neutral-500"}`}
+              >
                 {String(rank.get(model.id)).padStart(2, "0")}
               </td>
               <td className="py-e2e-8 pr-e2e-20">
@@ -118,8 +143,10 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                   <div className="relative hidden h-2 w-24 sm:block" aria-hidden>
                     <div className="segments absolute inset-0 bg-e2e-neutral-800" />
                     <div
-                      className="segments absolute inset-y-0 left-0 bg-e2e-blue-400"
-                      style={{ width: percent(model.score.value) }}
+                      className={`segments reveal-grow absolute inset-y-0 left-0 transition-colors ${
+                        highlighted === model.id ? "bg-e2e-blank" : "bg-e2e-blue-400"
+                      }`}
+                      style={{ width: percent(model.score.value), "--d": `${300 + i * 70}ms` } as React.CSSProperties}
                     />
                   </div>
                   <span

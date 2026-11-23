@@ -68,10 +68,14 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((model) => {
+            {rows.map((model, i) => {
               const tracking = model.sideTracking?.[group];
               return (
-                <tr key={model.id} className="border-b border-e2e-neutral-800">
+                <tr
+                  key={model.id}
+                  className="reveal-row border-b border-e2e-neutral-800"
+                  style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+                >
                   <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">{model.name}</td>
                   <td className={`${CELL} text-e2e-neutral-500`}>{tracking?.attempts ?? 0}</td>
                   {COLUMNS.map((col) => (

@@ -22,6 +22,8 @@ const LEGEND = [
 export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: ModelResult[] }) {
   const [variant, setVariant] = useState<Variant>("buggy");
   const modules = [...new Set(cases.map((c) => c.module))];
+  // Cells scan in line by line, top to bottom, like the raster.
+  const line = new Map(modules.flatMap((m) => cases.filter((c) => c.module === m)).map((c, i) => [c.id, i]));
 
   return (
     <div>
@@ -79,16 +81,30 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                 .map((c) => (
                   <tr key={c.id}>
                     <th className="type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300">{c.title}</th>
-                    {models.map((model) => {
+                    {models.map((model, column) => {
                       const tally = model.cases[c.id]?.[variant];
-                      if (!tally?.attempts) return <td key={model.id} style={{ background: "var(--cell-empty)" }} />;
+                      const delay = `${150 + (line.get(c.id) ?? 0) * 120 + column * 30}ms`;
+                      if (!tally?.attempts)
+                        return (
+                          <td
+                            key={model.id}
+                            className="reveal-cell"
+                            style={{ background: "var(--cell-empty)", "--d": delay } as React.CSSProperties}
+                          />
+                        );
                       const cell = cellKind(tally.correct / tally.attempts);
                       return (
                         <td
                           key={model.id}
                           title={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
-                          className="h-8 text-center font-cassette-mono text-xs tabular-nums"
-                          style={{ background: `var(--cell-${cell})`, color: `var(--cell-${cell}-text)` }}
+                          className="reveal-cell h-8 text-center font-cassette-mono text-xs tabular-nums transition-colors"
+                          style={
+                            {
+                              background: `var(--cell-${cell})`,
+                              color: `var(--cell-${cell}-text)`,
+                              "--d": delay,
+                            } as React.CSSProperties
+                          }
                         >
                           {tally.correct}/{tally.attempts}
                         </td>

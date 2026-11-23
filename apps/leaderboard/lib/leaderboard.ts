@@ -113,7 +113,8 @@ export function formatMetric(metric: XMetric, value: number) {
 
 /** Shorter labels for axis ticks. */
 export function formatTick(metric: XMetric, value: number) {
-  if (metric === "costUsd") return value === 0 ? "$0" : Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`;
+  // Up to four decimals and no trailing zeros, so sub-cent ticks stay distinct: $0.0025, $0.005.
+  if (metric === "costUsd") return `$${Number(value.toFixed(4))}`;
   if (metric === "timeSec") return value === 0 ? "0" : value % 60 === 0 ? `${value / 60}m` : formatDuration(value);
   return formatMetric(metric, value);
 }

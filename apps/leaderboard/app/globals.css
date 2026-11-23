@@ -34,8 +34,117 @@
   }
 }
 
+/* Motion, with e2e.com's timings (design-system motion page). A `data-reveal` element holds its
+   entrances, and those of everything inside it, until components/motion-root.tsx sees it and
+   sets `data-in`. `--d` staggers an entrance. Without scripts or motion, everything rests in its
+   end state. */
+@layer components {
+  .e2e-fade-up {
+    animation-delay: var(--d, 0s);
+  }
+  /* A table row or list item rising into place. */
+  .reveal-row {
+    animation: e2e-fade-up 800ms var(--ease-e2e-expo-out) var(--d, 0s) both;
+  }
+  /* A bar filling from its left end. */
+  .reveal-grow {
+    transform-origin: left;
+    animation: reveal-grow 1100ms var(--ease-e2e-expo-out) var(--d, 0s) both;
+  }
+  /* A matrix cell, scanned in line by line. */
+  .reveal-cell {
+    animation: reveal-cell var(--duration-e2e-glyph) var(--ease-e2e-glyph) var(--d, 0s) both;
+  }
+  /* The hero's labels ride up with their raster columns: the same 1000ms ease-out cubic. */
+  .reveal-rise {
+    animation: reveal-rise 1000ms cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0s) both;
+  }
+  .tooltip-in {
+    animation: tooltip-in var(--duration-e2e-menu) var(--ease-e2e-menu) both;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-in]),
+  [data-reveal]:not([data-in]) *,
+  [data-reveal]:not([data-in]) *::after {
+    animation-play-state: paused !important;
+  }
+}
+
+@media (scripting: none) {
+  .e2e-lines-reveal > *,
+  .e2e-fade-up,
+  .reveal-row,
+  .reveal-grow,
+  .reveal-cell,
+  .reveal-rise {
+    animation: none;
+  }
+}
+
+@keyframes reveal-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes reveal-cell {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 0px));
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 4px));
+  }
+}
+
+/* A raster canvas cross-fades in over its first frame. */
+.field-canvas {
+  opacity: 0;
+  transition: opacity var(--duration-e2e-crossfade) ease-out;
+  &[data-ready] {
+    opacity: 1;
+  }
+}
+
+/* How far down the page the reader is, as a Signal bar under the header. */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: left;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+  .reveal-row,
+  .reveal-grow,
+  .reveal-cell,
+  .reveal-rise,
+  .tooltip-in {
+    animation: none;
   }
 }

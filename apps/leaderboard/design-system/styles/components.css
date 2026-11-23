@@ -39,4 +39,80 @@
   .e2e-badge-fail {
     @apply bg-e2e-fail text-e2e-blank;
   }
+  /* The eyebrow reveal (slide 45): a Pass bar over the label collapses toward its right
+     edge. `data-reveal="pending"` holds it until the label is in view. */
+  .e2e-label-reveal {
+    @apply relative inline-block;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -2px -4px;
+      background: var(--color-e2e-pass);
+      transform-origin: right;
+      animation: e2e-eyebrow-reveal var(--duration-e2e-reveal) var(--ease-e2e-reveal) both;
+      animation-delay: var(--reveal-delay, 0s);
+    }
+    &[data-reveal="pending"]::after {
+      animation-play-state: paused;
+    }
+  }
+  /* A headline's lines rise into place 90ms apart; each direct child is one line. */
+  .e2e-lines-reveal > * {
+    display: block;
+    animation: e2e-line-in var(--duration-e2e-line) ease both;
+    &:nth-child(2) {
+      animation-delay: var(--duration-e2e-line-stagger);
+    }
+    &:nth-child(3) {
+      animation-delay: calc(var(--duration-e2e-line-stagger) * 2);
+    }
+    &:nth-child(4) {
+      animation-delay: calc(var(--duration-e2e-line-stagger) * 3);
+    }
+  }
+  .e2e-fade-up {
+    animation: e2e-fade-up var(--duration-e2e-fade) ease both;
+  }
+  @media (scripting: none) {
+    .e2e-label-reveal::after {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .e2e-label-reveal::after {
+      display: none;
+    }
+    .e2e-lines-reveal > *,
+    .e2e-fade-up {
+      animation: none;
+    }
+  }
+  @keyframes e2e-eyebrow-reveal {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes e2e-line-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes e2e-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
