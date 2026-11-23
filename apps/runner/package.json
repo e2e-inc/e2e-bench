@@ -1,0 +1,23 @@
+{
+  "name": "e2e-bench-runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs e2e bench attempts in Daytona sandboxes",
+  "scripts": {
+    "image": "node --env-file-if-exists=../../.env scripts/build-image.ts",
+    "smoke": "node --env-file-if-exists=../../.env scripts/smoke.ts",
+    "typecheck": "tsc",
+    "image:local": "node scripts/build-image-local.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@daytona/sdk": "2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^7.0.2"
+  }
+}
