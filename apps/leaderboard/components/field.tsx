@@ -85,8 +85,16 @@ export function ScoreField({ models, className = "" }: { models: Column[]; class
                     } as React.CSSProperties
                   }
                 >
-                  <span className={`type-caption block ${model.score === best ? "text-e2e-pass" : "text-e2e-neutral-500"}`}>
+                  <span
+                    className={`type-caption flex items-center gap-e2e-8 ${model.score === best ? "text-e2e-pass" : "text-e2e-neutral-500"}`}
+                  >
                     {String(i + 1).padStart(2, "0")}
+                    {pitch < NAMED_WIDTH && (
+                      <LabIcon
+                        modelId={model.id}
+                        className={`size-4 transition-colors ${hovered === i ? "text-e2e-blank" : "text-e2e-neutral-400"}`}
+                      />
+                    )}
                   </span>
                   {pitch >= NAMED_WIDTH ? (
                     <span className="type-h5 mt-e2e-4 block">{percent(model.score)}</span>
