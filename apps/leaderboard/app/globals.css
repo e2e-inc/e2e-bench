@@ -109,6 +109,13 @@
   }
 }
 
+/* In-page links, such as a hero column to its table row, glide rather than jump. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* A raster canvas cross-fades in over its first frame. */
 .field-canvas {
   opacity: 0;

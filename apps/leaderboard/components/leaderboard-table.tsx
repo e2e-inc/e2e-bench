@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { formatMetric, percent, seriesColors, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { formatMetric, percent, rowId, seriesColors, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 import { Hint } from "./hint";
 import { LabIcon } from "./lab-icon";
 
@@ -125,6 +125,7 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
           {sorted.map((model, i) => (
             <tr
               key={model.id}
+              id={rowId(model.id)}
               ref={(row) => {
                 if (row) rows.current.set(model.id, row);
                 else rows.current.delete(model.id);
@@ -132,7 +133,7 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
               style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
               onPointerEnter={() => onHighlight(model.id)}
               onPointerLeave={() => onHighlight(null)}
-              className={`reveal-row relative border-b border-e2e-neutral-800 transition-colors duration-(--duration-e2e-colour) ${
+              className={`reveal-row relative scroll-mt-40 border-b border-e2e-neutral-800 transition-colors duration-(--duration-e2e-colour) target:bg-e2e-neutral-800 ${
                 highlighted === model.id ? "bg-e2e-neutral-800" : ""
               }`}
             >

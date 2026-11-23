@@ -85,7 +85,7 @@ export default async function Home() {
               )}
             </div>
             <ScoreField
-              models={board.models.map((m) => ({ id: m.id, name: m.name, score: m.score.value }))}
+              models={board.models}
               className="mt-e2e-40 min-h-[320px] flex-1"
             />
           </section>
