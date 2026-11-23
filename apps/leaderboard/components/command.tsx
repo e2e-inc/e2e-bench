@@ -1,33 +1,93 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/** The brand's command box: Mono/M behind `$`, with a copy action. */
-export function Command({ command }: { command: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
+/* e2e.com's hero command, ported from e2e-site/apps/design-system/components/command.tsx. */
 
+const CASSETTE_MONO_ADVANCE_EM = 0.62;
+const FEEDBACK_MS = 2000;
+const feedback = {
+  copied: { icon: "check", status: "copied" },
+  unavailable: { icon: "close", status: "copy unavailable; use" },
+} as const;
+
+const icons = {
+  copy: ["..XXXXX", "......X", "XXXXX.X", "X...X.X", "X...X.X", "X...X..", "XXXXX.."],
+  check: [".......", "......X", ".....X.", "X...X..", ".X.X...", "..X....", "......."],
+  close: [".......", ".X...X.", "..X.X..", "...X...", "..X.X..", ".X...X.", "......."],
+} as const;
+
+/** One path of 2x2 squares on a 3px pitch, so a grid of n dots is 3n - 1 px wide. */
+function DottedIcon({ name }: { name: keyof typeof icons }) {
+  const rows = icons[name];
+  const size = rows.length * 3 - 1;
+  const d = rows
+    .flatMap((row, y) => [...row].map((cell, x) => (cell === "X" ? `M${x * 3} ${y * 3}h2v2h-2z` : "")))
+    .join("");
   return (
-    <div className="inline-flex min-h-12 items-stretch border border-e2e-neutral-700 bg-e2e-terminal">
-      <code className="type-mono-m flex items-center gap-e2e-8 px-e2e-20">
-        <span aria-hidden className="text-e2e-neutral-500">
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden
+      data-icon={name}
+      className="shrink-0"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function Command({ command = "npx e2e init" }: { command?: string }) {
+  const [result, setResult] = useState<keyof typeof feedback | null>(null);
+  const code = useRef<HTMLElement>(null);
+  const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(reset.current), []);
+  /** Copies the command, or selects it for a manual copy when the clipboard is unavailable. */
+  async function copy() {
+    clearTimeout(reset.current);
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(command);
+    } catch {
+      copied = false;
+      const text = code.current?.firstChild;
+      if (text) getSelection()?.setBaseAndExtent(text, 0, text, command.length);
+    }
+    setResult(copied ? "copied" : "unavailable");
+    reset.current = setTimeout(() => setResult(null), FEEDBACK_MS);
+  }
+  return (
+    <div className="relative max-w-full">
+      <div className="e2e-action">
+        <span
+          aria-hidden="true"
+          style={{ width: `${CASSETTE_MONO_ADVANCE_EM}em` }}
+          className="shrink-0 text-e2e-neutral-600"
+        >
           $
         </span>
-        {command}
-      </code>
-      <button
-        type="button"
-        onClick={() => navigator.clipboard.writeText(command).then(() => setCopied(true))}
-        className={`type-caption e2e-press min-w-[7.5rem] cursor-pointer border-l border-e2e-neutral-700 px-e2e-20 ${
-          copied ? "bg-e2e-pass text-e2e-terminal" : "hover:bg-e2e-blank hover:text-e2e-terminal"
-        }`}
-      >
-        <span aria-live="polite">{copied ? "[ copied ]" : "[ copy ]"}</span>
-      </button>
+        <code
+          ref={code}
+          style={{ width: `${command.length * CASSETTE_MONO_ADVANCE_EM}em` }}
+          className="min-w-0 overflow-hidden font-cassette-mono leading-normal text-ellipsis whitespace-nowrap"
+        >
+          {command}
+        </code>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label={`copy ${command}`}
+          className="e2e-press flex size-10 shrink-0 cursor-pointer items-center justify-center bg-e2e-signal text-e2e-blank hover:bg-e2e-pipeline focus-visible:outline-2 focus-visible:outline-e2e-pass"
+        >
+          <DottedIcon name={result ? feedback[result].icon : "copy"} />
+        </button>
+      </div>
+      <p role="status" className="sr-only">
+        {result && `${feedback[result].status} ${command}`}
+      </p>
     </div>
   );
 }
