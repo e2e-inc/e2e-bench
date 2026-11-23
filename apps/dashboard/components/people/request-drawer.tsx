@@ -5,7 +5,7 @@
 import { useRef, useState } from "react";
 import { AlertTriangle, FileText, Paperclip, X } from "lucide-react";
 import { Button, DatePicker, Drawer, Field, Progress, RadioGroup, Switch, Textarea, cn, useConfirm, useToast } from "@/components/ui";
-import { useFormat, useT } from "@/components/providers/prefs";
+import { useBenchFlag, useFormat, useT } from "@/components/providers/prefs";
 import { api, ApiRequestError, uploadWithProgress } from "@/lib/client/api";
 import { isWeekend, toISODate } from "@/lib/dates";
 import { consumesBalance, countRequestDays, TIME_OFF_TYPES, type TimeOffRow, type TimeOffType } from "./shared";
@@ -40,6 +40,7 @@ export function RequestDrawer({
   const fmt = useFormat();
   const { toast } = useToast();
   const confirm = useConfirm();
+  const countWeekends = useBenchFlag("timeoff_counts_weekends");
   const [form, setForm] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [conflict, setConflict] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export function RequestDrawer({
 
   const singleDay = Boolean(form.start && form.start === form.end);
   const halfDay = singleDay && form.halfDay;
-  const days = countRequestDays(form.start, form.end, { halfDay });
+  const days = countRequestDays(form.start, form.end, { halfDay, countWeekends });
   const businessDays = countRequestDays(form.start, form.end);
   const needsNote = form.type === "sick" && businessDays > 3;
   const usesBalance = consumesBalance(form.type);
@@ -148,7 +149,7 @@ export function RequestDrawer({
           note: form.note,
         },
       });
-      toast({ title: t("people.request.submitted"), description: t("people.request.submittedBody", { days: formatDays(res.item.days, t) }), variant: "success" });
+      toast({ title: t("people.request.submitted"), description: t("people.request.submittedBody", { days: formatDays(days, t) }), variant: "success" });
       reset();
       onCreated(res.item);
     } catch (err) {

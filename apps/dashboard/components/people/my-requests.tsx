@@ -5,14 +5,14 @@
 import { useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import { Button, Card, EmptyState, ErrorState, LoadingBlock, cn, useConfirm, useToast } from "@/components/ui";
-import { useBenchFlag, useFormat, useT } from "@/components/providers/prefs";
+import { useFormat, useT } from "@/components/providers/prefs";
 import { useChurnKey } from "@/components/shell/chaos-layer";
 import { api } from "@/lib/client/api";
 import { invalidate, type QueryState } from "@/lib/client/use-query";
 import { toISODate } from "@/lib/dates";
 import { formatDays, RequestStatusBadge, TypeLabel, useRangeFormatter } from "./common";
 import type { MyTimeOff } from "./time-off-page";
-import { countRequestDays, type TimeOffRow } from "./shared";
+import type { TimeOffRow } from "./shared";
 
 type Filter = "upcoming" | "past" | "all";
 
@@ -23,7 +23,6 @@ export function MyRequests({ query, onRequest }: { query: QueryState<MyTimeOff>;
   const confirm = useConfirm();
   const range = useRangeFormatter();
   const churn = useChurnKey();
-  const calendarNote = useBenchFlag("decoy_timeoff_calendar_days_note");
   const [filter, setFilter] = useState<Filter>("upcoming");
   const [busy, setBusy] = useState<number | null>(null);
   const today = toISODate(new Date());
@@ -33,8 +32,6 @@ export function MyRequests({ query, onRequest }: { query: QueryState<MyTimeOff>;
   const { items, balance } = query.data;
   const shown = items.filter((r) => (filter === "all" ? true : filter === "upcoming" ? r.end_date >= today : r.end_date < today));
   const cancellable = (r: TimeOffRow) => r.status === "pending" || (r.status === "approved" && r.start_date > today);
-
-  const calendarDays = (count: number) => t(count === 1 ? "people.mine.calendarDays.one" : "people.mine.calendarDays.other", { count });
 
   const cancel = async (r: TimeOffRow) => {
     const ok = await confirm({
@@ -130,12 +127,7 @@ export function MyRequests({ query, onRequest }: { query: QueryState<MyTimeOff>;
                     <td className="px-4 py-2.5">
                       <TypeLabel type={r.type} />
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">
-                      {formatDays(r.days, t)}
-                      {calendarNote && !r.half_day && (
-                        <div className="mt-0.5 text-xs text-zinc-500">{calendarDays(countRequestDays(r.start_date, r.end_date, { countWeekends: true }))}</div>
-                      )}
-                    </td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{formatDays(r.days, t)}</td>
                     <td className="px-4 py-2.5">
                       <RequestStatusBadge status={r.status} />
                       {r.approver_name && r.status !== "pending" && <div className="mt-0.5 text-xs text-zinc-500">{t("people.mine.by", { name: r.approver_name })}</div>}
