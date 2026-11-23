@@ -156,11 +156,6 @@ export function seriesStyle(series: number) {
 /** The table row's element ID for a model, for links such as the hero's columns. */
 export const rowId = (modelId: string) => `model-${modelId.replace(/[^a-z0-9]+/gi, "-")}`;
 
-/** Each row's series colour, keyed by its model ID with effort. */
-export function seriesColors(models: ModelResult[]) {
-  return new Map(families(models).flatMap((f) => f.models.map((m) => [m.id, seriesStyle(f.series).color])));
-}
-
 /** Metrics the chart's x axis can show. Lower is better for all of them. */
 export const X_METRICS = {
   costUsd: { label: "Cost", axis: "Average cost per attempt" },
