@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Runs e2e bench attempts in Daytona sandboxes",
+  "description": "Runs e2e bench attempts in E2B sandboxes",
   "scripts": {
     "smoke": "node --env-file-if-exists=../../.env scripts/smoke.ts",
     "typecheck": "tsc",
@@ -14,11 +14,11 @@
   "engines": {
     "node": ">=24"
   },
-  "dependencies": {
-    "@daytona/sdk": "2.1.0"
-  },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "e2b": "2.64.0"
   }
 }

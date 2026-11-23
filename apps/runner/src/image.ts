@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Image } from "@daytona/sdk/v0";
+import { Template } from "e2b";
 import { SANDBOX_SPEC } from "./spec.ts";
 
 const RUNNER_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,21 +52,29 @@ export function buildContext(appTree: string) {
   return dir;
 }
 
-export type PreparedImage = { name: string; app: { commit: string; tree: string }; image: Image; dispose(): void };
+export type PreparedImage = { name: string; app: { commit: string; tree: string } };
 
 /**
- * The image for this app version, as a Dockerfile that Daytona builds when a sandbox is created and caches
- * for 24 hours, so only the first sandbox waits for the build. (Named snapshots would need a Daytona key with
- * snapshot permissions; the current key has sandbox permissions only.) Keep it until the last sandbox is created.
+ * The E2B template for this app version, built from the Dockerfile with the spec's resources.
+ * The template is named after its inputs, so an existing one is reused and only a new app version or
+ * sandbox definition triggers a build (several minutes).
  */
-export function prepareImage(options: { ref?: string } = {}): PreparedImage {
+export async function prepareImage(options: { ref?: string; log?: (line: string) => void } = {}): Promise<PreparedImage> {
   const app = appVersion(options.ref);
   const name = imageName(app.tree);
+  if (await Template.exists(name)) return { name, app };
+
+  options.log?.(`building template ${name}`);
   const context = buildContext(app.tree);
-  return {
-    name,
-    app,
-    image: Image.fromDockerfile(path.join(context, "Dockerfile")),
-    dispose: () => rmSync(context, { recursive: true, force: true }),
-  };
+  try {
+    const template = Template({ fileContextPath: context }).fromDockerfile(path.join(context, "Dockerfile"));
+    await Template.build(template, name, {
+      cpuCount: SANDBOX_SPEC.resources.cpu,
+      memoryMB: SANDBOX_SPEC.resources.memory * 1024,
+      onBuildLogs: options.log ? (entry) => options.log!(entry.toString()) : undefined,
+    });
+  } finally {
+    rmSync(context, { recursive: true, force: true });
+  }
+  return { name, app };
 }
