@@ -39,7 +39,7 @@ Motion follows e2e.com and the design system's motion page:
 
 ## Moving it to the e2e website
 
-The page has no dependencies beyond Next.js, React, Tailwind and the e2e design system, and it draws the chart in plain SVG. To move it:
+The page has no dependencies beyond Next.js, React, Tailwind, the e2e design system and Base UI (`@base-ui/react`, the version e2e-site uses), and it draws the chart in plain SVG. Base UI provides the segmented controls (`components/segmented.tsx`) and the tooltips and infotips (`components/hint.tsx`). To move it:
 
 1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx`, and the `--cell-*` variables and motion rules from [`app/globals.css`](app/globals.css). The site already has the design system and the raster helpers in `components/motion/raster.ts`.
 2. Load `leaderboard.json` from this repo, or from this site's `/leaderboard.json`.

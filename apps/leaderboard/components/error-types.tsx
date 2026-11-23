@@ -1,6 +1,7 @@
 import { percent, seriesColors, type ModelResult } from "@/lib/leaderboard";
-import { META } from "./ui";
+import { Hint, InfoTip } from "./hint";
 import { LabIcon } from "./lab-icon";
+import { META } from "./ui";
 
 const KINDS = [
   { key: "falsePass", label: "missed bug", hint: "Buggy run, final assert passed", color: "bg-e2e-fail" },
@@ -27,9 +28,9 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
     <div>
       <ul className={`${META} mb-e2e-20 flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
         {KINDS.map((kind) => (
-          <li key={kind.key} className="flex items-center gap-e2e-8" title={kind.hint}>
+          <li key={kind.key} className="flex items-center gap-e2e-8">
             <span className={`size-2 ${kind.color}`} />
-            {kind.label}
+            <InfoTip content={kind.hint}>{kind.label}</InfoTip>
           </li>
         ))}
       </ul>
@@ -57,11 +58,10 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
                 const count = model.errors[kind.key];
                 if (!count) return null;
                 return (
-                  <div
+                  <Hint
                     key={kind.key}
-                    title={`${kind.label}: ${count} of ${model.attempts.total} attempts`}
-                    className={kind.color}
-                    style={{ flexGrow: count }}
+                    content={`${kind.label}: ${count} of ${model.attempts.total} attempts`}
+                    render={<div className={kind.color} style={{ flexGrow: count }} />}
                   />
                 );
               })}

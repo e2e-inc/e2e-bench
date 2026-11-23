@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
-import { META, SEGMENTS, segment } from "./ui";
+import { Hint } from "./hint";
+import { Segmented } from "./segmented";
+import { META } from "./ui";
 import { LabIcon } from "./lab-icon";
 
 const VARIANTS = {
@@ -30,20 +32,12 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
         <div className="flex flex-wrap items-center gap-e2e-20">
-          <div role="radiogroup" aria-label="Variant" className={SEGMENTS}>
-            {(Object.keys(VARIANTS) as Variant[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={variant === key}
-                onClick={() => setVariant(key)}
-                className={segment(variant === key)}
-              >
-                {VARIANTS[key].label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Variant"
+            value={variant}
+            onChange={setVariant}
+            options={(Object.keys(VARIANTS) as Variant[]).map((key) => ({ value: key, label: VARIANTS[key].label }))}
+          />
           <p className="type-body-s text-e2e-neutral-500">{VARIANTS[variant].caption}</p>
         </div>
         <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
@@ -63,7 +57,7 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
               {models.map((model) => (
                 <th
                   key={model.id}
-                  className="type-body-s px-e2e-4 pb-e2e-8 align-bottom font-normal text-e2e-neutral-400"
+                  className="type-body-s px-e2e-4 pb-e2e-8 align-top font-normal text-e2e-neutral-400"
                 >
                   <LabIcon modelId={model.id} className="mx-auto mb-e2e-8 size-4" />
                   {model.name}
@@ -96,20 +90,24 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                         );
                       const cell = cellKind(tally.correct / tally.attempts);
                       return (
-                        <td
+                        <Hint
                           key={model.id}
-                          title={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
-                          className="reveal-cell h-8 text-center font-cassette-mono text-xs tabular-nums transition-colors"
-                          style={
-                            {
-                              background: `var(--cell-${cell})`,
-                              color: `var(--cell-${cell}-text)`,
-                              "--d": delay,
-                            } as React.CSSProperties
+                          content={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
+                          render={
+                            <td
+                              className="reveal-cell h-8 text-center font-cassette-mono text-xs tabular-nums transition-colors"
+                              style={
+                                {
+                                  background: `var(--cell-${cell})`,
+                                  color: `var(--cell-${cell}-text)`,
+                                  "--d": delay,
+                                } as React.CSSProperties
+                              }
+                            />
                           }
                         >
                           {tally.correct}/{tally.attempts}
-                        </td>
+                        </Hint>
                       );
                     })}
                   </tr>

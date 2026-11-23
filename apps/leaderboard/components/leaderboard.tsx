@@ -4,7 +4,8 @@ import { useState } from "react";
 import { families, familyKey, seriesStyle, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
-import { META, PANEL, SEGMENTS, segment } from "./ui";
+import { Segmented } from "./segmented";
+import { META, PANEL } from "./ui";
 
 /** The chart and the table share the x metric and the highlighted model. */
 export function Leaderboard({ models }: { models: ModelResult[] }) {
@@ -64,19 +65,11 @@ export function Leaderboard({ models }: { models: ModelResult[] }) {
 
 function MetricToggle({ value, onChange }: { value: XMetric; onChange: (metric: XMetric) => void }) {
   return (
-    <div role="radiogroup" aria-label="Compare score with" className={SEGMENTS}>
-      {(Object.keys(X_METRICS) as XMetric[]).map((key) => (
-        <button
-          key={key}
-          type="button"
-          role="radio"
-          aria-checked={value === key}
-          onClick={() => onChange(key)}
-          className={segment(value === key)}
-        >
-          {X_METRICS[key].label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="Compare score with"
+      value={value}
+      onChange={onChange}
+      options={(Object.keys(X_METRICS) as XMetric[]).map((key) => ({ value: key, label: X_METRICS[key].label }))}
+    />
   );
 }

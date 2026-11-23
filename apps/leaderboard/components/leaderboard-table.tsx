@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { formatMetric, percent, seriesColors, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { Hint } from "./hint";
 import { LabIcon } from "./lab-icon";
 
 type SortKey = "score" | "bugsCaught" | "cleanPassed" | XMetric;
@@ -98,19 +99,23 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                   }
                   className="py-e2e-4 pl-e2e-20 text-right font-normal"
                 >
-                  <button
-                    type="button"
-                    title={col.hint}
-                    onClick={() => onSort(col.key)}
-                    className={`type-caption e2e-press inline-flex cursor-pointer items-center gap-e2e-4 px-e2e-4 py-e2e-4 whitespace-nowrap hover:text-e2e-pass ${
-                      sorted ? "text-e2e-blank" : "text-e2e-neutral-500"
-                    } ${isChartAxis ? "bg-e2e-neutral-800" : ""}`}
+                  <Hint
+                    content={col.hint}
+                    render={
+                      <button
+                        type="button"
+                        onClick={() => onSort(col.key)}
+                        className={`type-caption e2e-press inline-flex cursor-pointer items-center gap-e2e-4 px-e2e-4 py-e2e-4 whitespace-nowrap hover:text-e2e-pass ${
+                          sorted ? "text-e2e-blank" : "text-e2e-neutral-500"
+                        } ${isChartAxis ? "bg-e2e-neutral-800" : ""}`}
+                      />
+                    }
                   >
                     {col.label}
                     <span aria-hidden className={sorted ? "" : "invisible"}>
                       {sort.best === HIGHER_IS_BETTER.has(col.key) ? "↓" : "↑"}
                     </span>
-                  </button>
+                  </Hint>
                 </th>
               );
             })}
@@ -156,12 +161,12 @@ export function LeaderboardTable({ models, metric, onMetricChange, highlighted, 
                       style={{ width: percent(model.score.value), "--d": `${300 + i * 70}ms` } as React.CSSProperties}
                     />
                   </div>
-                  <span
-                    className="w-16 text-e2e-blank"
-                    title={`95% interval: ${percent(model.score.ci95[0])} to ${percent(model.score.ci95[1])}`}
+                  <Hint
+                    content={`95% interval: ${percent(model.score.ci95[0])} to ${percent(model.score.ci95[1])}`}
+                    render={<span className="w-16 text-e2e-blank" />}
                   >
                     {percent(model.score.value)}
-                  </span>
+                  </Hint>
                 </div>
               </td>
               <td className={`${CELL} text-e2e-neutral-300`}>{percent(model.bugsCaught.value)}</td>

@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { percent, seriesColors, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
-import { META, SEGMENTS, segment } from "./ui";
+import { InfoTip } from "./hint";
+import { Segmented } from "./segmented";
+import { META } from "./ui";
 import { LabIcon } from "./lab-icon";
 
 const GROUPS = [
@@ -47,13 +49,12 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-        <div role="group" aria-label="Attempts" className={SEGMENTS}>
-          {GROUPS.map((g) => (
-            <button key={g.key} type="button" aria-pressed={group === g.key} onClick={() => setGroup(g.key)} className={segment(group === g.key)}>
-              {g.label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Attempts"
+          value={group}
+          onChange={setGroup}
+          options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
+        />
         <p className={META}>median per attempt, p90 below</p>
       </div>
       <div className="overflow-x-auto [scrollbar-width:thin]">
@@ -63,8 +64,8 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
               <th className="type-caption py-e2e-8 pr-e2e-20 font-normal whitespace-nowrap text-e2e-neutral-500">model</th>
               <th className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">attempts</th>
               {COLUMNS.map((col) => (
-                <th key={col.label} title={col.hint} className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">
-                  {col.label}
+                <th key={col.label} className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">
+                  <InfoTip content={col.hint}>{col.label}</InfoTip>
                 </th>
               ))}
             </tr>
