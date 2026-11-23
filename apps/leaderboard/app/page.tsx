@@ -19,7 +19,6 @@ export default async function Home() {
   const generated = new Date(board.generatedAt)
     .toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })
     .toLowerCase();
-  const attempts = board.models.reduce((sum, m) => sum + m.attempts.total, 0);
 
   return (
     <>
@@ -57,19 +56,12 @@ export default async function Home() {
                 <span>a benchmark for</span>
                 <span>agentic testing.</span>
               </h1>
-              <div className="mt-e2e-40 grid gap-e2e-40 lg:grid-cols-[1fr_auto] lg:items-end">
-                <p
-                  className="type-body-l e2e-fade-up max-w-[640px] text-pretty text-e2e-neutral-400"
-                  style={{ "--d": "100ms" } as React.CSSProperties}
-                >
-                  We evaluate models on browser tests with and without bugs, measuring accuracy, cost, and speed.
-                </p>
-                <dl className="grid grid-cols-3 gap-e2e-20 lg:gap-e2e-40">
-                  <Stat label="models" value={board.models.length} delay={150} />
-                  <Stat label="cases" value={board.cases.length} delay={200} />
-                  <Stat label="attempts" value={attempts} delay={250} />
-                </dl>
-              </div>
+              <p
+                className="type-body-l e2e-fade-up mt-e2e-40 max-w-[640px] text-pretty text-e2e-neutral-400"
+                style={{ "--d": "100ms" } as React.CSSProperties}
+              >
+                We evaluate models on browser tests with and without bugs, measuring accuracy, cost, and speed.
+              </p>
 
               {board.sample && (
                 <div
@@ -201,21 +193,6 @@ export default async function Home() {
         </div>
       </footer>
     </>
-  );
-}
-
-/** A hero number that counts up as it fades in. */
-function Stat({ label, value, delay }: { label: string; value: number; delay: number }) {
-  return (
-    <div
-      className="e2e-fade-up min-w-0 border-t border-e2e-neutral-700 pt-e2e-20 lg:min-w-[9rem]"
-      style={{ "--d": `${delay}ms` } as React.CSSProperties}
-    >
-      <dt className={META}>{label}</dt>
-      <dd className="type-h5 mt-e2e-8" data-count={value}>
-        {value.toLocaleString("en-US")}
-      </dd>
-    </div>
   );
 }
 

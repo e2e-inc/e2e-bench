@@ -4,19 +4,12 @@ import { useEffect } from "react";
 
 /**
  * Plays each `data-reveal` element's entrances as it enters the view, by setting `data-in` (see
- * app/globals.css), and counts its `data-count` numbers up. Marks the header link of the section
+ * app/globals.css). Marks the header link of the section
  * in the middle of the view with `aria-current`.
  */
 export function MotionRoot() {
   useEffect(() => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const frames = new Set<number>();
-    const play = (element: Element) => {
-      element.setAttribute("data-in", "");
-      element.querySelectorAll<HTMLElement>("[data-count]").forEach((counter) => {
-        if (!reduced) frames.add(countUp(counter, frames));
-      });
-    };
+    const play = (element: Element) => element.setAttribute("data-in", "");
 
     const reveals = new IntersectionObserver(
       (entries) => {
@@ -55,26 +48,7 @@ export function MotionRoot() {
     return () => {
       reveals.disconnect();
       spy.disconnect();
-      frames.forEach(cancelAnimationFrame);
     };
   }, []);
   return null;
-}
-
-/** Counts a number up from zero over 500ms, the fade-up's time, easing out. */
-function countUp(element: HTMLElement, frames: Set<number>) {
-  const target = Number(element.dataset.count);
-  const delay = parseFloat(getComputedStyle(element).getPropertyValue("--d")) || 0;
-  let start: number | undefined;
-  let frame = 0;
-  const tick = (now: number) => {
-    frames.delete(frame);
-    start ??= now + delay;
-    const p = Math.min(1, Math.max(0, (now - start) / 500));
-    element.textContent = Math.round(target * (1 - (1 - p) ** 4)).toLocaleString("en-US");
-    if (p < 1) frames.add((frame = requestAnimationFrame(tick)));
-  };
-  element.textContent = "0";
-  frame = requestAnimationFrame(tick);
-  return frame;
 }
