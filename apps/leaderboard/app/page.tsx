@@ -5,14 +5,11 @@ import { EffortsProvider } from "@/components/efforts";
 import { FieldBand, ScoreField } from "@/components/field";
 import { HintProvider } from "@/components/hint";
 import { Leaderboard } from "@/components/leaderboard";
-import { Logo } from "@/components/logo";
 import { MotionRoot } from "@/components/motion-root";
 import { SideTracking } from "@/components/side-tracking";
+import { SiteHeader } from "@/components/site/header";
 import { CONTAINER, EYEBROW, LINK, META } from "@/components/ui";
 import { loadLeaderboard } from "@/lib/load";
-
-const NAV_LINK =
-  "type-caption inline-flex h-12 items-center whitespace-nowrap transition-colors duration-(--duration-e2e-hover) ease-e2e-expo-out hover:text-e2e-pass aria-[current=true]:text-e2e-pass";
 
 export default async function Home() {
   const board = await loadLeaderboard();
@@ -25,29 +22,7 @@ export default async function Home() {
   return (
     <>
       <MotionRoot />
-      <header className="sticky top-0 z-40 border-b border-e2e-neutral-800 bg-e2e-terminal">
-        <div className="mx-auto flex h-12 max-w-[1248px] items-center justify-between gap-e2e-20 px-e2e-20 md:px-e2e-40">
-          <a href="https://e2e.com" className="flex items-center gap-e2e-8" aria-label="e2e home">
-            <Logo label="" className="h-5 w-auto text-e2e-blank" />
-            <span className="type-caption text-e2e-neutral-500">bench</span>
-          </a>
-          <nav className="flex items-center gap-e2e-20">
-            <a href="#results" data-spy className={NAV_LINK}>
-              [ results ]
-            </a>
-            <a href="#cases" data-spy className={`${NAV_LINK} max-md:hidden`}>
-              [ cases ]
-            </a>
-            <a href="#method" data-spy className={`${NAV_LINK} max-sm:hidden`}>
-              [ method ]
-            </a>
-            <a href="/leaderboard.json" className={NAV_LINK}>
-              [ json ]
-            </a>
-          </nav>
-        </div>
-        <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-px bg-e2e-signal" />
-      </header>
+      <SiteHeader />
 
       <HintProvider>
         <EffortsProvider>

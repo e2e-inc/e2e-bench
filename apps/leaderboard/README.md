@@ -35,12 +35,14 @@ Motion follows e2e.com and the design system's motion page:
 - Section openers play the eyebrow reveal, the headline line reveal and the fade up as they scroll into view. Rows, bars and matrix cells follow in a stagger. Re-sorting the table slides rows to their new places.
 - With reduced motion, everything renders in its end state and the raster is a still frame.
 
+The header is e2e-site's navigation bar, copied into [`components/site/`](components/site) so the page already looks like part of e2e.com. Its links go to e2e.com, and the GitHub star count is fetched at build time (set `GITHUB_TOKEN` to avoid GitHub's rate limit). When e2e-site's navigation changes, copy it again.
+
 [`design-system/`](design-system) is a vendored copy of the tokens, type styles, fonts and the few component classes this app uses. `theme.css` and `typography.css` are verbatim copies. To update them, copy them again from e2e-site rather than editing them here. [`components/logo.tsx`](components/logo.tsx) is the e2e logo from the same package.
 
 ## Moving it to the e2e website
 
 The page has no dependencies beyond Next.js, React, Tailwind, the e2e design system and Base UI (`@base-ui/react`, the version e2e-site uses), and it draws the chart in plain SVG. Base UI provides the segmented controls (`components/segmented.tsx`) and the tooltips and infotips (`components/hint.tsx`). To move it:
 
-1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx`, and the `--cell-*` variables and motion rules from [`app/globals.css`](app/globals.css). The site already has the design system and the raster helpers in `components/motion/raster.ts`.
+1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx` and `site/` (the site's layout renders its own header), and the `--cell-*` variables and motion rules from [`app/globals.css`](app/globals.css). The site already has the design system and the raster helpers in `components/motion/raster.ts`.
 2. Load `leaderboard.json` from this repo, or from this site's `/leaderboard.json`.
 3. Pass `models` to `<Leaderboard>`, `<ErrorTypes>` and `<CaseMatrix>`. `<CaseMatrix>` also takes `cases`.
