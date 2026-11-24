@@ -70,7 +70,7 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                 >
                   <div className={`flex items-center gap-e2e-8 ${upright ? "flex-col" : "flex-col-reverse"}`}>
                     {upright ? (
-                      <span className="origin-bottom rotate-[15deg]">
+                      <span className="origin-bottom rotate-[30deg]">
                         <span className="block rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{model.name}</span>
                       </span>
                     ) : (
