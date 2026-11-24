@@ -133,24 +133,6 @@
   }
 }
 
-/* How far down the page the reader is, as a Signal bar under the header. */
-.scroll-progress {
-  display: none;
-}
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    display: block;
-    transform-origin: left;
-    animation: scroll-progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-@keyframes scroll-progress {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
