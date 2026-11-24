@@ -98,7 +98,8 @@ export const FLAGS = [
     key: "mention_wrong_user",
     module: "support",
     title: "Support: mention notifies the wrong user",
-    description: "Picking a user in the @mention menu inserts the next active user with the same first name, or else the next user in the list.",
+    description:
+      "A mention token shows the user picked in the @mention menu, but notifies the first active user with the same first name (or else the next user in the list). It shows after the note is sent, in \"Notified …\".",
   },
   {
     key: "search_case_sensitive",
