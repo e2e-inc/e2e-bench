@@ -1,5 +1,6 @@
 import { CaseMatrix } from "@/components/case-matrix";
 import { Command } from "@/components/command";
+import { E2BLogo, SandboxCredit } from "@/components/e2b-logo";
 import { ErrorTypes } from "@/components/error-types";
 import { EffortsProvider } from "@/components/efforts";
 import { FieldBand, ScoreField } from "@/components/field";
@@ -65,6 +66,9 @@ export default async function Home() {
                 >
                   We evaluate models on browser tests with and without bugs, measuring accuracy, cost, and speed.
                 </p>
+                <div className="e2e-fade-up mt-e2e-20" style={{ "--d": "140ms" } as React.CSSProperties}>
+                  <SandboxCredit />
+                </div>
 
                 {board.sample && (
                   <div
@@ -142,16 +146,25 @@ export default async function Home() {
                   {[
                     ["cases", `${board.cases.length}, with and without bugs${decoys ? ", and with decoys" : ""}`],
                     ["attempts", `${setup.attemptsPerVariant} per case version and model, each in a fresh sandbox`],
-                    [
-                      "sandbox",
-                      `${setup.sandbox.cpu} CPU cores, ${setup.sandbox.memoryGiB} GiB memory, ${setup.sandbox.diskGiB} GiB disk`,
-                    ],
-                    ["agent", `e2e ${setup.e2eVersion}, models through ${setup.gateway}`],
                   ].map(([term, detail]) => (
                     <SetupRow key={term} term={term}>
                       {detail}
                     </SetupRow>
                   ))}
+                  <SetupRow term="sandbox">
+                    {setup.sandbox.cpu} CPU cores, {setup.sandbox.memoryGiB} GiB memory, {setup.sandbox.diskGiB} GiB disk, on{" "}
+                    <a
+                      href="https://e2b.dev"
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-flex translate-y-[0.1em] text-e2e-neutral-300 transition-colors hover:text-e2e-blank"
+                    >
+                      <E2BLogo className="h-[0.85em] w-auto" />
+                    </a>
+                  </SetupRow>
+                  <SetupRow term="agent">
+                    e2e {setup.e2eVersion}, models through {setup.gateway}
+                  </SetupRow>
                   <SetupRow term="app">
                     <span className="type-code-s break-all">{setup.appCommit}</span>
                   </SetupRow>
@@ -196,9 +209,12 @@ export default async function Home() {
       <footer className="border-t border-e2e-neutral-800">
         <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-e2e-20 py-e2e-40`}>
           <p className={META}>e2e bench · updated {generated}</p>
-          <a href="https://e2e.com" className={`${META} hover:text-e2e-pass`}>
-            [ e2e.com ]
-          </a>
+          <div className="flex flex-wrap items-center gap-e2e-20">
+            <SandboxCredit />
+            <a href="https://e2e.com" className={`${META} hover:text-e2e-pass`}>
+              [ e2e.com ]
+            </a>
+          </div>
         </div>
       </footer>
     </>
