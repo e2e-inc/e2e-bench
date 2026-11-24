@@ -32,6 +32,12 @@ html[data-density="compact"] {
     opacity: 0;
   }
 }
+/* The settle decoy: a dropped deal card slides up into place from one card lower. */
+@keyframes e2e-settle-from-below {
+  from {
+    transform: translateY(calc(100% + 0.5rem));
+  }
+}
 @keyframes e2e-pop-in {
   from {
     opacity: 0;

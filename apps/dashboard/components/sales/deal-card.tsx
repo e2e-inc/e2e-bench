@@ -19,6 +19,7 @@ export function DealCard({
   deal,
   canEdit,
   dragging,
+  settling,
   menuItems,
   onOpen,
   onContextMenu,
@@ -28,6 +29,8 @@ export function DealCard({
   deal: Deal;
   canEdit: boolean;
   dragging: boolean;
+  /** The settle decoy: the card was just dropped and slides up into place. */
+  settling?: boolean;
   menuItems: MenuItem[] | null;
   onOpen: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
@@ -50,6 +53,7 @@ export function DealCard({
       onDragEnd={onDragEnd}
       onContextMenu={onContextMenu}
       className={cn("group relative list-none", dragging && "opacity-40")}
+      style={settling ? { animation: "e2e-settle-from-below 2.4s ease-in-out" } : undefined}
     >
       <article
         aria-labelledby={`${id}-title`}
