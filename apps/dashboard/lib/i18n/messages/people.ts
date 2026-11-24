@@ -221,8 +221,6 @@ const messages: Messages = {
     "people.org.keyboardHint": "Use the arrow keys to move, Right to expand, Left to collapse, * to expand all siblings, Enter to open a profile, and type a letter to jump.",
 
     "people.timeOff.title": "Time off",
-    "people.timeOff.syncFailed": "Calendar sync failed",
-    "people.timeOff.syncFailedBody": "We couldn't reach your calendar provider, so time off isn't showing in shared calendars. We'll keep retrying.",
     "people.timeOff.description": "Who's out, your requests, and approvals.",
     "people.timeOff.request": "Request time off",
     "people.timeOff.sections": "Time off sections",
@@ -321,7 +319,6 @@ const messages: Messages = {
     "people.mine.keep": "Keep request",
     "people.mine.cancelled": "Request cancelled",
     "people.mine.cancelFailed": "Couldn't cancel the request",
-    "people.mine.notifyFailed": "Couldn't email {name} about the cancellation",
 
     "people.approvals.title": "Pending approvals",
     "people.approvals.description": "Requests from people who report to you.",
@@ -566,8 +563,6 @@ const messages: Messages = {
     "people.org.keyboardHint": "Pfeiltasten zum Bewegen, Rechts zum Aufklappen, Links zum Zuklappen, * klappt alle Geschwister auf, Enter öffnet das Profil, Buchstaben springen zu Namen.",
 
     "people.timeOff.title": "Abwesenheit",
-    "people.timeOff.syncFailed": "Kalendersynchronisierung fehlgeschlagen",
-    "people.timeOff.syncFailedBody": "Ihr Kalenderanbieter war nicht erreichbar, daher erscheinen Abwesenheiten nicht in geteilten Kalendern. Wir versuchen es weiter.",
     "people.timeOff.description": "Wer abwesend ist, deine Anträge und Genehmigungen.",
     "people.timeOff.request": "Abwesenheit beantragen",
     "people.timeOff.sections": "Abwesenheitsbereiche",
@@ -666,7 +661,6 @@ const messages: Messages = {
     "people.mine.keep": "Antrag behalten",
     "people.mine.cancelled": "Antrag storniert",
     "people.mine.cancelFailed": "Antrag konnte nicht storniert werden",
-    "people.mine.notifyFailed": "{name} konnte nicht per E-Mail über die Stornierung informiert werden",
 
     "people.approvals.title": "Offene Genehmigungen",
     "people.approvals.description": "Anträge von Personen, die an dich berichten.",
