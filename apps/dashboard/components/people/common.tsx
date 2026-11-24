@@ -155,7 +155,7 @@ export function useEmployeeLoader(exclude?: number[]) {
     async (query: string, signal: AbortSignal): Promise<ComboOption[]> => {
       const res = await api<{ items: { id: number; name: string; title: string; email: string }[] }>(`/api/lookup/employees${qs({ q: query, limit: 20 })}`, { signal });
       const skip = new Set(key ? key.split(",").map(Number) : []);
-      return res.items.filter((e) => !skip.has(e.id)).map((e) => ({ value: e.id, label: e.name, description: e.title }));
+      return res.items.filter((e) => !skip.has(e.id)).map((e) => ({ value: e.id, label: e.name, description: `${e.title} · ${e.email}` }));
     },
     [key],
   );

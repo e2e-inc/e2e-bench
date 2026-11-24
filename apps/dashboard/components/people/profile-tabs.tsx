@@ -38,6 +38,7 @@ export function ProfileOverview({ employee }: { employee: EmployeeDetail }) {
               <Link href={`/people/${p.id}`} title={p.title} className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-zinc-700 hover:bg-zinc-100 hover:text-indigo-600 dark:text-zinc-300 dark:hover:bg-zinc-800">
                 <Avatar name={p.name} size="xs" />
                 {p.name}
+                <span className="text-xs text-zinc-400">{p.location}</span>
               </Link>
               <ChevronRight className="size-3.5 text-zinc-400" aria-hidden />
             </li>

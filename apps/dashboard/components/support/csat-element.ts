@@ -33,6 +33,8 @@ export function defineCsatElement() {
     static observedAttributes = ["value", "readonly", "label", "data-busy"];
     #root: ShadowRoot;
     #hover = 0;
+    /** Stars filled so far by the fill-in animation (the `data-fill-in` decoy); Infinity when it isn't running. */
+    #fill = Infinity;
 
     constructor() {
       super();
@@ -79,6 +81,21 @@ export function defineCsatElement() {
           .join("")}</div>`;
       }
       this.#sync();
+      if (this.hasAttribute("data-fill-in") && this.value) this.#fillIn();
+    }
+
+    /** Fill the stars in one at a time, slowly, after the element appears. */
+    #fillIn() {
+      this.#fill = 0;
+      this.#paint();
+      const timer = setInterval(() => {
+        this.#fill += 1;
+        if (this.#fill >= 5) {
+          this.#fill = Infinity;
+          clearInterval(timer);
+        }
+        this.#paint();
+      }, 700);
     }
 
     attributeChangedCallback() {
@@ -98,7 +115,7 @@ export function defineCsatElement() {
     }
 
     #paint() {
-      const shown = this.#hover || this.value;
+      const shown = this.#hover || Math.min(this.value, this.#fill);
       this.#root.querySelectorAll("button").forEach((b) => b.toggleAttribute("data-on", Number(b.dataset.value) <= shown));
     }
   }

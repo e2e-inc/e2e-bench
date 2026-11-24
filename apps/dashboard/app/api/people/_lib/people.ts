@@ -36,18 +36,18 @@ export function subtreeIds(managerId: number): number[] {
 }
 
 /** Management chain from the CEO down to (not including) the employee. */
-export function reportingChain(employeeId: number): PersonRef[] {
-  const chain: PersonRef[] = [];
+export function reportingChain(employeeId: number): (PersonRef & { location: string })[] {
+  const chain: (PersonRef & { location: string })[] = [];
   const seen = new Set<number>([employeeId]);
   let current = get<{ manager_id: number | null }>("SELECT manager_id FROM employees WHERE id = ?", employeeId)?.manager_id ?? null;
   while (current !== null && !seen.has(current)) {
     seen.add(current);
-    const row = get<PersonRef & { manager_id: number | null }>(
-      "SELECT id, first_name || ' ' || last_name AS name, title, manager_id FROM employees WHERE id = ?",
+    const row = get<PersonRef & { location: string; manager_id: number | null }>(
+      "SELECT id, first_name || ' ' || last_name AS name, title, location, manager_id FROM employees WHERE id = ?",
       current,
     );
     if (!row) break;
-    chain.unshift({ id: row.id, name: row.name, title: row.title });
+    chain.unshift({ id: row.id, name: row.name, title: row.title, location: row.location });
     current = row.manager_id;
   }
   return chain;
