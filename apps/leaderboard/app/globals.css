@@ -5,8 +5,6 @@
 :root {
   --cell-full: var(--color-e2e-pass);
   --cell-full-text: var(--color-e2e-terminal);
-  --cell-most: var(--color-e2e-green-700);
-  --cell-most-text: var(--color-e2e-blank);
   --cell-some: var(--color-e2e-neutral-700);
   --cell-some-text: var(--color-e2e-blank);
   --cell-none: var(--color-e2e-fail);
