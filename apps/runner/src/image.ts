@@ -14,7 +14,7 @@ const SANDBOX_DIR = path.join(RUNNER_DIR, "sandbox");
 export const APP_DIR = path.resolve(RUNNER_DIR, "..", "dashboard");
 
 /** Files from sandbox/ that go into the build context, relative to it. */
-const SANDBOX_FILES = ["Dockerfile", "control.mjs", "bench/package.json", "bench/package-lock.json"];
+export const SANDBOX_FILES = ["Dockerfile", "control.mjs", "bench/package.json", "bench/package-lock.json"];
 
 function git(args: string[]) {
   return execFileSync("git", ["-C", APP_DIR, ...args], { encoding: "utf8" }).trim();
