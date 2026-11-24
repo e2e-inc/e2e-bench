@@ -25,7 +25,7 @@ export default async function Home() {
       <SiteHeader />
 
       <HintProvider>
-        <main>
+        <main className="@container overflow-x-clip">
           <section className="flex min-h-[calc(100svh-3rem)] flex-col">
             <div data-reveal data-in className={`${CONTAINER} pt-e2e-80`}>
               <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench · {board.version} ]</p>
