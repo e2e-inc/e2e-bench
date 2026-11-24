@@ -40,14 +40,15 @@ export function ErrorTypes({ models }: { models: ModelResult[] }) {
           <div
             key={model.id}
             style={{ "--d": `${i * 25}ms` } as React.CSSProperties}
-            className="reveal-row grid grid-cols-[8rem_1fr_3.5rem] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[12rem_1fr_4rem]"
+            // On a phone, the name and share share a line and the bar runs full width below, so names aren't cut short.
+            className="reveal-row grid grid-cols-[1fr_auto] items-center gap-x-e2e-20 gap-y-e2e-8 border-b border-e2e-neutral-800 py-e2e-8 sm:grid-cols-[14rem_1fr_4rem]"
           >
             <div className="type-body-s flex min-w-0 items-center gap-e2e-8">
-              <LabIcon modelId={model.id} className="size-4 text-e2e-blank" />
+              <LabIcon modelId={model.id} className="size-4 shrink-0 text-e2e-blank" />
               <span className="truncate">{model.name}</span>
             </div>
             <div
-              className="reveal-grow flex h-5 gap-px"
+              className="reveal-grow col-span-2 row-start-2 flex h-3 gap-px sm:col-span-1 sm:row-start-1 sm:h-5"
               style={
                 {
                   width: `${(wrong(model) / model.attempts.total / max) * 100}%`,

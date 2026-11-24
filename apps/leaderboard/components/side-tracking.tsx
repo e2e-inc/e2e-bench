@@ -4,6 +4,7 @@ import { useState } from "react";
 import { percent, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
 import { InfoTip } from "./hint";
 import { Segmented } from "./segmented";
+import { Select } from "./select";
 import { META } from "./ui";
 import { LabIcon } from "./lab-icon";
 
@@ -43,6 +44,9 @@ const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap";
 /** How far each model wandered from the path the cases need. Rows follow the leaderboard's order. */
 export function SideTracking({ models }: { models: ModelResult[] }) {
   const [group, setGroup] = useState<Group>("all");
+  // Phones show one measure at a time, for every model.
+  const [measure, setMeasure] = useState(COLUMNS[0].label);
+  const column = COLUMNS.find((col) => col.label === measure) ?? COLUMNS[0];
   const rows = models.filter((m) => m.sideTracking);
 
   return (
@@ -54,9 +58,45 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
           onChange={setGroup}
           options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
         />
-        <p className={META}>median · p90 below</p>
+        <p className={`${META} hidden lg:block`}>median · p90 below</p>
       </div>
-      <div className="overflow-x-auto [scrollbar-width:thin]">
+      <div className="lg:hidden">
+        <div className="mb-e2e-8 flex flex-wrap items-center justify-between gap-e2e-8">
+          <Select
+            label="measure"
+            value={measure}
+            onChange={setMeasure}
+            options={COLUMNS.map((col) => ({ value: col.label, label: col.label }))}
+          />
+          {/* The first measure is a share of attempts; the rest are spreads. */}
+          {column !== COLUMNS[0] && <p className={META}>median · p90 below</p>}
+        </div>
+        <p className="type-body-s mb-e2e-20 text-pretty text-e2e-neutral-400">{column.hint}</p>
+        <ul className="border-t border-e2e-neutral-700">
+          {rows.map((model, i) => {
+            const tracking = model.sideTracking?.[group];
+            return (
+              <li
+                key={model.id}
+                className="reveal-row grid grid-cols-[1fr_auto] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8"
+                style={{ "--d": `${Math.min(i, 12) * 25}ms` } as React.CSSProperties}
+              >
+                <div className="min-w-0">
+                  <div className="type-body-s flex items-center gap-e2e-8">
+                    <LabIcon modelId={model.id} className="size-4 shrink-0 text-e2e-blank" />
+                    <span className="truncate">{model.name}</span>
+                  </div>
+                  <div className="type-caption mt-e2e-4 pl-6 text-e2e-neutral-500">{tracking?.attempts ?? 0} attempts</div>
+                </div>
+                <div className="type-body-m text-right whitespace-nowrap text-e2e-neutral-300">
+                  {tracking ? column.cell(tracking) : "–"}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="hidden overflow-x-auto [scrollbar-width:thin] lg:block">
         <table className="w-full min-w-[720px] border-collapse">
           <thead>
             <tr className="border-b border-e2e-neutral-700 text-left">
