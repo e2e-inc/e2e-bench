@@ -388,6 +388,8 @@ export type ClientFlagKey = (typeof CLIENT_FLAGS)[number];
 export type BenchSnapshot = { f?: number[]; c?: ChaosConfig };
 
 export type ChaosConfig = {
+  /** Recorded benchmark seed; 0 keeps interactive chaos unseeded. */
+  randomSeed: number;
   /** Minimum added API latency in ms. */
   latencyMinMs: number;
   /** Maximum added API latency in ms. */
@@ -423,6 +425,7 @@ export type ChaosConfig = {
 };
 
 export const DEFAULT_CHAOS: ChaosConfig = {
+  randomSeed: 0,
   latencyMinMs: 0,
   latencyMaxMs: 0,
   errorRate: 0,

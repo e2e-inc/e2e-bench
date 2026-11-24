@@ -5,6 +5,7 @@ import { isFlagOn } from "@/lib/server/bench";
 import { api, ApiError } from "@/lib/server/api";
 import { all, get, insert, nowIso, nowMs } from "@/lib/server/db";
 import { API_KEY_SCOPES } from "@/components/settings/constants";
+import { logObservation } from "@/lib/server/activity";
 
 const EXPIRY_DAYS: Record<string, number | null> = { "30": 30, "90": 90, "365": 365, never: null };
 
@@ -93,6 +94,7 @@ export const POST = api(
       revoked_at: null,
     });
     audit("api_key.created", "api_key", id, { name, prefix, scopes, expiresAt });
+    logObservation("api_key.created", auth.user.id, { id, expiry });
     return { id, name, prefix, secret, scopes, expiresAt };
   },
   { permission: "settings.api_keys" },

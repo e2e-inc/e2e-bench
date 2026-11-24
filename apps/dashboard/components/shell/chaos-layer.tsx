@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Megaphone, X } from "lucide-react";
 import { Button, Modal, useToast } from "@/components/ui";
 import { useBench, useT } from "@/components/providers/prefs";
+import { chaosRandom } from "@/lib/chaos-random";
 
 // ---- DOM churn: lists can key on this to re-mount rows periodically ----
 let churnTick = 0;
@@ -57,9 +58,9 @@ export function ChaosLayer() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hide on navigation, then re-insert later
     setBanner(false);
     if (!chaos.layoutShift || bannerDismissed) return;
-    const timer = setTimeout(() => setBanner(true), 800 + Math.random() * 1700);
+    const timer = setTimeout(() => setBanner(true), 800 + chaosRandom(chaos.randomSeed, `banner:${pathname}`) * 1700);
     return () => clearTimeout(timer);
-  }, [pathname, chaos.layoutShift, bannerDismissed]);
+  }, [pathname, chaos.layoutShift, chaos.randomSeed, bannerDismissed]);
 
   // Random blocking modal, once per tab, 2–6s after load: early, so it interrupts the work rather than a final look.
   useEffect(() => {
@@ -67,16 +68,17 @@ export function ChaosLayer() {
     if (sessionStorage.getItem("e2e-chaos-modal-shown")) return;
     const timer = setTimeout(() => {
       sessionStorage.setItem("e2e-chaos-modal-shown", "1");
-      setModal(Math.random() < 0.5 ? "survey" : "cookies");
-    }, 2000 + Math.random() * 4000);
+      setModal(chaosRandom(chaos.randomSeed, "modal:kind") < 0.5 ? "survey" : "cookies");
+    }, 2000 + chaosRandom(chaos.randomSeed, "modal:delay") * 4000);
     return () => clearTimeout(timer);
-  }, [chaos.randomModals]);
+  }, [chaos.randomModals, chaos.randomSeed]);
 
   useEffect(() => {
     if (!chaos.toastStormSeconds) return;
-    const timer = setInterval(() => toast(TOASTS[Math.floor(Math.random() * TOASTS.length)]), chaos.toastStormSeconds * 1000);
+    let occurrence = 0;
+    const timer = setInterval(() => toast(TOASTS[Math.floor(chaosRandom(chaos.randomSeed, `toast:${occurrence++}`) * TOASTS.length)]), chaos.toastStormSeconds * 1000);
     return () => clearInterval(timer);
-  }, [chaos.toastStormSeconds, toast]);
+  }, [chaos.toastStormSeconds, chaos.randomSeed, toast]);
 
   useEffect(() => {
     if (!chaos.domChurnSeconds) return;

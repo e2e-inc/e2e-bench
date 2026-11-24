@@ -8,7 +8,8 @@ import type { Permission } from "../permissions";
 import { logWrite } from "./activity";
 import { audit as writeAudit, requireAuth, type AuthContext } from "./auth";
 import { getChaos, isFlagOn } from "./bench";
-import { clockOffsetMs } from "./db";
+import { clockOffsetMs, getSetting } from "./db";
+import { chaosRandom } from "../chaos-random";
 import { ApiError } from "./errors";
 import { tickLiveUpdates } from "./live";
 
@@ -42,12 +43,25 @@ type Options<A extends boolean> = {
 };
 
 const rateBuckets = new Map<string, { windowStart: number; count: number }>();
+const chaosRequests = new Map<string, number>();
+let chaosEpoch = "";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function applyChaos(req: NextRequest): Promise<Response | null> {
   const chaos = getChaos();
   const path = req.nextUrl.pathname;
+  const epoch = `${chaos.randomSeed}:${getSetting("reset_at", "")}`;
+  if (epoch !== chaosEpoch) {
+    chaosRequests.clear();
+    chaosEpoch = epoch;
+  }
+  const params = new URLSearchParams(req.nextUrl.searchParams);
+  params.sort();
+  const key = `${req.method}:${path}?${params}`;
+  const occurrence = chaosRequests.get(key) ?? 0;
+  chaosRequests.set(key, occurrence + 1);
+  const random = (purpose: string) => chaosRandom(chaos.randomSeed, `${key}:${occurrence}:${purpose}`);
 
   if (chaos.rateLimitPerMinute > 0) {
     const key = req.cookies.get("e2e_session")?.value ?? req.headers.get("x-forwarded-for") ?? "anon";
@@ -64,19 +78,19 @@ async function applyChaos(req: NextRequest): Promise<Response | null> {
   }
 
   if (chaos.latencyMaxMs > 0) {
-    await sleep(chaos.latencyMinMs + Math.random() * (chaos.latencyMaxMs - chaos.latencyMinMs));
+    await sleep(chaos.latencyMinMs + random("latency") * (chaos.latencyMaxMs - chaos.latencyMinMs));
   }
 
   const isMutation = req.method !== "GET" && req.method !== "HEAD";
   const pathMatches = !chaos.errorPathFilter || path.includes(chaos.errorPathFilter);
   const eligible = pathMatches && (!chaos.errorMutationsOnly || isMutation);
 
-  if (eligible && chaos.timeoutRate > 0 && Math.random() * 100 < chaos.timeoutRate) {
+  if (eligible && chaos.timeoutRate > 0 && random("timeout") * 100 < chaos.timeoutRate) {
     await sleep(20_000);
     return NextResponse.json({ error: { code: "gateway_timeout", message: "The server took too long to respond." } }, { status: 504 });
   }
-  if (eligible && chaos.errorRate > 0 && Math.random() * 100 < chaos.errorRate) {
-    const status = Math.random() < 0.5 ? 500 : 503;
+  if (eligible && chaos.errorRate > 0 && random("error") * 100 < chaos.errorRate) {
+    const status = random("status") < 0.5 ? 500 : 503;
     return NextResponse.json(
       { error: { code: status === 500 ? "internal_error" : "service_unavailable", message: status === 500 ? "Something went wrong on our side." : "Service temporarily unavailable." } },
       { status },

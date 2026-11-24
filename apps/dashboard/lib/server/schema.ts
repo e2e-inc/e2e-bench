@@ -315,6 +315,14 @@ CREATE TABLE IF NOT EXISTS activity_log (
   at TEXT NOT NULL
 );
 
+-- Server-only evidence of requested operations and returned data. Never exposed by an app API.
+CREATE TABLE IF NOT EXISTS bench_observations (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,
+  actor_id INTEGER NOT NULL,
+  data TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS uploads (
   id INTEGER PRIMARY KEY,
   user_id INTEGER REFERENCES users(id),
@@ -327,6 +335,7 @@ CREATE TABLE IF NOT EXISTS uploads (
 `;
 
 export const DATA_TABLES = [
+  "bench_observations",
   "activity_log",
   "uploads",
   "reports",

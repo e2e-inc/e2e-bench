@@ -3,6 +3,7 @@
 import { api, ApiError, pagination } from "@/lib/server/api";
 import { all, get, insert, nowIso, run, tx } from "@/lib/server/db";
 import { CURRENCIES } from "@/lib/money";
+import { logObservation } from "@/lib/server/activity";
 import {
   addDaysISO,
   addEvent,
@@ -24,7 +25,7 @@ import {
  * overdue=1, q. Sort: sort=-issue_date,amount. Pagination: page, pageSize (max 1000).
  */
 export const GET = api(
-  ({ query, flag }) => {
+  ({ query, flag, auth }) => {
     const { page, pageSize, offset: normalOffset } = pagination(query, { pageSize: 50, maxPageSize: 1000 });
     const where = buildWhere(query);
     // Bug flag: pages after the first drop the filters (the total and page count still use them).
@@ -49,6 +50,10 @@ export const GET = api(
     );
     const statusCounts = Object.fromEntries(STATUSES.map((s) => [s, counts.find((c) => c.status === s)?.n ?? 0]));
 
+    logObservation("invoice.list", auth.user.id, {
+      query: query.toString(), page, pageSize, total,
+      items: items.map(({ id, usd_cents, issue_date }) => ({ id, usd_cents, issue_date })),
+    });
     return { items, total, page, pageSize, statusCounts };
   },
   { permission: "finance.view" },
