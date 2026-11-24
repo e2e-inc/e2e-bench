@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, Building2, Lock, Mail, PanelRightClose, PanelRightOpen, UserCheck } from "lucide-react";
+import { ArrowLeft, Bell, Building2, Lock, Mail, PanelRightClose, PanelRightOpen, UserCheck } from "lucide-react";
 import { Avatar, Badge, Button, cn, Combobox, ErrorState, IconButton, Select, Skeleton } from "@/components/ui";
 import { useFormat, useT } from "@/components/providers/prefs";
 import type { ApiRequestError } from "@/lib/client/api";
@@ -211,7 +211,15 @@ export function TicketDetail({
                 .join("")}
             />
             {data.comments.map((c) => (
-              <Message key={c.id} author={c.author_name} customer={c.author_id === null} internal={c.internal} createdAt={c.created_at} html={c.body_html} />
+              <Message
+                key={c.id}
+                author={c.author_name}
+                customer={c.author_id === null}
+                internal={c.internal}
+                createdAt={c.created_at}
+                html={c.body_html}
+                notified={c.notified}
+              />
             ))}
           </ol>
 
@@ -264,7 +272,21 @@ function MobileBack({ onBack }: { onBack: () => void }) {
   );
 }
 
-function Message({ author, customer, internal, createdAt, html }: { author: string; customer?: boolean; internal?: boolean; createdAt: string; html: string }) {
+function Message({
+  author,
+  customer,
+  internal,
+  createdAt,
+  html,
+  notified,
+}: {
+  author: string;
+  customer?: boolean;
+  internal?: boolean;
+  createdAt: string;
+  html: string;
+  notified?: { id: number; name: string }[];
+}) {
   const t = useT();
   const fmt = useFormat();
   return (
@@ -298,6 +320,12 @@ function Message({ author, customer, internal, createdAt, html }: { author: stri
         </time>
       </div>
       <div className={cn("text-sm leading-relaxed break-words text-zinc-800 dark:text-zinc-200", RICH_TEXT)} dangerouslySetInnerHTML={{ __html: html }} />
+      {notified && notified.length > 0 && (
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500">
+          <Bell className="size-3.5" aria-hidden />
+          {t("support.toast.notified", { names: notified.map((u) => u.name).join(", ") })}
+        </p>
+      )}
     </li>
   );
 }

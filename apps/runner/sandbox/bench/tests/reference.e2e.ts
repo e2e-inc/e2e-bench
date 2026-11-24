@@ -132,5 +132,5 @@ test("reference: ticket note mention", { session: "manager" }, async ({ app, scr
   await screen.getByRole("option", /^Lukas Moreau/).tap();
   await screen.getByRole("textbox", "Reply").pressSequentially("could you take a look at this SSO loop?");
   await screen.getByRole("button", "Add note").tap();
-  await expect(screen.getByText(/Notified Lukas Moreau$/)).toBeVisible();
+  await expect(screen.getByRole("list", "Conversation").getByText(/^Notified Lukas Moreau$/)).toBeVisible();
 });

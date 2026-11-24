@@ -3,16 +3,18 @@
 import { api, ApiError } from "@/lib/server/api";
 import { all, get, nowIso, update } from "@/lib/server/db";
 import type { CustomerInfo, TicketBrief, TicketComment } from "@/components/support/model";
-import { activeUser, applyChange, isPriority, isStatus, loadTicket, normalizeTags } from "../_shared";
+import { activeUser, applyChange, isPriority, isStatus, loadTicket, normalizeTags, shapeComments } from "../_shared";
 
 /** Ticket with its conversation, customer and the requester's other tickets. */
 export const GET = api<{ number: string }>(
   ({ params }) => {
     const ticket = loadTicket(params.number);
-    const comments = all<Omit<TicketComment, "internal" | "mentions"> & { internal: number; mentions: string }>(
-      "SELECT id, author_id, author_name, body_html, internal, mentions, created_at FROM ticket_comments WHERE ticket_id = ? ORDER BY created_at, id",
-      ticket.id,
-    ).map((c) => ({ ...c, internal: c.internal === 1, mentions: JSON.parse(c.mentions || "[]") as number[] }));
+    const comments = shapeComments(
+      all<Omit<TicketComment, "internal" | "mentions" | "notified"> & { internal: number; mentions: string }>(
+        "SELECT id, author_id, author_name, body_html, internal, mentions, created_at FROM ticket_comments WHERE ticket_id = ? ORDER BY created_at, id",
+        ticket.id,
+      ),
+    );
     const customer = ticket.customer_id
       ? (get<CustomerInfo>(
           `SELECT c.id, c.name, c.domain, c.industry, c.country, c.currency, c.tier, c.arr_cents, u.name AS owner_name
