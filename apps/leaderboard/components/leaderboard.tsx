@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 import { families, familyKey, seriesStyle, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
-import { EffortsToggle, useShownModels } from "./efforts";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
 import { META, PANEL } from "./ui";
 
 /** The chart and the table share the x metric and the highlighted model. */
-export function Leaderboard({ models: all }: { models: ModelResult[] }) {
-  const models = useShownModels(all);
+export function Leaderboard({ models }: { models: ModelResult[] }) {
   const [metric, setMetric] = useState<XMetric>("costUsd");
   const [highlighted, setHighlighted] = useState<string | null>(null);
 
@@ -18,15 +16,12 @@ export function Leaderboard({ models: all }: { models: ModelResult[] }) {
     <div aria-label="Leaderboard" className="flex flex-col gap-e2e-40">
       <figure className={`${PANEL} p-e2e-20 md:p-e2e-40`}>
         <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-          <div className="flex flex-wrap items-center gap-e2e-8">
-            <MetricToggle value={metric} onChange={setMetric} />
-            <EffortsToggle />
-          </div>
+          <MetricToggle value={metric} onChange={setMetric} />
           <ul className="flex flex-wrap items-center gap-x-e2e-20 gap-y-e2e-4 text-e2e-neutral-500">
-            {families(models, all).map((family) => {
+            {families(models, models).map((family) => {
               const style = seriesStyle(family.series);
               const best = family.models.reduce((a, b) => (b.score.value > a.score.value ? b : a));
-              const active = highlighted !== null && familyKey(all.find((m) => m.id === highlighted)!) === family.key;
+              const active = highlighted !== null && familyKey(models.find((m) => m.id === highlighted)!) === family.key;
               return (
                 <li
                   key={family.key}
@@ -50,7 +45,7 @@ export function Leaderboard({ models: all }: { models: ModelResult[] }) {
             </li>
           </ul>
         </div>
-        <ScoreChart models={models} all={all} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
+        <ScoreChart models={models} all={models} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
       </figure>
       <LeaderboardTable
         models={models}

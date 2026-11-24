@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
-import { EffortsToggle, useShownModels } from "./efforts";
 import { Hint } from "./hint";
 import { Segmented } from "./segmented";
 import { META } from "./ui";
@@ -16,6 +15,10 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
+// Case titles stay at the page's side padding while the table scrolls; the shadow hides cells passing under that padding.
+const PINNED =
+  "sticky left-0 z-10 bg-e2e-terminal shadow-[-2.5rem_0_0_0_var(--color-e2e-terminal),0_0_0_1px_var(--color-e2e-terminal)]";
+
 const LEGEND = [
   { label: "all correct", cell: "full" },
   { label: "half or more", cell: "most" },
@@ -24,8 +27,7 @@ const LEGEND = [
 ] as const;
 
 /** Every case against every model, for the buggy, the clean or the decoy variant. Decoy shows once a run has it. */
-export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models: ModelResult[] }) {
-  const models = useShownModels(all);
+export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: ModelResult[] }) {
   const [variant, setVariant] = useState<Variant>("buggy");
   const variants = (Object.keys(VARIANTS) as Variant[]).filter((key) => key !== "decoy" || models.some((m) => m.decoysPassed));
   const modules = [...new Set(cases.map((c) => c.module))];
@@ -37,15 +39,12 @@ export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models:
   return (
     <div>
       <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-        <div className="flex flex-wrap items-center gap-e2e-8">
-          <Segmented
-            label="Variant"
-            value={variant}
-            onChange={setVariant}
-            options={variants.map((key) => ({ value: key, label: VARIANTS[key].label }))}
-          />
-          <EffortsToggle />
-        </div>
+        <Segmented
+          label="Variant"
+          value={variant}
+          onChange={setVariant}
+          options={variants.map((key) => ({ value: key, label: VARIANTS[key].label }))}
+        />
         <ul className={`${META} flex flex-wrap gap-x-e2e-20 gap-y-e2e-4`}>
           {LEGEND.map((item) => (
             <li key={item.cell} className="flex items-center gap-e2e-8">
@@ -55,23 +54,28 @@ export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models:
           ))}
         </ul>
       </div>
-      <div className="overflow-x-auto [scrollbar-width:thin]">
+      {/* The table spans the whole page, not just the content column, so more models fit before it scrolls. */}
+      <div className="relative left-1/2 w-[100cqw] -translate-x-1/2 overflow-x-auto px-e2e-20 [scrollbar-width:thin] md:px-e2e-40">
         <table
           className="w-full table-fixed border-separate border-spacing-px"
           style={{ minWidth: upright ? `calc(18rem + ${models.length} * 2.75rem)` : "880px" }}
         >
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 w-72 bg-e2e-terminal" />
+              <th className={`${PINNED} w-72`} />
               {models.map((model) => (
                 <th
                   key={model.id}
                   className={`type-body-s px-e2e-4 pb-e2e-8 font-normal text-e2e-neutral-400 ${upright ? "align-bottom" : "align-top"}`}
                 >
                   <div className={`flex items-center gap-e2e-8 ${upright ? "flex-col" : "flex-col-reverse"}`}>
-                    <span className={upright ? "rotate-180 whitespace-nowrap [writing-mode:vertical-rl]" : undefined}>
-                      {model.name}
-                    </span>
+                    {upright ? (
+                      <span className="origin-bottom rotate-[30deg]">
+                        <span className="block rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{model.name}</span>
+                      </span>
+                    ) : (
+                      <span>{model.name}</span>
+                    )}
                     <LabIcon modelId={model.id} className="size-4 shrink-0" />
                   </div>
                 </th>
@@ -89,7 +93,7 @@ export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models:
                 .filter((c) => c.module === module)
                 .map((c) => (
                   <tr key={c.id}>
-                    <th className="type-body-s sticky left-0 z-10 bg-e2e-terminal shadow-[0_0_0_1px_var(--color-e2e-terminal)] pr-e2e-20 text-left font-normal text-e2e-neutral-300">
+                    <th className={`${PINNED} type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300`}>
                       {c.title}
                     </th>
                     {models.map((model, column) => {
