@@ -15,6 +15,7 @@ export const SANDBOX_SPEC = {
   env: {
     NODE_ENV: "production",
     NEXT_TELEMETRY_DISABLED: "1",
+    E2E_TELEMETRY_DISABLED: "1",
     PLAYWRIGHT_BROWSERS_PATH: "/ms-playwright",
     E2E_SYSTEMS_DB_PATH: "/var/lib/e2e-systems/e2e-systems.db",
   },

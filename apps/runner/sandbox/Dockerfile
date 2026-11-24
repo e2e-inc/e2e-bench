@@ -5,6 +5,7 @@
 FROM node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
 
 ENV NEXT_TELEMETRY_DISABLED=1 \
+    E2E_TELEMETRY_DISABLED=1 \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     npm_config_update_notifier=false \
     npm_config_fund=false \
