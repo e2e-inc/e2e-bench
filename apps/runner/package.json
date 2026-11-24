@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Runs e2e bench attempts in E2B sandboxes",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "smoke": "node --env-file-if-exists=../../.env scripts/smoke.ts",
     "typecheck": "tsc",
     "image:local": "node scripts/build-image-local.ts",

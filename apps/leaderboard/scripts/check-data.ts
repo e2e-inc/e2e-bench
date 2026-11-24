@@ -41,6 +41,8 @@ if (!validate(data)) {
         problems.push(`${at}: ${rate} ${value} doesn't match its per-case tallies (${expected[rate]?.value})`);
       if (ci95[0] > value || ci95[1] < value)
         problems.push(`${at}: ${rate} ${value} is outside its interval [${ci95}]`);
+      if (board.setup.scoreIntervalMethod === "hoeffding-case" && JSON.stringify(ci95) !== JSON.stringify(expected[rate]?.ci95))
+        problems.push(`${at}: ${rate} interval does not match its declared method`);
     }
     for (const id of Object.keys(model.cases)) if (!caseIds.has(id)) problems.push(`${at}: unknown case ${id}`);
     for (const id of caseIds) if (!model.cases[id]) problems.push(`${at}: no result for case ${id}`);
