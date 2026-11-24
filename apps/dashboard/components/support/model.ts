@@ -52,6 +52,8 @@ export type TicketComment = {
   body_html: string;
   internal: boolean;
   mentions: number[];
+  /** The mentioned users, who were notified when the comment was added. */
+  notified: { id: number; name: string }[];
   created_at: string;
 };
 

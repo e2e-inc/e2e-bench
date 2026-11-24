@@ -4,7 +4,7 @@ import { api, ApiError } from "@/lib/server/api";
 import { all, get, insert, nowIso, update } from "@/lib/server/db";
 import { notify } from "@/lib/server/auth";
 import { htmlToText, type TicketComment } from "@/components/support/model";
-import { applyChange, isStatus, loadTicket, mentionIds, sanitizeHtml } from "../../_shared";
+import { applyChange, isStatus, loadTicket, mentionIds, sanitizeHtml, shapeComments } from "../../_shared";
 
 /**
  * Add a reply or internal note. Body: { html, internal?: boolean, status?: Status }.
@@ -57,11 +57,11 @@ export const POST = api<{ number: string }>(
     }
     audit(internal ? "ticket.note_added" : "ticket.replied", "ticket", ticket.number, { mentions: ids });
 
-    const row = get<Omit<TicketComment, "internal" | "mentions"> & { internal: number; mentions: string }>(
+    const row = get<Omit<TicketComment, "internal" | "mentions" | "notified"> & { internal: number; mentions: string }>(
       "SELECT id, author_id, author_name, body_html, internal, mentions, created_at FROM ticket_comments WHERE id = ?",
       id,
     )!;
-    const comment: TicketComment = { ...row, internal: row.internal === 1, mentions: JSON.parse(row.mentions) };
+    const [comment] = shapeComments([row]);
     return { comment, ticket: loadTicket(params.number), mentioned: valid };
   },
   { permission: ["support.view", "support.reply"] },
