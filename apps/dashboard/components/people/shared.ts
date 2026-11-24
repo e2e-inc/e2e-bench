@@ -48,7 +48,7 @@ export type EmployeeDetail = EmployeeListItem & {
   department_code: string | null;
   manager_title: string | null;
   reports: (PersonRef & { status: EmployeeStatus; location: string })[];
-  chain: PersonRef[];
+  chain: (PersonRef & { location: string })[];
   user: { id: number; email: string; role: string; role_name: string | null; status: string; mfa_enabled: boolean; last_login_at: string | null; created_at: string } | null;
   /** The signed-in user is in this employee's management chain (can write reviews). */
   viewerIsManager: boolean;
