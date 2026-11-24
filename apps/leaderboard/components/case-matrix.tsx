@@ -29,6 +29,8 @@ export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models:
   const [variant, setVariant] = useState<Variant>("buggy");
   const variants = (Object.keys(VARIANTS) as Variant[]).filter((key) => key !== "decoy" || models.some((m) => m.decoysPassed));
   const modules = [...new Set(cases.map((c) => c.module))];
+  // Past a handful of columns, names run upright in narrow columns so none of them overlap.
+  const upright = models.length > 8;
   // Cells scan in line by line, top to bottom, like the raster.
   const line = new Map(modules.flatMap((m) => cases.filter((c) => c.module === m)).map((c, i) => [c.id, i]));
 
@@ -54,17 +56,24 @@ export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models:
         </ul>
       </div>
       <div className="overflow-x-auto [scrollbar-width:thin]">
-        <table className="w-full min-w-[880px] table-fixed border-separate border-spacing-px">
+        <table
+          className="w-full table-fixed border-separate border-spacing-px"
+          style={{ minWidth: upright ? `calc(18rem + ${models.length} * 2.75rem)` : "880px" }}
+        >
           <thead>
             <tr>
-              <th className="w-72" />
+              <th className="sticky left-0 z-10 w-72 bg-e2e-terminal" />
               {models.map((model) => (
                 <th
                   key={model.id}
-                  className="type-body-s px-e2e-4 pb-e2e-8 align-top font-normal text-e2e-neutral-400"
+                  className={`type-body-s px-e2e-4 pb-e2e-8 font-normal text-e2e-neutral-400 ${upright ? "align-bottom" : "align-top"}`}
                 >
-                  <LabIcon modelId={model.id} className="mx-auto mb-e2e-8 size-4" />
-                  {model.name}
+                  <div className={`flex items-center gap-e2e-8 ${upright ? "flex-col" : "flex-col-reverse"}`}>
+                    <span className={upright ? "rotate-180 whitespace-nowrap [writing-mode:vertical-rl]" : undefined}>
+                      {model.name}
+                    </span>
+                    <LabIcon modelId={model.id} className="size-4 shrink-0" />
+                  </div>
                 </th>
               ))}
             </tr>
@@ -73,14 +82,16 @@ export function CaseMatrix({ cases, models: all }: { cases: BenchCase[]; models:
             <tbody key={module}>
               <tr>
                 <th colSpan={models.length + 1} className="pt-e2e-20 pb-e2e-8 text-left font-normal">
-                  <span className={META}>[ {module} ]</span>
+                  <span className={`${META} sticky left-0 inline-block`}>[ {module} ]</span>
                 </th>
               </tr>
               {cases
                 .filter((c) => c.module === module)
                 .map((c) => (
                   <tr key={c.id}>
-                    <th className="type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300">{c.title}</th>
+                    <th className="type-body-s sticky left-0 z-10 bg-e2e-terminal shadow-[0_0_0_1px_var(--color-e2e-terminal)] pr-e2e-20 text-left font-normal text-e2e-neutral-300">
+                      {c.title}
+                    </th>
                     {models.map((model, column) => {
                       const tally = model.cases[c.id]?.[variant];
                       const delay = `${60 + (line.get(c.id) ?? 0) * 40 + column * 10}ms`;
