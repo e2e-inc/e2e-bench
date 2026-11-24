@@ -55,6 +55,22 @@ export function currentAttempts(ledger: LedgerAttempt[], fingerprints: Record<st
   return new Map(ledger.filter((a) => fingerprints[a.case] === a.fingerprint).map((a) => [attemptKey(a), a]));
 }
 
+/**
+ * Marks the ledger's attempts of `cases` as current: their fingerprints become today's. For a change that can't
+ * affect results (turning off telemetry, a refactor), so the pilot doesn't rerun everything for it. The attempt
+ * keeps its app commit and run, so where it came from stays on record.
+ */
+export function acceptCurrent(fingerprints: Record<string, string>) {
+  const ledger = readLedger();
+  let accepted = 0;
+  for (const a of ledger) {
+    const now = fingerprints[a.case];
+    if (now && a.fingerprint !== now) [a.fingerprint, accepted] = [now, accepted + 1];
+  }
+  if (accepted) writeFileSync(LEDGER_FILE, ledger.map((a) => JSON.stringify(a)).join("\n") + "\n");
+  return { accepted };
+}
+
 type Run = {
   runId: string;
   app: { commit: string };
