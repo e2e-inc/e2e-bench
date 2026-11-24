@@ -17,7 +17,11 @@ import {
 } from "@/lib/leaderboard";
 import { LabIcon } from "./lab-icon";
 
-const MARGIN = { top: 40, right: 28, bottom: 64, left: 52 };
+const WIDE_MARGIN = { top: 40, right: 28, bottom: 64, left: 52 };
+/** Phones get the plot as wide as it can be: the y labels are short, and the x axis needs no gutter. */
+const NARROW_MARGIN = { top: 36, right: 12, bottom: 56, left: 40 };
+/** Below this width, the chart shows the picked point under itself rather than in a floating tooltip. */
+const NARROW = 640;
 const LABEL_HEIGHT = 16;
 const CHAR_WIDTH = 7;
 /** The swatch and its gap before a model's name. */
@@ -56,7 +60,10 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
   const width = useWidth(ref);
   const entered = useEntered(ref);
   useReducedMotion();
-  const height = Math.round(Math.min(560, Math.max(340, width * 0.56)));
+  const narrow = width > 0 && width < NARROW;
+  const MARGIN = narrow ? NARROW_MARGIN : WIDE_MARGIN;
+  // A phone's chart is nearly square, so the efforts on each line have room to separate.
+  const height = Math.round(narrow ? Math.min(440, Math.max(320, width * 0.95)) : Math.min(560, Math.max(340, width * 0.56)));
   const plot = { w: width - MARGIN.left - MARGIN.right, h: height - MARGIN.top - MARGIN.bottom };
   const bottom = height - MARGIN.bottom;
 
@@ -74,7 +81,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
   const points: Point[] = families.flatMap((family) =>
     family.models.map((m) => ({ model: m, family, px: x(m.perAttempt[metric]), py: y(m.score.value) })),
   );
-  const labels = placeLabels(families, points, width);
+  const labels = placeLabels(families, points, width, MARGIN);
   const active = points.find((p) => p.model.id === highlighted);
   const activeFamily = active?.family.key ?? null;
   const order = new Map(models.map((m, i) => [m.id, i]));
@@ -144,7 +151,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
     },
   );
 
-  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+  const nearestTo = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const px = event.clientX - box.left,
       py = event.clientY - box.top;
@@ -154,7 +161,19 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
       const d = Math.hypot(point.px - px, point.py - py);
       if (d < distance) [nearest, distance] = [point.model.id, d];
     }
+    return nearest;
+  };
+  // A mouse picks the point it's nearest; a finger picks one by tapping, and keeps it after lifting
+  // off. Tapping it again, or empty space, lets go.
+  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const nearest = nearestTo(event);
     if (nearest !== highlighted) onHighlight(nearest);
+  };
+  const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === "mouse") return;
+    const nearest = nearestTo(event);
+    onHighlight(nearest === highlighted ? null : nearest);
   };
 
   // The highlighted model draws last, so its line and points sit above the greyed-out ones.
@@ -172,7 +191,10 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
           aria-label={`Score by ${X_METRICS[metric].axis.toLowerCase()}`}
           className="block overflow-visible font-cassette-mono"
           onPointerMove={onPointerMove}
-          onPointerLeave={() => onHighlight(null)}
+          onPointerDown={onPointerDown}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") onHighlight(null);
+          }}
         >
           <text x={MARGIN.left} y={18} className="fill-e2e-neutral-400 text-[12px] tracking-[0.04em]">
             score
@@ -285,10 +307,10 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
                 strokeDasharray="2 3"
                 style={{ stroke: seriesStyle(active.family.series).color }}
               />
-              <AxisChip x={MARGIN.left - 4} y={active.py} anchor="end">
+              <AxisChip x={MARGIN.left - 4} y={active.py} anchor="end" width={width}>
                 {percent(active.model.score.value)}
               </AxisChip>
-              <AxisChip x={active.px} y={bottom + 18} anchor="middle">
+              <AxisChip x={active.px} y={bottom + 18} anchor="middle" width={width}>
                 {formatMetric(metric, active.model.perAttempt[metric])}
               </AxisChip>
             </g>
@@ -358,7 +380,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
           })}
         </svg>
       )}
-      <Tooltip point={active} metric={metric} />
+      {narrow ? <Readout point={active} metric={metric} /> : <Tooltip point={active} metric={metric} />}
     </div>
   );
 }
@@ -450,10 +472,56 @@ function TooltipBody({ point: { model, family }, metric }: { point: Point; metri
   );
 }
 
+/**
+ * The picked point on a phone, under the chart, where a tooltip would cover the points around it.
+ * It keeps its height when empty, so picking a point doesn't move the page.
+ */
+function Readout({ point, metric }: { point: Point | undefined; metric: XMetric }) {
+  return (
+    <div aria-live="polite" className="mt-e2e-8 min-h-[66px] border-t border-e2e-neutral-800 pt-e2e-20">
+      {point ? (
+        <div className="grid grid-cols-[1fr_auto] items-start gap-x-e2e-20">
+          <div className="min-w-0">
+            <div className="type-body-m flex items-center gap-e2e-8">
+              <LabIcon modelId={point.model.id} className="size-4 shrink-0" />
+              <span className="truncate">{point.family.name}</span>
+            </div>
+            <div className="type-caption mt-e2e-8 flex items-center gap-e2e-8 text-e2e-neutral-400">
+              <span className="size-2 shrink-0" style={{ background: seriesStyle(point.family.series).color }} />
+              {point.model.reasoningEffort === "default" ? "default effort" : `${point.model.reasoningEffort} effort`}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="type-body-m">{percent(point.model.score.value)}</div>
+            <div className="type-caption mt-e2e-8 whitespace-nowrap text-e2e-neutral-400">
+              {formatMetric(metric, point.model.perAttempt[metric])} / attempt
+            </div>
+          </div>
+        </div>
+      ) : (
+        <p className="type-caption text-e2e-neutral-500">tap a point for its model and numbers</p>
+      )}
+    </div>
+  );
+}
+
 /** A Blank chip on an axis with the active point's value. */
-function AxisChip({ x, y, anchor, children }: { x: number; y: number; anchor: "end" | "middle"; children: string }) {
+function AxisChip({
+  x,
+  y,
+  anchor,
+  width,
+  children,
+}: {
+  x: number;
+  y: number;
+  anchor: "end" | "middle";
+  /** The chart's width, which the chip stays inside: a phone's margins are narrower than a value. */
+  width: number;
+  children: string;
+}) {
   const w = children.length * CHAR_WIDTH + 12;
-  const left = anchor === "end" ? x - w : x - w / 2;
+  const left = Math.max(0, Math.min(width - w, anchor === "end" ? x - w : x - w / 2));
   return (
     <g>
       <rect x={left} y={y - 10} width={w} height={20} className="fill-e2e-blank" />
@@ -537,7 +605,7 @@ const labelLeft = (label: Label) =>
  * One name per model, next to one of its points where it overlaps neither other names nor points.
  * It tries the model's best point first, then the rest.
  */
-function placeLabels(families: Family[], points: Point[], width: number) {
+function placeLabels(families: Family[], points: Point[], width: number, MARGIN: typeof WIDE_MARGIN) {
   const placed: { x1: number; x2: number; y1: number; y2: number }[] = [];
   const result = new Map<string, Label>();
   const hitsPoint = (box: (typeof placed)[number]) =>

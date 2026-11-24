@@ -54,15 +54,25 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
           ))}
         </ul>
       </div>
+      {models.length > 3 && (
+        <p className={`${META} mb-e2e-8 sm:hidden`} aria-hidden>
+          swipe for more models →
+        </p>
+      )}
       {/* The table spans the whole page, not just the content column, so more models fit before it scrolls. */}
       <div className="relative left-1/2 w-[100cqw] -translate-x-1/2 overflow-x-auto px-e2e-20 [scrollbar-width:thin] md:px-e2e-40">
+        {/* A phone's case column is half as wide, so a few models show beside it before the table scrolls. */}
         <table
-          className="w-full table-fixed border-separate border-spacing-px"
-          style={{ minWidth: upright ? `calc(18rem + ${models.length} * 2.75rem)` : "880px" }}
+          className={`w-full table-fixed border-separate border-spacing-px ${
+            upright
+              ? "min-w-[calc(9rem+var(--models)*2.5rem)] sm:min-w-[calc(18rem+var(--models)*2.75rem)]"
+              : "min-w-[calc(9rem+var(--models)*5rem)] sm:min-w-[880px]"
+          }`}
+          style={{ "--models": models.length } as React.CSSProperties}
         >
           <thead>
             <tr>
-              <th className={`${PINNED} w-72`} />
+              <th className={`${PINNED} w-36 sm:w-72`} />
               {models.map((model) => (
                 <th
                   key={model.id}
@@ -93,7 +103,9 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
                 .filter((c) => c.module === module)
                 .map((c) => (
                   <tr key={c.id}>
-                    <th className={`${PINNED} type-body-s pr-e2e-20 text-left font-normal text-e2e-neutral-300`}>
+                    <th
+                      className={`${PINNED} type-body-s py-e2e-4 pr-e2e-8 text-left leading-snug font-normal text-e2e-neutral-300 sm:py-0 sm:pr-e2e-20`}
+                    >
                       {c.title}
                     </th>
                     {models.map((model, column) => {

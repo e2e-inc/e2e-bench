@@ -7,6 +7,8 @@ The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../.
 - Wrong attempts by kind of mistake
 - Results per case and model, for buggy and clean runs
 
+Below the `lg` breakpoint, the wide tables give way to phone layouts. The leaderboard becomes a list you can sort and tap to open each row. Side-tracking shows one measure at a time. On the chart, tapping a point shows its numbers under the chart. The case matrix keeps the case names pinned while it scrolls sideways.
+
 The same data is served at `/leaderboard.json`.
 
 ## Getting started
