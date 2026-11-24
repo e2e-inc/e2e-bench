@@ -2,36 +2,39 @@
 
 import { useState } from "react";
 import { families, familyKey, seriesStyle, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
-import { EffortsToggle, useShownModels } from "./efforts";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
 import { META, PANEL } from "./ui";
+import { hoverOnly } from "./use-media";
 
 /** The chart and the table share the x metric and the highlighted model. */
-export function Leaderboard({ models: all }: { models: ModelResult[] }) {
-  const models = useShownModels(all);
+export function Leaderboard({ models }: { models: ModelResult[] }) {
   const [metric, setMetric] = useState<XMetric>("costUsd");
   const [highlighted, setHighlighted] = useState<string | null>(null);
 
   return (
     <div aria-label="Leaderboard" className="flex flex-col gap-e2e-40">
-      <figure className={`${PANEL} p-e2e-20 md:p-e2e-40`}>
+      {/* On a phone the panel loses its sides and padding, so the plot gets the screen's full width. */}
+      <figure className={`${PANEL} border-x-0 py-e2e-20 sm:border-x sm:p-e2e-20 md:p-e2e-40`}>
         <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-          <div className="flex flex-wrap items-center gap-e2e-8">
-            <MetricToggle value={metric} onChange={setMetric} />
-            <EffortsToggle />
-          </div>
+          <MetricToggle value={metric} onChange={setMetric} />
           <ul className="flex flex-wrap items-center gap-x-e2e-20 gap-y-e2e-4 text-e2e-neutral-500">
-            {families(models, all).map((family) => {
+            {families(models, models).map((family) => {
               const style = seriesStyle(family.series);
               const best = family.models.reduce((a, b) => (b.score.value > a.score.value ? b : a));
-              const active = highlighted !== null && familyKey(all.find((m) => m.id === highlighted)!) === family.key;
+              const active = highlighted !== null && familyKey(models.find((m) => m.id === highlighted)!) === family.key;
               return (
                 <li
                   key={family.key}
-                  onPointerEnter={() => setHighlighted(best.id)}
-                  onPointerLeave={() => setHighlighted(null)}
+                  {...hoverOnly(
+                    () => setHighlighted(best.id),
+                    () => setHighlighted(null),
+                  )}
+                  // On touch, tapping a name picks the model's best point, and tapping it again lets go.
+                  onPointerDown={(event) => {
+                    if (event.pointerType !== "mouse") setHighlighted(active ? null : best.id);
+                  }}
                   className={`type-body-s flex cursor-default items-center gap-e2e-8 transition-colors ${active ? "text-e2e-blank" : ""}`}
                 >
                   <svg width="18" height="8" aria-hidden>
@@ -50,7 +53,7 @@ export function Leaderboard({ models: all }: { models: ModelResult[] }) {
             </li>
           </ul>
         </div>
-        <ScoreChart models={models} all={all} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
+        <ScoreChart models={models} all={models} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
       </figure>
       <LeaderboardTable
         models={models}
