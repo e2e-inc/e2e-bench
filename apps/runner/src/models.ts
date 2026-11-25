@@ -18,6 +18,12 @@ export const MODELS = [
   { id: "alibaba/qwen3.8-flash", name: "Qwen 3.8 Flash", provider: "alibaba", efforts: ["low", "medium", "xhigh"] },
   // { id: "spacexai/grok-4.7", name: "Grok 4.7", provider: "xai", efforts: ["low", "medium", "high", "xhigh"] },
   { id: "google/gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "vertex", efforts: ["low", "medium", "high"] },
+  // { id: "openai/gpt-6.2-astra", name: "GPT-6.2 Astra", provider: "openai", efforts: ["low", "medium", "high", "xhigh", "max"] },
+  // { id: "openai/gpt-6.2-sol", name: "GPT-6.2 Sol", provider: "openai", efforts: ["low", "medium", "high", "xhigh", "max"] },
+  // { id: "openai/gpt-6.1-terra", name: "GPT-6.1 Terra", provider: "openai", efforts: ["none", "low", "medium", "high", "xhigh", "max"] },
+  // { id: "anthropic/claude-opus-5.5", name: "Claude Opus 5.5", provider: "anthropic", efforts: ["low", "medium", "high", "xhigh", "max"] },
+  // { id: "anthropic/claude-sonnet-5.5", name: "Claude Sonnet 5.5", provider: "anthropic", efforts: ["low", "medium", "high", "xhigh", "max"] },
+  // { id: "google/gemini-4-neon", name: "Gemini 4 Neon", provider: "vertex", efforts: ["low", "medium", "high", "xhigh"] },
 ] as const satisfies readonly ModelConfig[];
 
 /** `default` sends no reasoning setting, so the model runs at its provider's default effort. */
