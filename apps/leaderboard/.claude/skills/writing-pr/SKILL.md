@@ -132,7 +132,7 @@ The evidence that it works, required on every PR.
 
 | The PR | Evidence | How |
 | --- | --- | --- |
-| Changes how the page looks | Screenshots at desktop (1280px) and phone (390px) width, in a `\| before \| after \|` table | `npm run dev`, then the same view on `main` and on the branch |
+| Changes how the page looks | Screenshots of the changed sections at desktop (1280px) and phone (390px) width, in a `\| before \| after \|` table | [verify-leaderboard, "Before and after on the PR"](../verify-leaderboard/SKILL.md#before-and-after-on-the-pr) captures `main` and the branch |
 | Changes an interaction: hover, tap, sort, a picker, a tooltip | A short recording, or a GIF when it belongs in a table | Mouse on desktop, touch emulation on phone widths |
 | Changes motion | A recording, and a line on what reduced motion shows | Toggle reduced motion in the browser |
 | Changes `results/leaderboard.json`, its schema, or the scripts that read it | `npm run check-data` output as a fenced `text` block, and the numbers on the page that moved | `npm run check-data` |

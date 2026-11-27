@@ -1,0 +1,37 @@
+# Agent efficiency
+
+How far each model's agent strayed from the shortest path: off-path
+pages, extra actions, extra calls, reasoning tokens.
+
+## Sub-features
+
+- The `Attempts` toggle: all, correct, incorrect.
+- From 1024px a table with every measure; below, a `measure` picker shows
+  one measure for every model, with its explanation.
+
+## How to get to it (user POV)
+
+Scroll to `[ side-tracking ]`. The section shows only when the data has
+side-tracking.
+
+## Driving it with e2e
+
+No test yet. Start one in `tests/side-tracking.e2e.ts`:
+`screen.getByRole('group', 'Attempts')`, `screen.getByRole('combobox', 'measure')`
+on a phone.
+
+## Proof
+
+The values for a model match its `sideTracking` in
+`results/leaderboard.json` for the selected attempts.
+
+## Charters
+
+```
+side-tracking-measures|web|phone|Starting at the agent efficiency section, switch between all, correct and incorrect attempts and pick every measure; report a value that does not change when it should or a model missing from a view
+```
+
+## Gotchas
+
+- Medians can be 0 for a model that never strayed; that is not missing
+  data.

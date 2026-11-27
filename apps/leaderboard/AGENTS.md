@@ -1,6 +1,6 @@
 ## Tests
 
-Run `npm run test:e2e` after changing the page, and add or update a test in `tests/` for a flow you add or change. The README's "Tests" section says what each file covers.
+Run `npm run test:e2e` after changing the page, and add or update a test in `tests/` for a flow you add or change. The README's "Tests" section says what each file covers. To prove a change, capture main-vs-branch screenshots, or bug bash the page, use the `verify-leaderboard` skill in [`.agents/skills/verify-leaderboard/SKILL.md`](.agents/skills/verify-leaderboard/SKILL.md).
 
 ## Pull requests
 
