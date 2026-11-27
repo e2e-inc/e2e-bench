@@ -26,6 +26,25 @@ Open http://localhost:3100.
 | `npm run build` | Builds the static site |
 | `npm run check-data` | Validates `results/leaderboard.json` against its schema and checks that its numbers add up |
 | `npm run sample-data` | Overwrites `results/leaderboard.json` with made-up results, marked `"sample": true` |
+| `npm run test:e2e` | Runs the e2e tests in `tests/`, starting the dev server if it isn't running |
+
+## Tests
+
+The e2e tests in [`tests/`](tests) run the page in Chromium with [e2e](https://e2e.com/docs). They read their expectations from `results/leaderboard.json`, so they keep passing when the results change.
+
+One file per part of the page, one test per behavior. The agent drives the flows (`agent.act`), and locator checks pin the outcome:
+
+- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking, sorting the table, the chart's metric and the hero's links on a desktop, and the list that replaces the table on a phone.
+- [`tests/cases.e2e.ts`](tests/cases.e2e.ts): the case matrix's buggy and clean runs.
+- [`tests/page.e2e.ts`](tests/page.e2e.ts): the hero and the sections, and `/leaderboard.json`.
+
+The first time, install Chromium with `npx e2e-web install chromium`.
+
+The agent's recordings in `.e2e/cache/` are committed, so a run replays each agent step instead of asking the model again. With every recording in place, a run makes no model calls and needs no `AI_GATEWAY_API_KEY`. A local run records a step that's new or changed, and re-records one that stopped replaying: commit those files with the change. CI only reads them.
+
+`npx e2e run --config e2e.screens.config.ts` screenshots every section at desktop and phone width. The `verify-leaderboard` skill in `.agents/skills/` runs it on `main` and on a branch for a PR's before/after table.
+
+On a pull request that touches this app or `results/leaderboard.json`, [`.github/workflows/leaderboard-e2e.yml`](../../.github/workflows/leaderboard-e2e.yml) builds the site, runs the tests against `next start`, and reruns the ones that failed once. The [`@e2e-dev/github`](https://e2e.com/docs/github) reporter posts the results as one comment on the pull request and updates it on every run. Traces, screenshots and videos are in the run's `e2e-artifacts`.
 
 ## Design
 

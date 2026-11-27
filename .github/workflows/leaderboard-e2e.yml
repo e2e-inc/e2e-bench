@@ -1,0 +1,68 @@
+name: leaderboard e2e
+
+on:
+  pull_request:
+    paths:
+      - apps/leaderboard/**
+      - results/leaderboard.json
+      - .github/workflows/leaderboard-e2e.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/leaderboard/**
+      - results/leaderboard.json
+      - .github/workflows/leaderboard-e2e.yml
+
+permissions:
+  contents: read
+  # The @e2e-dev/github reporter posts the results as a pull request comment.
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: apps/leaderboard
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/leaderboard/package-lock.json
+      - run: npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/leaderboard/package-lock.json') }}
+
+      - name: Install browsers
+        run: npx e2e-web install chromium --with-deps
+
+      # CI is set, so e2e.config.ts serves this build with `next start`.
+      - name: Build
+        run: npm run build
+
+      # A rerun of the failed tests folds into the same PR comment, so a test that passes on it shows as flaky.
+      # Agent steps replay from the committed .e2e/cache/. The key is only used when a recording no longer replays.
+      - name: Run e2e
+        run: npx e2e run || npx e2e run --last-failed
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Upload artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-artifacts
+          path: apps/leaderboard/.e2e/results
+          if-no-files-found: warn
+          retention-days: 7

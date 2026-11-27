@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start --port 3100",
     "lint": "eslint",
+    "test:e2e": "e2e run",
     "check-data": "node scripts/check-data.ts",
     "sample-data": "node scripts/sample-data.ts"
   },
@@ -24,14 +25,20 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@e2e-dev/core": "^0.25.0",
+    "@e2e-dev/github": "0.4.7",
+    "@e2e-dev/web": "0.17.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "ai": "7.0.183",
     "ajv": "^8",
+    "e2e": "0.25.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "zod": "^4.1.8"
   }
 }

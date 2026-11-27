@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-27T09:47:06.887Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"cost\" in \"#\"",
+        "target": {
+          "role": "button",
+          "name": "cost",
+          "within": "#"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"cost\" in \"#\"",
+        "target": {
+          "role": "button",
+          "name": "cost",
+          "within": "#"
+        }
+      },
+      {
+        "name": "tap",
+        "summary": "tap button \"cost\" in \"#\"",
+        "target": {
+          "role": "button",
+          "name": "cost",
+          "within": "#"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "tests/results.e2e.ts::results::on%20a%20desktop::sorts%20the%20table%20by%20cost%2C%20cheapest%20first",
+      "targetId": "web",
+      "instructionDigest": "5b0ad97cb1a9bd310bd461e0e634834701ec1cc0946fd417049398b2c07c0beb",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "gateway",
+      "model": "openai/gpt-6-luna-fast"
+    },
+    "summary": "Sorted the results table by cost in ascending order; the first visible rows are GPT-6 Luna (low) at $0.008 and GPT-6 Luna (none) at $0.009.",
+    "startPath": "/#results",
+    "endPath": "/#results",
+    "endAnchors": [
+      {
+        "role": "button",
+        "name": "Cost",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "button",
+        "name": "Time"
+      },
+      {
+        "role": "image",
+        "name": "Score by average cost per attempt"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "button",
+        "name": "Cost"
+      },
+      {
+        "role": "button",
+        "name": "Time",
+        "states": [
+          "pressed"
+        ]
+      },
+      {
+        "role": "image",
+        "name": "Score by average time per attempt"
+      }
+    ],
+    "endWaitMs": 11751,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "6a86dd616a5812d947ec5f71d182adae2f04e2378c2048427528eba534203e5d",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "a46fe0db80b390f8c55254f2c6eb713e44d6804fc21ecb3e8205e4bb84d499e6",
+      "agentContextDigest": "97d38dfe3c6d98d68be67cffdce6d037bcc468a00b4234736d2555e8f274202c"
+    }
+  }
+}
