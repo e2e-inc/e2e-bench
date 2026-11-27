@@ -26,6 +26,18 @@ Open http://localhost:3100.
 | `npm run build` | Builds the static site |
 | `npm run check-data` | Validates `results/leaderboard.json` against its schema and checks that its numbers add up |
 | `npm run sample-data` | Overwrites `results/leaderboard.json` with made-up results, marked `"sample": true` |
+| `npm run test:e2e` | Runs the e2e tests in `tests/`, starting the dev server if it isn't running |
+
+## Tests
+
+The e2e tests in [`tests/`](tests) run the page in Chromium with [e2e](https://e2e.com/docs). They read their expectations from `results/leaderboard.json`, so they keep passing when the results change.
+
+- [`tests/leaderboard.e2e.ts`](tests/leaderboard.e2e.ts) uses locators only: the sections, the ranking, sorting by cost and the chart's metric, the case matrix's variants, the phone list, and `/leaderboard.json`.
+- [`tests/agentic.e2e.ts`](tests/agentic.e2e.ts) gives the same flows to the e2e agent. It needs `AI_GATEWAY_API_KEY` and is skipped without it.
+
+The first time, install Chromium with `npx e2e-web install chromium`.
+
+On a pull request that touches this app or `results/leaderboard.json`, [`.github/workflows/leaderboard-e2e.yml`](../../.github/workflows/leaderboard-e2e.yml) builds the site, runs the tests against `next start`, and reruns the ones that failed once. The [`@e2e-dev/github`](https://e2e.com/docs/github) reporter posts the results as one comment on the pull request and updates it on every run. Traces, screenshots and videos are in the run's `e2e-artifacts`.
 
 ## Design
 

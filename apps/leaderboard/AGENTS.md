@@ -1,3 +1,11 @@
+## Tests
+
+Run `npm run test:e2e` after changing the page, and add or update a test in `tests/` for a flow you add or change. The README's "Tests" section says what each file covers.
+
+## Pull requests
+
+Write and update PR titles and bodies with the `writing-pr` skill in [`.claude/skills/writing-pr/SKILL.md`](.claude/skills/writing-pr/SKILL.md), including after every push to a branch with an open PR.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
