@@ -51,7 +51,7 @@ jobs:
         run: npm run build
 
       # A rerun of the failed tests folds into the same PR comment, so a test that passes on it shows as flaky.
-      # Without AI_GATEWAY_API_KEY (a fork's pull request) the agent tests are skipped.
+      # Agent steps replay from the committed .e2e/cache/. The key is only used when a recording no longer replays.
       - name: Run e2e
         run: npx e2e run || npx e2e run --last-failed
         env:

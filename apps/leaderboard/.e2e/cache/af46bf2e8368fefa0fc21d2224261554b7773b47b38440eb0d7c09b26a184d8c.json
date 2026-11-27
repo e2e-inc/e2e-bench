@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-27T09:17:16.345Z",
+  "createdAt": "2026-11-27T09:47:06.887Z",
   "payload": {
     "actions": [
       {
@@ -36,9 +36,9 @@
       "version": "2"
     },
     "recordedFor": {
-      "testId": "tests/agentic.e2e.ts::the%20agent%20sorts%20the%20results%20by%20cost",
+      "testId": "tests/results.e2e.ts::results::on%20a%20desktop::sorts%20the%20table%20by%20cost%2C%20cheapest%20first",
       "targetId": "web",
-      "instructionDigest": "350e686d393b9eab333b4c6b780817eef4389c2965f04fec5b53e427ea0a34e9",
+      "instructionDigest": "5b0ad97cb1a9bd310bd461e0e634834701ec1cc0946fd417049398b2c07c0beb",
       "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "callIndex": 0,
       "agent": "default"
@@ -47,7 +47,7 @@
       "provider": "gateway",
       "model": "openai/gpt-6-luna-fast"
     },
-    "summary": "Sorted the results table by cost in ascending order. The top row is GPT-6 Luna (low) at $0.008 per attempt, the lowest cost shown.",
+    "summary": "Sorted the results table by cost in ascending order; the first visible rows are GPT-6 Luna (low) at $0.008 and GPT-6 Luna (none) at $0.009.",
     "startPath": "/#results",
     "endPath": "/#results",
     "endAnchors": [
@@ -84,7 +84,7 @@
         "name": "Score by average time per attempt"
       }
     ],
-    "endWaitMs": 12027,
+    "endWaitMs": 11751,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

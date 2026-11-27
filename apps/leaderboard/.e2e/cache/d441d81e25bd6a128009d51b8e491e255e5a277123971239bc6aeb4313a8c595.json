@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-27T08:47:18.830Z",
+  "createdAt": "2026-11-27T09:46:33.190Z",
   "payload": {
     "actions": [
       {
@@ -18,9 +18,9 @@
       "version": "2"
     },
     "recordedFor": {
-      "testId": "tests/agentic.e2e.ts::on%20a%20phone%20the%20agent%20opens%20the%20top%20model%27s%20numbers",
+      "testId": "tests/results.e2e.ts::results::on%20a%20phone::opens%20a%20model%27s%20numbers",
       "targetId": "web",
-      "instructionDigest": "371d1727d9973d371d5c067b941626716c9a4926bbeb7b6c6395501adcafed8f",
+      "instructionDigest": "473a486c0db580c6500263cd17ad5e7bfa75d4acda19fc6e663a71e9da26549d",
       "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "callIndex": 0,
       "agent": "default"
@@ -29,7 +29,7 @@
       "provider": "gateway",
       "model": "openai/gpt-6-luna-fast"
     },
-    "summary": "Opened the top-ranked DeepSeek V4.1 Flash (max) result on the phone-sized results list; its details are expanded, showing score 85.0%, bugs caught 80.0%, clean passed 90.0%, decoys passed 90.0%, and cost/time/token/step figures.",
+    "summary": "Opened the top-ranked model, DeepSeek V4.1 Flash (max). Its expanded details show its score and metrics, including 85.0% score, 80.0% bugs caught, 90.0% clean and decoy passes, cost, time, tokens, and steps.",
     "startPath": "/#results",
     "endPath": "/#results",
     "endAnchors": [
@@ -69,7 +69,7 @@
         "name": "01 DeepSeek V4.1 Flash 85.0% max effort $0.015 / attempt"
       }
     ],
-    "endWaitMs": 11603,
+    "endWaitMs": 11358,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",
