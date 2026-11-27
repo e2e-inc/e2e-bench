@@ -37,6 +37,8 @@ The e2e tests in [`tests/`](tests) run the page in Chromium with [e2e](https://e
 
 The first time, install Chromium with `npx e2e-web install chromium`.
 
+The agent's recordings in `.e2e/cache/` are committed, so a run replays each agent step instead of asking the model again. Only `agent.assert` calls the model. A local run records a step that's new or changed, and re-records one that stopped replaying: commit those files with the change. CI only reads them.
+
 On a pull request that touches this app or `results/leaderboard.json`, [`.github/workflows/leaderboard-e2e.yml`](../../.github/workflows/leaderboard-e2e.yml) builds the site, runs the tests against `next start`, and reruns the ones that failed once. The [`@e2e-dev/github`](https://e2e.com/docs/github) reporter posts the results as one comment on the pull request and updates it on every run. Traces, screenshots and videos are in the run's `e2e-artifacts`.
 
 ## Design

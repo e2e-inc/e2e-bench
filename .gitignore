@@ -3,5 +3,6 @@
 !.env.example
 node_modules/
 .DS_Store
-.e2e/
+# Run output. An app can commit its replay cache by un-ignoring .e2e/cache/ in its own .gitignore.
+**/.e2e/*
 apps/runner/results/

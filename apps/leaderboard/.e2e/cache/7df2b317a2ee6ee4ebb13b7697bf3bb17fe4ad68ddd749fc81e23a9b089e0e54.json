@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-27T08:47:18.830Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"01 DeepSeek V4.1 Flash 85.0% max effort…\" in \"01\"",
+        "target": {
+          "role": "button",
+          "name": "01 DeepSeek V4.1 Flash 85.0% max effort $0.015 / attempt",
+          "within": "01"
+        }
+      }
+    ],
+    "executor": {
+      "name": "e2e-default-agent",
+      "version": "2"
+    },
+    "recordedFor": {
+      "testId": "tests/agentic.e2e.ts::on%20a%20phone%20the%20agent%20opens%20the%20top%20model%27s%20numbers",
+      "targetId": "web",
+      "instructionDigest": "371d1727d9973d371d5c067b941626716c9a4926bbeb7b6c6395501adcafed8f",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "recordedBy": {
+      "provider": "gateway",
+      "model": "openai/gpt-6-luna-fast"
+    },
+    "summary": "Opened the top-ranked DeepSeek V4.1 Flash (max) result on the phone-sized results list; its details are expanded, showing score 85.0%, bugs caught 80.0%, clean passed 90.0%, decoys passed 90.0%, and cost/time/token/step figures.",
+    "startPath": "/#results",
+    "endPath": "/#results",
+    "endAnchors": [
+      {
+        "text": "85%"
+      },
+      {
+        "text": "83%"
+      },
+      {
+        "text": "78%"
+      },
+      {
+        "role": "image",
+        "name": "Score by average cost per attempt"
+      },
+      {
+        "text": "tap a point for its model and numbers"
+      },
+      {
+        "text": "95%: 42%–100%"
+      },
+      {
+        "text": "bugs caught"
+      },
+      {
+        "text": "clean passed"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "listitem",
+        "name": "01 DeepSeek V4.1 Flash 85.0% max effort $0.015 / attempt"
+      },
+      {
+        "role": "button",
+        "name": "01 DeepSeek V4.1 Flash 85.0% max effort $0.015 / attempt"
+      }
+    ],
+    "endWaitMs": 11603,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "6a86dd616a5812d947ec5f71d182adae2f04e2378c2048427528eba534203e5d",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "a46fe0db80b390f8c55254f2c6eb713e44d6804fc21ecb3e8205e4bb84d499e6",
+      "agentContextDigest": "97d38dfe3c6d98d68be67cffdce6d037bcc468a00b4234736d2555e8f274202c"
+    }
+  }
+}

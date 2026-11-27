@@ -5,3 +5,6 @@
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# The agent replay cache is committed, so CI replays agent steps without model calls.
+!/.e2e/cache/

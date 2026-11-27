@@ -7,6 +7,9 @@ const skip = process.env.AI_GATEWAY_API_KEY ? false : "set AI_GATEWAY_API_KEY to
 
 test("the agent sorts the results by cost", { skip }, async ({ app, agent, screen }) => {
   await app.open("/#results");
+  // The chart starts on cost, so move it off cost first: otherwise the sorted page looks the same as the first one,
+  // and a replay of this step can't tell that it did anything.
+  await screen.getByRole("group", "Compare score with").getByRole("button", "Time").tap();
 
   await agent.act("Sort the results table so the model with the lowest cost per attempt is at the top.");
 
