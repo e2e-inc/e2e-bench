@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { BenchCase, ModelResult } from "@/lib/leaderboard";
+import { trackOf, tracksOf, TRACKS, type BenchCase, type ModelResult } from "@/lib/leaderboard";
 import { Hint } from "./hint";
 import { Segmented } from "./segmented";
 import { StickyHead } from "./sticky-head";
@@ -33,7 +33,10 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
   const variants = (Object.keys(VARIANTS) as Variant[]).filter(
     (key) => key !== "decoy" || models.some((m) => m.decoysPassed),
   );
-  const modules = [...new Set(cases.map((c) => c.module))];
+  // Modules grouped by track, dashboard first. With more than one track, each track opens with a heading.
+  const tracks = tracksOf(cases);
+  const modules = tracks.flatMap((track) => [...new Set(cases.filter((c) => trackOf(c) === track).map((c) => c.module))]);
+  const opensTrack = new Map(tracks.map((track) => [modules.find((m) => cases.some((c) => c.module === m && trackOf(c) === track))!, track]));
   // Past a handful of columns, names run upright in narrow columns so none of them overlap.
   const upright = models.length > 8;
   // Cells scan in line by line, top to bottom, like the raster.
@@ -103,6 +106,13 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
             </thead>
             {modules.map((module) => (
               <tbody key={module}>
+                {tracks.length > 1 && opensTrack.has(module) && (
+                  <tr>
+                    <th colSpan={models.length + 1} className="pt-e2e-40 text-left font-normal">
+                      <span className="type-body-m sticky left-0 inline-block text-e2e-blank">{TRACKS[opensTrack.get(module)!].heading}</span>
+                    </th>
+                  </tr>
+                )}
                 <tr>
                   {/* 12px shows between a label and its first case's name, which sits centred in a 32px row: the
                     label is a block with no padding under it, pulled 1px into the row below and drawn over that

@@ -15,8 +15,11 @@ import {
   score,
   shortName,
   top,
+  trackScore,
+  tracks,
   worst,
 } from "./support/board.ts";
+import { TRACKS } from "../lib/leaderboard.ts";
 
 describe("results", () => {
   describe("on a desktop", () => {
@@ -31,6 +34,15 @@ describe("results", () => {
       await expect(rows).toHaveCount(ranked.length + 1);
       await expect(rows.nth(1)).toContainText(top.name);
       await expect(screen.getByRole("columnheader", "score")).toHaveAttribute("aria-sort", "descending");
+    });
+
+    test("shows each model's score on each track", async ({ screen }) => {
+      test.skip(tracks.length < 2, "results/leaderboard.json has one track");
+      const first = resultsTable(screen).getByRole("row").nth(1);
+      for (const track of tracks) {
+        await expect(screen.getByRole("columnheader", TRACKS[track].label)).toBeVisible();
+        await expect(first).toContainText(trackScore(top, track));
+      }
     });
 
     test("sorts the table by cost, cheapest first", async ({ agent, screen }) => {
