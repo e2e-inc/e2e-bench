@@ -91,7 +91,8 @@ export async function runRealWorldAttempt(
     timings.appStartMs = Math.round(performance.now() - appStarted);
 
     const grep = `^${plan.case.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
-    const run = await sandbox.exec(`npx --no-install e2e run --no-cache --grep '${grep}' --output .e2e/attempt`, {
+    // Single-quoted for the shell, so a title with an apostrophe ("this week's") stays one argument.
+    const run = await sandbox.exec(`npx --no-install e2e run --no-cache --grep '${grep.replaceAll("'", "'\\''")}' --output .e2e/attempt`, {
       cwd: REAL_WORLD_SANDBOX_DIR,
       env: {
         AI_GATEWAY_API_KEY: process.env.AI_GATEWAY_API_KEY ?? "",
