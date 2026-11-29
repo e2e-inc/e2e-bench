@@ -5,7 +5,7 @@ import { families, familyKey, seriesStyle, X_METRICS, type ModelResult, type XMe
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
-import { META, PANEL } from "./ui";
+import { META } from "./ui";
 import { hoverOnly } from "./use-media";
 
 /** The chart and the table share the x metric and the highlighted model. */
@@ -15,8 +15,8 @@ export function Leaderboard({ models }: { models: ModelResult[] }) {
 
   return (
     <div aria-label="Leaderboard" className="flex flex-col gap-e2e-40">
-      {/* On a phone the panel loses its sides and padding, so the plot gets the screen's full width. */}
-      <figure className={`${PANEL} border-x-0 py-e2e-20 sm:border-x sm:p-e2e-20 md:p-e2e-40`}>
+      {/* No panel around the chart: it sits on the page, as wide as the section. */}
+      <figure>
         <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
           <MetricToggle value={metric} onChange={setMetric} />
           <ul className="flex flex-wrap items-center gap-x-e2e-20 gap-y-e2e-4 text-e2e-neutral-500">
@@ -57,7 +57,6 @@ export function Leaderboard({ models }: { models: ModelResult[] }) {
       </figure>
       <LeaderboardTable
         models={models}
-        metric={metric}
         onMetricChange={setMetric}
         highlighted={highlighted}
         onHighlight={setHighlighted}

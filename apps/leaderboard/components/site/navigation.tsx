@@ -8,6 +8,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import Image from "next/image";
+import { withBase } from "@/lib/base-path";
 import { type ReactElement, type ReactNode, useRef, useState } from "react";
 import { Logo } from "../logo";
 import {
@@ -147,7 +148,7 @@ function AmbassadorsPanel() {
       <div className="flex flex-col gap-[12px]">
         <div className="flex gap-[4px]">
           <Image
-            src="/ambassadors/community-panels-london.webp"
+            src={withBase("/ambassadors/community-panels-london.webp")}
             alt=""
             width={160}
             height={86}
@@ -155,7 +156,7 @@ function AmbassadorsPanel() {
             className="h-[86px] w-[160px] object-cover"
           />
           <Image
-            src="/ambassadors/content-videos.webp"
+            src={withBase("/ambassadors/content-videos.webp")}
             alt=""
             width={152}
             height={86}

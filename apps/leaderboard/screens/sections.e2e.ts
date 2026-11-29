@@ -1,5 +1,6 @@
 import { describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
+import { page } from "../tests/support/board.ts";
 
 const VIEWPORTS = [
   { name: "desktop", size: { width: 1280, height: 900 } },
@@ -20,7 +21,7 @@ for (const viewport of VIEWPORTS) {
   describe(viewport.name, () => {
     test.for(SECTIONS)("$name", async (section, { app, browser, screen }) => {
       await browser.setViewport(viewport.size);
-      await app.open("/");
+      await app.open(page());
 
       const heading = screen.getByRole("heading", section.heading);
       // The section's eyebrow just below the 48px site header. The hero is the top of the page.

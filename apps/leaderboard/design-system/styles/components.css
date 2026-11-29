@@ -89,6 +89,59 @@
   }
 }
 
+/* The footer (components/site/footer.tsx), from apps/site/app/globals.css. Its bars are drawn
+   in scan lines that roll. */
+@utility crt {
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 var(--crt-gap, 4px),
+    black var(--crt-gap, 4px) 6px
+  );
+  mask-size: 100% 6px;
+  animation: crt-roll 857ms steps(6) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes crt-roll {
+  to {
+    mask-position: 0 6px;
+  }
+}
+/* The footer content sticks to the bottom of the viewport while 400px of page scroll past it
+   and spread the sign into the bars (components/site/footer-spread.tsx), at every size; without
+   scripts or with reduced motion there is nothing to play, so the spacer goes. */
+@utility footer {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    &::after {
+      content: "";
+      display: block;
+      height: 400px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & a {
+      transition: opacity 300ms ease;
+    }
+    & a:hover {
+      opacity: 0.6;
+    }
+  }
+}
+@utility footer-inner {
+  position: sticky;
+  @media (prefers-reduced-motion: reduce) {
+    position: relative;
+  }
+}
+/* The scanlines would cut the bars, shrunk to a phone's width, to slivers, so they close as the
+   bars land (footer-spread.tsx sets --footer-landed); with nothing playing, the bars rest solid. */
+@media (max-width: 767.98px) {
+  [data-footer-logo] {
+    --crt-gap: calc(4px * (1 - var(--footer-landed, 1)));
+  }
+}
+
 @layer components {
   .site-navigation {
     background-color: var(--color-e2e-black);

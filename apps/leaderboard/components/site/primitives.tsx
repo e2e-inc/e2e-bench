@@ -1,5 +1,5 @@
 // The navigation's primitives, copied from e2e-site: DottedIcon and MenuLink from
-// apps/design-system/components/primitives.tsx (only the icons the navigation draws), and the
+// apps/design-system/components/primitives.tsx (only the icons this app draws), and the
 // brand marks from apps/site/components/icons.
 
 import type { ReactElement } from "react";
@@ -16,6 +16,11 @@ const dottedIcons = {
   menu: [".......", "XXXXXXX", ".......", "XXXXXXX", ".......", "XXXXXXX", "......."],
   "app-window": ["XXXXXXX", "X.....X", "XXXXXXX", "X.....X", "X.....X", "X.....X", "XXXXXXX"],
   users: [".X...X.", "X.X.X.X", ".X...X.", ".......", "XXX.XXX", "X.X.X.X", "X.X.X.X"],
+  // The evaluation method's groups (components/method.tsx): four line-drawn icons, with one tick among them.
+  crosshair: ["...X...", ".XXXXX.", ".X...X.", "XX.X.XX", ".X...X.", ".XXXXX.", "...X..."],
+  flask: [".XXXXX.", "..X.X..", "..X.X..", ".X...X.", "X.XXX.X", "X.....X", "XXXXXXX"],
+  check: [".......", "......X", ".....X.", "X...X..", ".X.X...", "..X....", "......."],
+  hash: [".X...X.", ".X...X.", "XXXXXXX", ".X...X.", "XXXXXXX", ".X...X.", ".X...X."],
 } as const satisfies Record<string, readonly string[]>;
 export type DottedIconName = keyof typeof dottedIcons;
 

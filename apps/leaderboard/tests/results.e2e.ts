@@ -1,15 +1,18 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
+import { rowId } from "../lib/leaderboard.ts";
 import {
   cheapest,
   cheapestCost,
   heroLink,
-  listRow,
-  listRows,
+  heroNumbers,
+  heroTop,
+  page,
   PHONE,
   ranked,
   resultsTable,
   rowHash,
+  score,
   shortName,
   top,
   worst,
@@ -18,7 +21,7 @@ import {
 describe("results", () => {
   describe("on a desktop", () => {
     beforeEach(async ({ app }) => {
-      await app.open("/#results");
+      await app.open(page("#results"));
     });
 
     test("ranks the models by score, best first", async ({ screen }) => {
@@ -72,45 +75,62 @@ describe("results", () => {
     });
 
     test("a hero link goes to the model's row", async ({ browser, screen }) => {
-      await heroLink(screen, top).tap();
+      await heroLink(screen, heroTop).tap();
 
-      await expect(browser).toHaveURL(rowHash(top));
-      await expect(resultsTable(screen).getByRole("row").nth(1)).toBeInViewport();
+      await expect(browser).toHaveURL(rowHash(heroTop));
+      await expect(browser.locator(`#${rowId(heroTop.id)}`)).toBeInViewport();
     });
   });
 
   describe("on a phone", () => {
     beforeEach(async ({ app, browser }) => {
       await browser.setViewport(PHONE);
-      await app.open("/#results");
+      await app.open(page("#results"));
     });
 
-    test("shows the results as a list instead of a table", async ({ screen }) => {
-      await expect(resultsTable(screen)).toBeHidden();
-      await expect(listRows(screen)).toHaveCount(ranked.length);
-      await expect(listRows(screen).first()).toContainText(shortName(top));
+    test("keeps the table, with the rank and the model in its first column", async ({ screen }) => {
+      const rows = resultsTable(screen).getByRole("row");
+
+      await expect(rows).toHaveCount(ranked.length + 1);
+      await expect(rows.nth(1).getByRole("cell").first()).toContainText(`01 ${shortName(top)}`);
+      await expect(rows.nth(1)).toContainText(score(top));
     });
 
-    test("sorts the list by cost, cheapest first", async ({ agent, screen }) => {
-      await agent.act("sort the list by cost");
+    test("the model column stays in view while the other columns scroll sideways", async ({ screen }) => {
+      const steps = screen.getByRole("columnheader", "steps");
+      await expect(steps).not.toBeInViewport();
 
-      await expect(screen.getByRole("combobox", "sort by")).toHaveValue("costUsd");
-      await expect(listRows(screen).first()).toContainText(shortName(cheapest));
-      await expect(listRows(screen).first()).toContainText(cheapestCost);
+      // Tapping the last column's header scrolls the table to it, and sorts by it.
+      await steps.getByRole("button").tap();
+
+      await expect(steps).toBeInViewport();
+      await expect(resultsTable(screen).getByRole("columnheader", "model")).toBeInViewport();
+      await expect(resultsTable(screen).getByRole("row").nth(1).getByRole("cell").first()).toBeInViewport();
     });
 
-    test("opens a model's numbers", async ({ agent, screen }) => {
-      await agent.act("open the details of the top-ranked model");
+    test("sorts the table by cost, cheapest first", async ({ screen }) => {
+      await screen.getByRole("columnheader", "cost").getByRole("button").tap();
 
-      await expect(listRow(screen, top)).toBeExpanded();
-      await expect(screen.getByText(`${top.provider} · ${top.attempts.total} attempts`)).toBeVisible();
+      const first = resultsTable(screen).getByRole("row").nth(1);
+      await expect(screen.getByRole("columnheader", "cost")).toHaveAttribute("aria-sort", "ascending");
+      await expect(first).toContainText(shortName(cheapest));
+      await expect(first).toContainText(cheapestCost);
     });
 
-    test("a hero link opens the model's row", async ({ browser, screen }) => {
-      await heroLink(screen, top).tap();
+    test("a hero column opens the model's numbers in a drawer, without leaving the hero", async ({ browser, screen }) => {
+      await heroNumbers(screen, heroTop).tap();
 
-      await expect(browser).toHaveURL(rowHash(top));
-      await expect(listRow(screen, top)).toBeExpanded();
+      const drawer = screen.getByRole("dialog", heroTop.name);
+      await expect(drawer).toContainText(score(heroTop));
+      await expect(browser).toHaveURL(page("#results"));
+    });
+
+    test("the drawer leads on to the model's row", async ({ browser, screen }) => {
+      await heroNumbers(screen, heroTop).tap();
+      await screen.getByRole("dialog", heroTop.name).getByRole("link", "see in the table").tap();
+
+      await expect(browser).toHaveURL(rowHash(heroTop));
+      await expect(browser.locator(`#${rowId(heroTop.id)}`)).toBeInViewport();
     });
   });
 });

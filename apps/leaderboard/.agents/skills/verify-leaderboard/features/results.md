@@ -8,13 +8,16 @@ highlighted model. The hero's raster links each model to its row.
 - Chart: score against cost, time, tokens, or steps (the
   `Compare score with` toggle); the x axis is reversed. Hovering or tapping
   a point shows its numbers; the legend picks a model's best point.
-- Table (from 1024px): one row per model and effort, ranked by score.
+- Table: one row per model and effort, ranked by score.
   Each column header sorts; sorting the same column again reverses it.
   Sorting by cost, time, tokens, or steps moves the chart to that metric.
-- Phone list (below 1024px): a `sort by` picker and a best/worst-first
-  button; tapping a row opens every column for it.
+- Below 1024px the table scrolls sideways under a pinned model column,
+  which carries the rank, the model, and its effort and lab on a second
+  line. The headers sort as on a desktop.
 - Hero links: each model's best effort in the hero links to its row
-  (`#model-<id>`); on a phone the row opens.
+  (`#model-<id>`). Below 1024px a tap on a column or its label opens the
+  model's numbers in a bottom drawer instead (`heroNumbers(screen,
+  model)`); its `see in the table` goes on to the row.
 
 ## How to get to it (user POV)
 
@@ -26,14 +29,15 @@ Scroll to `[ results ]`, or `/#results`. The hero is the top of the page.
 `screen.getByRole('group', 'Compare score with').getByRole('button', 'Time')`,
 `screen.getByRole('image', 'Score by average time per attempt')`,
 `screen.getByRole('columnheader', 'cost')` with `aria-sort`, its
-`getByRole('button')` to sort, `resultsTable(screen)` and `listRows(screen)`
-from `tests/support/board.ts`, `screen.getByRole('combobox', 'sort by')`,
-`heroLink(screen, model)`. Live walk: `open_session`, `navigate /#results`,
-`tap` a column header, `observe`; `resize_viewport` 390x844 for the list.
+`getByRole('button')` to sort, `resultsTable(screen)` from
+`tests/support/board.ts`, `heroLink(screen, model)`. Live walk:
+`open_session`, `navigate /#results`, `tap` a column header, `observe`;
+`resize_viewport` 390x844 for the pinned column. Tapping a header that is
+off screen scrolls the table to it.
 
 ## Proof
 
-The first table row or list row is the model `tests/support/board.ts`
+The first table row is the model `tests/support/board.ts`
 computes for that sort (`top`, `cheapest`, `worst`), the header's
 `aria-sort` says the direction, the chart's image name names the metric,
 and the URL hash after a hero link is the model's row id.
@@ -42,7 +46,7 @@ and the URL hash after a hero link is the model's row id.
 
 ```
 results-numbers|web|skeptic|Starting at /#results, switch the chart between cost, time, tokens and steps and sort the table by each column; check that every score, cost and rank agrees between the hero, the chart points, the legend and the table
-results-phone|web|phone|Starting at /#results, sort the list by every option, flip best and worst first, and open several rows; check each row's numbers against its details and the hero links
+results-phone|web|phone|Starting at /#results, scroll the table sideways and sort it by every column, twice each; report a model column that scrolls away, a number that slides under the page's edge, rows of unequal height, or a row whose numbers disagree with the hero's drawer
 ```
 
 ## Gotchas

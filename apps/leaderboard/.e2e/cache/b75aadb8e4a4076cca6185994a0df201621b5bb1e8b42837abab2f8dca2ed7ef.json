@@ -30,8 +30,8 @@
       "model": "openai/gpt-6-luna-fast"
     },
     "summary": "Selected clean runs in Results by test case; the clean runs matrix is displayed.",
-    "startPath": "/#cases",
-    "endPath": "/#cases",
+    "startPath": "/bench#cases",
+    "endPath": "/bench#cases",
     "endAnchors": [
       {
         "role": "image",

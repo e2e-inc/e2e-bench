@@ -1,6 +1,6 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect, type Screen } from "e2e";
-import { board, ranked } from "./support/board.ts";
+import { board, page, ranked } from "./support/board.ts";
 
 // A case and a model whose buggy and clean results differ, so the cell shows which variant is on.
 const pairs = board.cases.flatMap((c) => ranked.map((model, column) => ({ c, model, column })));
@@ -18,7 +18,7 @@ const cell = (screen: Screen) =>
 
 describe("results by test case", () => {
   beforeEach(async ({ app }) => {
-    await app.open("/#cases");
+    await app.open(page("#cases"));
   });
 
   test("shows each model's buggy runs per case", async ({ screen }) => {

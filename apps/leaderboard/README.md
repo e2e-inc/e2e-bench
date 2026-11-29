@@ -7,9 +7,9 @@ The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../.
 - Wrong attempts by kind of mistake
 - Results per case and model, for buggy and clean runs
 
-Below the `lg` breakpoint, the wide tables give way to phone layouts. The leaderboard becomes a list you can sort and tap to open each row. Side-tracking shows one measure at a time. On the chart, tapping a point shows its numbers under the chart. The case matrix keeps the case names pinned while it scrolls sideways.
+Below the `lg` breakpoint, a tap on a hero column opens the model's numbers in a drawer (Base UI's `Drawer`) rather than scrolling to its row. The wide tables (the leaderboard, side-tracking and the case matrix) keep their first column pinned at the page's edge while the other columns scroll sideways (`TABLE_SCROLL` and `TABLE_PINNED` in `components/ui.ts`). On the chart, tapping a point shows its numbers under the chart.
 
-The same data is served at `/leaderboard.json`.
+The app is served under the `/bench` base path ([`lib/base-path.ts`](lib/base-path.ts)), so that e2e.com can forward `/bench` to this deployment: the page is `/bench` and the same data is served at `/bench/leaderboard.json`. The deployment's root and the old `/leaderboard.json` redirect there. A plain `<a>` to a route and a `next/image` source in `public/` take `withBase()`; Next prefixes the rest.
 
 ## Getting started
 
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3100.
+Open http://localhost:3100/bench.
 
 | Command | What it does |
 | --- | --- |
@@ -34,9 +34,9 @@ The e2e tests in [`tests/`](tests) run the page in Chromium with [e2e](https://e
 
 One file per part of the page, one test per behavior. The agent drives the flows (`agent.act`), and locator checks pin the outcome:
 
-- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking, sorting the table, the chart's metric and the hero's links on a desktop, and the list that replaces the table on a phone.
+- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking, sorting the table, the chart's metric and the hero's links on a desktop, and on a phone the table's pinned model column and the drawer a hero column opens.
 - [`tests/cases.e2e.ts`](tests/cases.e2e.ts): the case matrix's buggy and clean runs.
-- [`tests/page.e2e.ts`](tests/page.e2e.ts): the hero and the sections, and `/leaderboard.json`.
+- [`tests/page.e2e.ts`](tests/page.e2e.ts): the hero and the sections, the closing `[ try e2e ]` and the footer, and `/leaderboard.json`.
 
 The first time, install Chromium with `npx e2e-web install chromium`.
 
@@ -52,11 +52,13 @@ The page uses the e2e design system from e2e-site (`apps/design-system`): Casset
 
 Motion follows e2e.com and the design system's motion page:
 
-- The hero draws the scores as a raster: one column of horizontal scan lines per model, as tall as its score, that drifts and lights up around the mouse. The renderer in [`components/motion/`](components/motion) is adapted from e2e.com's hero field.
+- The hero draws the scores as a raster: one column of horizontal scan lines per model, as tall as its score. The lines thicken down the column and turn from Pass at the top scores through Signal to Pipeline. At rest the chart is still; the mouse lights the lines around it, which swell, brighten and glint Blank in a drifting pattern, as e2e.com's hero field does. The renderer is [`components/motion/field.ts`](components/motion/field.ts).
 - Section openers play the eyebrow reveal, the headline line reveal and the fade up as they scroll into view. Rows, bars and matrix cells follow in a stagger. Re-sorting the table slides rows to their new places.
-- With reduced motion, everything renders in its end state and the raster is a still frame.
+- With reduced motion, everything renders in its end state: the raster and the curtain are still frames, and the footer's bars rest wide.
 
-The header is e2e-site's navigation bar, copied into [`components/site/`](components/site) so the page already looks like part of e2e.com. Its links go to e2e.com, and the GitHub star count is fetched at build time (set `GITHUB_TOKEN` to avoid GitHub's rate limit). When e2e-site's navigation changes, copy it again.
+The header and the footer are e2e.com's, copied into [`components/site/`](components/site) so the page already looks like part of e2e.com. Their links go to e2e.com, and the GitHub star count is fetched at build time (set `GITHUB_TOKEN` to avoid GitHub's rate limit). When e2e.com's navigation or footer changes, copy it again.
+
+The page closes the way e2e.com does: a raster curtain comes down the black page onto the blue that `[ try e2e ]` and the footer stand on, and the footer's sign spreads into wide bars as the page ends. The curtain is adapted from e2e.com's, since this section is as tall as its copy rather than pinned for a screen. The footer's "view as: agent" goes to `/leaderboard.json`.
 
 [`design-system/`](design-system) is a vendored copy of the tokens, type styles, fonts and the few component classes this app uses. `theme.css` and `typography.css` are verbatim copies. To update them, copy them again from e2e-site rather than editing them here. [`components/logo.tsx`](components/logo.tsx) is the e2e logo from the same package.
 
@@ -64,6 +66,6 @@ The header is e2e-site's navigation bar, copied into [`components/site/`](compon
 
 The page has no dependencies beyond Next.js, React, Tailwind, the e2e design system and Base UI (`@base-ui/react`, the version e2e-site uses), and it draws the chart in plain SVG. Base UI provides the segmented controls (`components/segmented.tsx`) and the tooltips and infotips (`components/hint.tsx`). To move it:
 
-1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx` and `site/` (the site's layout renders its own header), and the `--cell-*` variables and motion rules from [`app/globals.css`](app/globals.css). The site already has the design system and the raster helpers in `components/motion/raster.ts`.
+1. Copy [`lib/leaderboard.ts`](lib/leaderboard.ts) (types and formatting), the files in [`components/`](components) except `logo.tsx` and `site/` (the site's layout renders its own header, closing section and footer), and the `--cell-*` variables and motion rules from [`app/globals.css`](app/globals.css). The site already has the design system and the raster helpers in `components/motion/raster.ts`.
 2. Load `leaderboard.json` from this repo, or from this site's `/leaderboard.json`.
 3. Pass `models` to `<Leaderboard>`, `<ErrorTypes>` and `<CaseMatrix>`. `<CaseMatrix>` also takes `cases`.

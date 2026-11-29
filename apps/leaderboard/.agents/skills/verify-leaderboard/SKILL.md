@@ -14,13 +14,15 @@ untracked `e2e.bugbash.config.ts` (below).
 
 ## Launch
 
-The target's `app.command` starts the app on `http://localhost:3100`:
+The target's `app.command` starts the app on `http://localhost:3100`, where
+the page is `/bench` (the base path in `lib/base-path.ts`; tests open it
+with `page()` from `tests/support/board.ts`, and `/` redirects to it):
 `npm run dev` locally (`reuseExisting: true`, so a dev server you already
 run is used), `npm run start` when `CI` is set, which serves the last
 `npm run build`. The runner waits for the URL and stops what it started.
 
 - The page is static: it renders `../../results/leaderboard.json` at build
-  time and serves it at `/leaderboard.json`. No env, database, or account.
+  time and serves it at `/bench/leaderboard.json`. No env, database, or account.
   `GITHUB_TOKEN` only lifts GitHub's rate limit on the header's star count.
 - Prefer the production build for anything you look at:
   `npm run build && CI=1 npx e2e run ...`. The dev server shows the
