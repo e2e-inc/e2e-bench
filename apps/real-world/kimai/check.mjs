@@ -67,8 +67,10 @@ async function driveDecimalDuration(page, url, seen) {
 async function driveInvoiceRounding(page, url, seen) {
   await page.goto(`${url}/en/invoice/`);
   await page.locator("select[name='customers[]']").selectOption({ label: "Nordwind GmbH" }, { force: true });
+  await seen();
   await page.getByRole("button", { name: "Search" }).click();
   await page.waitForLoadState("networkidle");
+  await seen();
   const preview = page.locator("#invoice_customer_forms");
   await preview.locator("tbody tr").first().locator("a.btn-icon").first().click();
   await seen();

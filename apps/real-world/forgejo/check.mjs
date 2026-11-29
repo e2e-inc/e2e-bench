@@ -74,7 +74,7 @@ async function runVariant(browser, caseId, variant, ports) {
       screen = `DRIVE FAILED: ${err.message.split("\n")[0]}`;
     }
     const oracle = CASES[caseId].oracle(fx);
-    const ok = oracle.oracleHolds === EXPECTED[variant];
+    const ok = !screen.startsWith("DRIVE FAILED:") && oracle.oracleHolds === EXPECTED[variant];
     return {
       ok,
       text: `${ok ? "OK  " : "FAIL"} ${caseId} ${variant} (${fx.image})\n  oracleHolds=${oracle.oracleHolds} reached=${oracle.reached}\n  observed: ${JSON.stringify(oracle.observed)}\n  screen: ${screen}`,

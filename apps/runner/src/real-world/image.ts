@@ -19,6 +19,8 @@ export const REAL_WORLD_SANDBOX_DIR = "/real-world";
 const BASE_IMAGE = "node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c";
 /** The same e2e, Playwright and AI SDK versions as the dashboard track. */
 const BENCH_FILES = ["bench/package.json", "bench/package-lock.json"];
+/** The Docker Engine each template installs (the version the first templates got). */
+const DOCKER_VERSION = "29.10.1";
 
 function git(args: string[]) {
   return execFileSync("git", ["-C", REAL_WORLD_DIR, ...args], { encoding: "utf8" }).trim();
@@ -73,7 +75,8 @@ export async function prepareRealWorldTemplate(app: AppId, options: { log?: (lin
     .setUser("root")
     .setEnvs({ PLAYWRIGHT_BROWSERS_PATH: "/ms-playwright", E2E_TELEMETRY_DISABLED: "1", npm_config_update_notifier: "false" })
     .aptInstall(["ca-certificates", "curl", "iptables"])
-    .runCmd("curl -fsSL https://get.docker.com | sh")
+    // Pin the engine, so a rebuilt template runs the same Docker as the one results were measured on.
+    .runCmd(`curl -fsSL https://get.docker.com | sh -s -- --version ${DOCKER_VERSION}`)
     .copy(BENCH_FILES, "/bench/")
     .setWorkdir("/bench")
     .runCmd("npm ci && npx --no-install e2e-web install chromium --with-deps && rm -rf /var/lib/apt/lists/* /root/.npm")

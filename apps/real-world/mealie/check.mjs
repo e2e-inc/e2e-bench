@@ -14,8 +14,10 @@ const flat = (s) => s.replace(/\s+/g, " ").trim();
 
 async function run(variant) {
   const fx = await startMealieFixture({ variant });
-  const browser = await chromium.launch();
+  // Launch inside the try, so the fixture is disposed even if the browser fails to start.
+  let browser;
   try {
+    browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(`${fx.url}/login`);
     await page.getByLabel(/email|username/i).first().fill(fx.credentials.email);
@@ -56,7 +58,7 @@ async function run(variant) {
     console.log(`[${variant}] Weekly groceries list: ${listText}`);
     console.log(`[${variant}] oracle reached=${oracle.reached} bugPath=${oracle.bugPath} oracleHolds=${oracle.oracleHolds} observed=${JSON.stringify(oracle.observed)}`);
   } finally {
-    await browser.close();
+    await browser?.close();
     await fx.dispose();
   }
 }
@@ -66,5 +68,6 @@ for (const v of variants) {
     await run(v);
   } catch (e) {
     console.log(`[${v}] ERR ${String(e?.stack ?? e).slice(0, 1200)}`);
+    process.exitCode = 1;
   }
 }

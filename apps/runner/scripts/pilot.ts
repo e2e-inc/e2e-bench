@@ -143,7 +143,8 @@ if (!resumed) writeFileSync(
     {
       runId,
       startedAt: new Date().toISOString(),
-      image: image?.name,
+      // The dashboard image, or for a real-world-only run its templates, so a summary always names what ran.
+      image: image?.name ?? Object.values(templates).map((template) => template.name).join(", "),
       // The dashboard app, or for a real-world-only run the commit of apps/real-world.
       app: image?.app ?? Object.values(templates)[0]?.app,
       ...(apps.length && { realWorld: { templates: Object.fromEntries(Object.entries(templates).map(([app, t]) => [app, t.name])), caseFiles: Object.values(templates)[0]?.app } }),

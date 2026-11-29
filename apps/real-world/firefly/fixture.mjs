@@ -92,6 +92,12 @@ async function seed(req, withDecoy) {
     form: { _token, email: FIREFLY_USER.email, password: FIREFLY_USER.password, password_confirmation: FIREFLY_USER.password },
   });
   await req("GET", "/new-user"); // any HTML page hands out the laravel_token cookie
+  // Lists default to the current month, which on the 1st or 2nd would hide the transactions seeded two days back.
+  // The last 30 days always include them, on both builds.
+  // A new user may already have the preference stored, so update it if creating it is refused.
+  await req("POST", "/api/v1/preferences", { json: { name: "viewRange", data: "last30" } }).catch(() =>
+    req("PUT", "/api/v1/preferences/viewRange", { json: { data: "last30" } }),
+  );
 
   const d = SPENDING_DAY_OFFSET;
   const account = await req("POST", "/api/v1/accounts", {

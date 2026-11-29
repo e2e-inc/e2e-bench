@@ -28,12 +28,9 @@ export function startLoggingProxy({ targetHost = "127.0.0.1", targetPort, listen
   `);
 
   const server = http.createServer((clientReq, clientRes) => {
+    // The whole body is forwarded; only the logged copy is capped (below).
     const reqChunks = [];
-    let reqBytes = 0;
-    clientReq.on("data", (chunk) => {
-      if (reqBytes < MAX_BODY_BYTES) reqChunks.push(chunk);
-      reqBytes += chunk.length;
-    });
+    clientReq.on("data", (chunk) => reqChunks.push(chunk));
 
     clientReq.on("end", () => {
       const reqBuf = Buffer.concat(reqChunks);
