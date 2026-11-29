@@ -60,7 +60,12 @@ export function StickyHead({ children }: { children: React.ReactNode }) {
         columns.append(column);
       }
       const row = head.cloneNode(true) as HTMLTableSectionElement;
-      for (const control of row.querySelectorAll<HTMLElement>("a, button, [tabindex]")) control.tabIndex = -1;
+      for (const control of row.querySelectorAll<HTMLElement>("a, button, [tabindex]")) {
+        control.tabIndex = -1;
+        // A copied control that does nothing here, such as a term's explanation, must not look tappable.
+        if (!control.matches("[data-sticky-action]"))
+          Object.assign(control.style, { cursor: "default", textDecoration: "none" });
+      }
       // The real table's pinned cell sticks to the scroller's edge; here it rides against the row's shift.
       [...head.querySelectorAll<HTMLElement>("th, td")].forEach((cell, i) => {
         if (getComputedStyle(cell).position === "sticky") {

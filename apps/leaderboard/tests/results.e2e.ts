@@ -147,16 +147,17 @@ describe("results", () => {
       });
       await expect(bar).toHaveAttribute("data-stuck", "");
 
-      await browser.evaluate(() => {
+      const before = await browser.evaluate(() => {
         const copies = [...document.querySelectorAll<HTMLElement>("#results [data-sticky-head] [data-sticky-action]")];
         copies.find((copy) => copy.textContent?.includes("cost"))?.click();
-        return null;
+        return scrollY;
       });
 
       await expect(screen.getByRole("columnheader", "cost")).toHaveAttribute("aria-sort", "ascending");
       await expect(resultsTable(screen).getByRole("row").nth(1)).toContainText(shortName(cheapest));
-      // Still stuck: the reordered rows did not drag the page with them.
+      // The reordered rows did not drag the page with them.
       await expect(bar).toHaveAttribute("data-stuck", "");
+      expect(await browser.evaluate(() => scrollY)).toBe(before);
     });
 
     test("a hero column opens the model's numbers in a drawer, without leaving the hero", async ({ browser, screen }) => {
