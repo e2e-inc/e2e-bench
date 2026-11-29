@@ -108,8 +108,8 @@ describe("results", () => {
     });
 
     test("the model column stays in view while the other columns scroll sideways", async ({ screen }) => {
-      // Bring the table's first rows on screen, so where the page happens to stop doesn't decide the outcome.
-      await resultsTable(screen).getByRole("row").nth(2).scrollIntoView();
+      // Start with the first row on screen, so the outcome doesn't depend on where the page happens to stop.
+      await resultsTable(screen).getByRole("row").nth(1).scrollIntoView();
       const steps = screen.getByRole("columnheader", "steps");
       await expect(steps).not.toBeInViewport();
 
