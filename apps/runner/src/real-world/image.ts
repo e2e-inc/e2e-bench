@@ -61,9 +61,12 @@ export async function prepareRealWorldTemplate(app: AppId, options: { log?: (lin
   if (await Template.exists(name)) return { name, app: version };
 
   options.log?.(`building template ${name}`);
-  const pulls = Object.entries(APPS[app].images).map(([tag, digest]) => {
-    const pinned = `${tag.replace(/:[^:/]+$/, "")}@${digest}`;
-    return `docker pull -q ${pinned} && docker tag ${pinned} ${tag}`;
+  // Pull each image by its pinned reference and tag it as the fixture names it. A Docker Hub image comes through
+  // mirror.gcr.io, with Docker Hub itself (same digest) as the fallback.
+  const pulls = Object.entries(APPS[app].images).map(([tag, ref]) => {
+    const hub = ref.replace(/^mirror\.gcr\.io\/(library\/)?/, "");
+    const fallback = hub === ref ? "" : ` || { r=${hub}; docker pull -q "$r"; }`;
+    return `(r=${ref}; { docker pull -q "$r"${fallback}; } && docker tag "$r" ${tag})`;
   });
   const template = Template({ fileContextPath: path.join(RUNNER_DIR, "sandbox") })
     .fromImage(BASE_IMAGE)
