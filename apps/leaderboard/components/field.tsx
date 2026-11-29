@@ -47,7 +47,7 @@ export function ScoreField({ models: all, className = "" }: { models: ModelResul
   const named = columnWidth >= NAMED_WIDTH;
   // A column is its score's share of the best one, which takes what the field has under its label.
   const tallest = box ? Math.max(0, box.height - TOP - LABEL_HEIGHT[named ? "named" : "narrow"] - LABEL_GAP) : 0;
-  const columns = models.map((m) => (m.score.value / best) * tallest);
+  const columns = models.map((m) => (best > 0 ? m.score.value / best : 0) * tallest);
 
   const shape = useRef<FieldShape>({ columns: [], left: 0, right: 0, gap: GAP, hovered: -1 });
   const field = useRef<ReturnType<typeof mountField>>(undefined);

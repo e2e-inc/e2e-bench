@@ -197,7 +197,8 @@ export function LeaderboardTable({ models, onMetricChange, highlighted, onHighli
                       </span>
                     </div>
                     <div className="type-caption mt-e2e-4 whitespace-nowrap text-e2e-neutral-500">
-                      <span className="lg:hidden">{model.reasoningEffort} · </span>
+                      {/* The default effort goes unnamed; a chosen one comes before the lab. */}
+                      {model.reasoningEffort !== "default" && <span className="lg:hidden">{model.reasoningEffort} · </span>}
                       {model.provider}
                     </div>
                   </div>

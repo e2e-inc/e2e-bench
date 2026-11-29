@@ -16,6 +16,7 @@ import {
   type XMetric,
 } from "@/lib/leaderboard";
 import { LabIcon } from "./lab-icon";
+import { effortLabel } from "./model-name";
 
 const WIDE_MARGIN = { top: 40, right: 28, bottom: 64, left: 52 };
 /** Phones get the plot as wide as it can be: the y labels are short, and the x axis needs no gutter. */
@@ -488,7 +489,7 @@ function Readout({ point, metric }: { point: Point | undefined; metric: XMetric 
             </div>
             <div className="type-caption mt-e2e-8 flex items-center gap-e2e-8 text-e2e-neutral-400">
               <span className="size-2 shrink-0" style={{ background: seriesStyle(point.family.series).color }} />
-              {point.model.reasoningEffort === "default" ? "default effort" : `${point.model.reasoningEffort} effort`}
+              {effortLabel(point.model)}
             </div>
           </div>
           <div className="text-right">

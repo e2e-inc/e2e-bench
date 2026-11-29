@@ -15,9 +15,10 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
-// Case titles stay at the page's side padding while the table scrolls; the shadow hides cells passing under that padding.
+// Case titles stay at the page's side padding while the table scrolls; the shadow hides cells passing under that
+// padding, which is the frame's and, past 1600px, the centred content's margin too (the scroller's own inset).
 const PINNED =
-  "sticky left-0 z-10 bg-e2e-terminal shadow-[calc(var(--spacing-e2e-legacy-frame)*-1)_0_0_0_var(--color-e2e-terminal),0_0_0_1px_var(--color-e2e-terminal)]";
+  "sticky left-0 z-10 bg-e2e-terminal shadow-[calc((var(--spacing-e2e-legacy-frame)+max(0px,(100cqw-1600px)/2))*-1)_0_0_0_var(--color-e2e-terminal),0_0_0_1px_var(--color-e2e-terminal)]";
 
 const LEGEND = [
   { label: "all correct, counts", cell: "full" },
