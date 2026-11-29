@@ -15,9 +15,10 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
-// Case titles stay at the page's side padding while the table scrolls; the shadow hides cells passing under that padding.
+// Case titles stay at the page's side padding while the table scrolls; the shadow hides cells passing under that
+// padding, which is the frame's and, past 1600px, the centred content's margin too (the scroller's own inset).
 const PINNED =
-  "sticky left-0 z-10 bg-e2e-terminal shadow-[-2.5rem_0_0_0_var(--color-e2e-terminal),0_0_0_1px_var(--color-e2e-terminal)]";
+  "sticky left-0 z-10 bg-e2e-terminal shadow-[calc((var(--spacing-e2e-legacy-frame)+max(0px,(100cqw-1600px)/2))*-1)_0_0_0_var(--color-e2e-terminal),0_0_0_1px_var(--color-e2e-terminal)]";
 
 const LEGEND = [
   { label: "all correct, counts", cell: "full" },
@@ -58,8 +59,11 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
           swipe for more models →
         </p>
       )}
-      {/* The table spans the whole page, not just the content column, so more models fit before it scrolls. */}
-      <div className="relative left-1/2 w-[100cqw] -translate-x-1/2 overflow-x-auto px-e2e-20 [scrollbar-width:thin] md:px-e2e-40">
+      {/* The table scrolls across the whole page, so its cells run to the screen's edge instead of being cut
+          at the content column. Its side padding is the page frame's (components/ui.ts, CONTAINER), plus
+          the frame's own margin once the page is wider than its 1600px cap, so the table starts on the
+          same edge as every other section. */}
+      <div className="relative left-1/2 w-[100cqw] -translate-x-1/2 overflow-x-auto px-e2e-legacy-2 [scrollbar-width:thin] md:px-[calc(var(--spacing-e2e-legacy-frame)+max(0px,(100cqw-1600px)/2))]">
         {/* A phone's case column is half as wide, so a few models show beside it before the table scrolls. */}
         <table
           className={`w-full table-fixed border-separate border-spacing-px ${
@@ -94,16 +98,20 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
           {modules.map((module) => (
             <tbody key={module}>
               <tr>
-                <th colSpan={models.length + 1} className="pt-e2e-20 pb-e2e-8 text-left font-normal">
-                  <span className={`${META} sticky left-0 inline-block`}>[ {module} ]</span>
+                {/* 12px shows between a label and its first case's name, which sits centred in a 32px row: the
+                    label is a block with no padding under it, pulled 1px into the row below and drawn over that
+                    row's pinned cell. The 28px above it are the room its old inline line box gave it. */}
+                <th colSpan={models.length + 1} className="pt-[28px] pb-0 text-left font-normal">
+                  <span className={`${META} sticky left-0 z-20 -mb-px block w-fit`}>[ {module} ]</span>
                 </th>
               </tr>
               {cases
                 .filter((c) => c.module === module)
                 .map((c) => (
                   <tr key={c.id}>
+                    {/* A case's title is a label, so it shows lowercase like the page's other labels; the data keeps its case. */}
                     <th
-                      className={`${PINNED} type-body-s py-e2e-4 pr-e2e-8 text-left leading-snug font-normal text-e2e-neutral-300 sm:py-0 sm:pr-e2e-20`}
+                      className={`${PINNED} type-body-s py-e2e-4 pr-e2e-8 text-left leading-snug font-normal text-e2e-neutral-300 lowercase sm:py-0 sm:pr-e2e-20`}
                     >
                       {c.title}
                     </th>

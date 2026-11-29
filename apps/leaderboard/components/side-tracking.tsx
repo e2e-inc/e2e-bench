@@ -4,9 +4,9 @@ import { useState } from "react";
 import { percent, type ModelResult, type SideTracking as Tracking, type Spread } from "@/lib/leaderboard";
 import { InfoTip } from "./hint";
 import { Segmented } from "./segmented";
-import { Select } from "./select";
-import { META } from "./ui";
+import { META, TABLE_PINNED, TABLE_SCROLL } from "./ui";
 import { LabIcon } from "./lab-icon";
+import { effortLabel, ModelName, shortName } from "./model-name";
 
 const GROUPS = [
   { key: "all", label: "all" },
@@ -18,35 +18,34 @@ type Group = (typeof GROUPS)[number]["key"];
 const COLUMNS: { label: string; hint: string; cell: (t: Tracking) => React.ReactNode }[] = [
   {
     label: "went off-path",
-    hint: "Attempts where the agent visited a page outside the test's allowed path.",
+    hint: "attempts where the agent visited a page outside the test's allowed path.",
     cell: (t) => percent(t.offPathShare, 0),
   },
-  { label: "off-path pages", hint: "Distinct off-path pages per attempt", cell: (t) => <Median spread={t.offPathPages} /> },
+  { label: "off-path pages", hint: "distinct off-path pages per attempt", cell: (t) => <Median spread={t.offPathPages} /> },
   {
     label: "extra actions",
-    hint: "Extra actions compared with a scripted run. Negative means fewer.",
+    hint: "extra actions compared with a scripted run. negative means fewer.",
     cell: (t) => <Median spread={t.extraActions} signed />,
   },
   {
     label: "extra calls",
-    hint: "Extra model calls compared with a scripted run. Negative means fewer.",
+    hint: "extra model calls compared with a scripted run. negative means fewer.",
     cell: (t) => <Median spread={t.extraModelCalls} signed />,
   },
   {
     label: "reasoning tokens",
-    hint: "Reasoning tokens per attempt",
+    hint: "reasoning tokens per attempt",
     cell: (t) => (t.tokens.reasoning ? <Median spread={t.tokens.reasoning} format={tokens} /> : "–"),
   },
 ];
 
-const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap";
+// As in the results table: no rules between rows, and from lg the first and last cells inset by 20px.
+const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap lg:last:pr-e2e-20";
+const HEAD = "type-caption py-e2e-8 font-normal whitespace-nowrap text-e2e-neutral-500";
 
 /** How far each model wandered from the path the cases need. Rows follow the leaderboard's order. */
 export function SideTracking({ models }: { models: ModelResult[] }) {
   const [group, setGroup] = useState<Group>("all");
-  // Phones show one measure at a time, for every model.
-  const [measure, setMeasure] = useState(COLUMNS[0].label);
-  const column = COLUMNS.find((col) => col.label === measure) ?? COLUMNS[0];
   const rows = models.filter((m) => m.sideTracking);
 
   return (
@@ -58,52 +57,18 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
           onChange={setGroup}
           options={GROUPS.map((g) => ({ value: g.key, label: g.label }))}
         />
-        <p className={`${META} hidden lg:block`}>median · p90 below</p>
+        <p className={META}>median · p90 below</p>
       </div>
-      <div className="lg:hidden">
-        <div className="mb-e2e-8 flex flex-wrap items-center justify-between gap-e2e-8">
-          <Select
-            label="measure"
-            value={measure}
-            onChange={setMeasure}
-            options={COLUMNS.map((col) => ({ value: col.label, label: col.label }))}
-          />
-          {/* The first measure is a share of attempts; the rest are spreads. */}
-          {column !== COLUMNS[0] && <p className={META}>median · p90 below</p>}
-        </div>
-        <p className="type-body-s mb-e2e-20 text-pretty text-e2e-neutral-400">{column.hint}</p>
-        <ul className="border-t border-e2e-neutral-700">
-          {rows.map((model, i) => {
-            const tracking = model.sideTracking?.[group];
-            return (
-              <li
-                key={model.id}
-                className="reveal-row grid grid-cols-[1fr_auto] items-center gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-8"
-                style={{ "--d": `${Math.min(i, 12) * 25}ms` } as React.CSSProperties}
-              >
-                <div className="min-w-0">
-                  <div className="type-body-s flex items-center gap-e2e-8">
-                    <LabIcon modelId={model.id} className="size-4 shrink-0 text-e2e-blank" />
-                    <span className="truncate">{model.name}</span>
-                  </div>
-                  <div className="type-caption mt-e2e-4 pl-6 text-e2e-neutral-500">{tracking?.attempts ?? 0} attempts</div>
-                </div>
-                <div className="type-body-m text-right whitespace-nowrap text-e2e-neutral-300">
-                  {tracking ? column.cell(tracking) : "–"}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <div className="hidden overflow-x-auto [scrollbar-width:thin] lg:block">
-        <table className="w-full min-w-[720px] border-collapse">
+      {/* Below lg the model column stays pinned on the left while the measures scroll sideways. */}
+      <div className={TABLE_SCROLL}>
+        <table className="w-full min-w-[720px] border-collapse max-lg:w-max max-lg:min-w-full">
           <thead>
-            <tr className="border-b border-e2e-neutral-700 text-left">
-              <th className="type-caption py-e2e-8 pr-e2e-20 font-normal whitespace-nowrap text-e2e-neutral-500">model</th>
-              <th className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">attempts</th>
+            <tr className="text-left">
+              {/* `w-0` keeps the column as wide as its longest name, so the spare width goes to the numbers. */}
+              <th className={`${HEAD} w-0 lg:pr-e2e-20 lg:pl-e2e-20 ${TABLE_PINNED}`}>model</th>
+              <th className={`${HEAD} pl-e2e-20 text-right`}>attempts</th>
               {COLUMNS.map((col) => (
-                <th key={col.label} className="type-caption py-e2e-8 pl-e2e-20 text-right font-normal whitespace-nowrap text-e2e-neutral-500">
+                <th key={col.label} className={`${HEAD} pl-e2e-20 text-right lg:last:pr-e2e-20`}>
                   <InfoTip content={col.hint}>{col.label}</InfoTip>
                 </th>
               ))}
@@ -115,13 +80,23 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
               return (
                 <tr
                   key={model.id}
-                  className="reveal-row border-b border-e2e-neutral-800"
+                  // The same highlight as a results row, so a wide row is easy to follow across.
+                  className="group reveal-row transition-colors duration-(--duration-e2e-colour) hover:bg-e2e-neutral-800"
                   style={{ "--d": `${i * 25}ms` } as React.CSSProperties}
                 >
-                  <td className="type-body-m py-e2e-8 pr-e2e-20 whitespace-nowrap">
+                  <td
+                    className={`type-body-m py-e2e-8 whitespace-nowrap max-lg:pr-e2e-8 max-lg:group-hover:bg-e2e-neutral-800 lg:pr-e2e-20 lg:pl-e2e-20 ${TABLE_PINNED}`}
+                  >
                     <span className="flex items-center gap-e2e-8">
                       <LabIcon modelId={model.id} className="size-4 text-e2e-blank" />
-                      {model.name}
+                      <span className="max-lg:hidden">
+                        <ModelName model={model} />
+                      </span>
+                      {/* Below lg the pinned cell is two lines, as in the results table: the model, then its effort. */}
+                      <span className="lg:hidden">
+                        <span className="type-body-s block">{shortName(model)}</span>
+                        <span className="type-caption mt-e2e-4 block text-e2e-neutral-500">{effortLabel(model)}</span>
+                      </span>
                     </span>
                   </td>
                   <td className={`${CELL} text-e2e-neutral-500`}>{tracking?.attempts ?? 0}</td>

@@ -60,8 +60,9 @@ export function Command({ command = "npx e2e init" }: { command?: string }) {
     reset.current = setTimeout(() => setResult(null), FEEDBACK_MS);
   }
   return (
-    <div className="relative max-w-full">
-      <div className="e2e-action">
+    <div className="relative max-w-full max-sm:w-full">
+      {/* On a phone the box is as wide as the page's content, like the buttons beside it, with the copy button at its end. */}
+      <div className="e2e-action max-sm:flex">
         <span
           aria-hidden="true"
           style={{ width: `${CASSETTE_MONO_ADVANCE_EM}em` }}
@@ -72,7 +73,7 @@ export function Command({ command = "npx e2e init" }: { command?: string }) {
         <code
           ref={code}
           style={{ width: `${command.length * CASSETTE_MONO_ADVANCE_EM}em` }}
-          className="min-w-0 overflow-hidden font-cassette-mono leading-normal text-ellipsis whitespace-nowrap"
+          className="min-w-0 overflow-hidden font-cassette-mono leading-normal text-ellipsis whitespace-nowrap max-sm:grow"
         >
           {command}
         </code>

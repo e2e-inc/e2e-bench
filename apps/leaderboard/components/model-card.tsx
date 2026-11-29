@@ -7,15 +7,29 @@ export const CARD_WIDTH = 300;
  * Everything about one leaderboard row at a glance: the model and its reasoning effort, the score
  * with its interval and the two rates behind it, and each per-attempt metric with a bar and a rank
  * against every other row. Bars are in the model's series colour; lower is better for the metrics.
+ * `bare` drops the card's own frame and width, for a surface that brings its own, such as the drawer.
  */
-export function ModelCard({ model, models, all }: { model: ModelResult; models: ModelResult[]; all?: ModelResult[] }) {
+export function ModelCard({
+  model,
+  models,
+  all,
+  bare = false,
+}: {
+  model: ModelResult;
+  models: ModelResult[];
+  all?: ModelResult[];
+  bare?: boolean;
+}) {
   const family = families(models, all).find((f) => f.key === familyKey(model));
   const color = seriesStyle(family?.series ?? 0).color;
   const rank = models.findIndex((m) => m.id === model.id) + 1;
   const effort = model.reasoningEffort === "default" ? "default reasoning effort" : `${model.reasoningEffort} reasoning effort`;
 
   return (
-    <div className="border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20" style={{ width: CARD_WIDTH }}>
+    <div
+      className={bare ? "" : "border border-e2e-neutral-700 bg-e2e-terminal p-e2e-20"}
+      style={bare ? undefined : { width: CARD_WIDTH }}
+    >
       <div className="flex items-center justify-between gap-e2e-20">
         <div className="type-body-m flex min-w-0 items-center gap-e2e-8">
           <LabIcon modelId={model.id} className="size-4" />

@@ -1,24 +1,22 @@
 import { CaseMatrix } from "@/components/case-matrix";
 import { Command } from "@/components/command";
-import { E2BLogo, SandboxCredit } from "@/components/e2b-logo";
-import { ErrorTypes } from "@/components/error-types";
-import { FieldBand, ScoreField } from "@/components/field";
+import { SandboxCredit } from "@/components/e2b-logo";
+import { ErrorLegend, ErrorTypes } from "@/components/error-types";
+import { ScoreField } from "@/components/field";
 import { HintProvider } from "@/components/hint";
 import { Leaderboard } from "@/components/leaderboard";
+import { Method } from "@/components/method";
 import { MotionRoot } from "@/components/motion-root";
 import { SideTracking } from "@/components/side-tracking";
+import { Curtain } from "@/components/site/curtain";
+import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
-import { CONTAINER, EYEBROW, LINK, META } from "@/components/ui";
+import { MotionContent } from "@/components/site/motion";
+import { CONTAINER, EYEBROW, LABELLED } from "@/components/ui";
 import { loadLeaderboard } from "@/lib/load";
 
 export default async function Home() {
   const board = await loadLeaderboard();
-  const decoys = board.models.some((m) => m.decoysPassed);
-  const { setup } = board;
-  const generated = new Date(board.generatedAt)
-    .toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })
-    .toLowerCase();
-
   return (
     <>
       <MotionRoot />
@@ -26,21 +24,30 @@ export default async function Home() {
 
       <HintProvider>
         <main className="@container overflow-x-clip">
-          <section className="flex min-h-[calc(100svh-3rem)] flex-col">
+          <section>
             <div data-reveal data-in className={`${CONTAINER} pt-e2e-80`}>
-              <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench · {board.version} ]</p>
-              <h1 className="type-h1 e2e-lines-reveal mt-e2e-20 max-w-[16ch] text-balance">
-                <span>a benchmark for</span>
-                <span>agentic testing.</span>
-              </h1>
-              <p
-                className="type-body-l e2e-fade-up mt-e2e-40 max-w-[640px] text-pretty text-e2e-neutral-400"
-                style={{ "--d": "100ms" } as React.CSSProperties}
-              >
-                We evaluate models on browser tests with and without bugs, measuring accuracy, cost, and speed.
-              </p>
-              <div className="e2e-fade-up mt-e2e-20" style={{ "--d": "140ms" } as React.CSSProperties}>
-                <SandboxCredit />
+              {/* The heading on the left, and from lg its description and credit on the right, resting on
+                  the heading's last line, as e2e.com's section headings do. Below lg they stack. */}
+              <div className="flex flex-col gap-e2e-40 lg:flex-row lg:items-end lg:justify-between">
+                {/* The heading keeps its two lines; the description gives way when the row is tight. */}
+                <div className="lg:shrink-0">
+                  <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench · {board.version} ]</p>
+                  <h1 className="type-h1 e2e-lines-reveal mt-e2e-20 max-w-[16ch] text-balance">
+                    <span>a benchmark for</span>
+                    <span>agentic testing.</span>
+                  </h1>
+                </div>
+                <div className="max-w-[640px] lg:max-w-[440px] lg:min-w-0">
+                  <p
+                    className="type-body-l e2e-fade-up text-pretty text-e2e-neutral-400"
+                    style={{ "--d": "100ms" } as React.CSSProperties}
+                  >
+                    we evaluate models on browser tests with and without bugs, measuring accuracy, cost, and speed.
+                  </p>
+                  <div className="e2e-fade-up mt-e2e-20" style={{ "--d": "140ms" } as React.CSSProperties}>
+                    <SandboxCredit />
+                  </div>
+                </div>
               </div>
 
               {board.sample && (
@@ -50,15 +57,12 @@ export default async function Home() {
                 >
                   <p className="type-caption shrink-0 text-e2e-blue-300">[ sample data ]</p>
                   <p className="type-body-s text-e2e-neutral-400">
-                    Sample data for preview only. Benchmark results will follow after the pilot.
+                    sample data for preview only. benchmark results will follow after the pilot.
                   </p>
                 </div>
               )}
             </div>
-            <ScoreField
-              models={board.models}
-              className="mt-e2e-40 min-h-[320px] flex-1"
-            />
+            <ScoreField models={board.models} className="mt-e2e-40 h-[420px]" />
           </section>
 
           <Section
@@ -72,6 +76,8 @@ export default async function Home() {
           <Section
             eyebrow="mistakes"
             title="errors by type"
+            // Inset like the rows, so the legend starts where the bars do.
+            aside={<ErrorLegend className="lg:pl-e2e-20" />}
           >
             <ErrorTypes models={board.models} />
           </Section>
@@ -93,105 +99,52 @@ export default async function Home() {
             <CaseMatrix cases={board.cases} models={board.models} />
           </Section>
 
-          <Section id="method" eyebrow="method" title="evaluation method">
-            <div className="grid gap-e2e-40 md:grid-cols-2">
-              <ul className="type-body-m flex flex-col gap-e2e-20 text-e2e-neutral-400">
-                {[
-                  `This pilot covers ${board.cases.length} supplied tasks in one synthetic dashboard. It does not measure general browser-testing ability or autonomous bug discovery. Authentication, permissions, uploads and downloads are covered separately and do not contribute to this score.`,
-                  "Pilot cases were refined after inspecting model results; this is a development set, not a held-out evaluation.",
-                  "Each test runs with and without a known bug. The agent receives the same instructions for both.",
-                  "A correct result requires completing the test's steps and reporting the expected pass or fail.",
-                  `A test version counts only when all ${setup.attemptsPerVariant} attempts are correct. A flaky agent scores nothing for it. Infrastructure failures are rerun, model failures are not.`,
-                  ...(decoys
-                    ? [
-                        "Each test also runs with a decoy: something on screen that looks wrong but isn't what the test checks.",
-                        "The score averages the bug detection rate and the correct pass rate on clean and decoy tests, weighted equally.",
-                      ]
-                    : ["The score averages the bug detection rate and the correct pass rate on clean tests, weighted equally."]),
-                ].map((item, i) => (
-                  <li
-                    key={item}
-                    className="reveal-row relative pl-e2e-20 before:absolute before:top-[0.6em] before:left-0 before:h-0.5 before:w-e2e-8 before:bg-e2e-pass"
-                    style={{ "--d": `${i * 40}ms` } as React.CSSProperties}
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <dl className="content-start border-t border-e2e-neutral-800">
-                {[
-                  ["cases", `${board.cases.length}, with and without bugs${decoys ? ", and with decoys" : ""}`],
-                  ["attempts", `${setup.attemptsPerVariant} per case version and model, each in a fresh sandbox`],
-                ].map(([term, detail]) => (
-                  <SetupRow key={term} term={term}>
-                    {detail}
-                  </SetupRow>
-                ))}
-                <SetupRow term="sandbox">
-                  {setup.sandbox.cpu} CPU cores, {setup.sandbox.memoryGiB} GiB memory, {setup.sandbox.diskGiB} GiB disk, on{" "}
-                  <a
-                    href="https://e2b.dev"
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex translate-y-[0.1em] text-e2e-neutral-300 transition-colors hover:text-e2e-blank"
-                  >
-                    <E2BLogo className="h-[0.85em] w-auto" />
-                  </a>
-                </SetupRow>
-                <SetupRow term="agent">
-                  e2e {setup.e2eVersion}, models through {setup.gateway}
-                </SetupRow>
-                <SetupRow term="app">
-                  <span className="type-code-s break-all">{setup.appCommit}</span>
-                </SetupRow>
-                <SetupRow term="updated">{generated}</SetupRow>
-                <SetupRow term="data">
-                  <a href="/leaderboard.json" className={LINK}>
-                    leaderboard.json
-                  </a>
-                </SetupRow>
-              </dl>
-            </div>
-          </Section>
+          <Method board={board} />
 
-          <section className="border-t border-e2e-neutral-800">
-            <div data-reveal className={`${CONTAINER} pt-e2e-120 pb-e2e-80`}>
-              <p className={`${EYEBROW} e2e-label-reveal`}>[ try e2e ]</p>
-              <h2 className="type-h2 e2e-lines-reveal mt-e2e-20">
-                <span>test your app</span>
-                <span>with e2e.</span>
-              </h2>
-              <div className="mt-e2e-40 flex flex-col gap-e2e-40 md:flex-row md:items-end md:justify-between">
+          {/* e2e.com's closing: the raster curtain comes down the black page onto the Pipeline
+              blue this section and the footer stand on. The top padding clears the curtain's
+              resting band. The last 2px are Pipeline under the layer too, so no black shows
+              where the section meets the footer on a fractional pixel. */}
+          <section
+            aria-label="try e2e"
+            data-curtain
+            className="relative isolate overflow-hidden bg-linear-to-t from-e2e-pipeline from-[2px] to-e2e-terminal to-[2px]"
+          >
+            <div data-curtain-layer className="absolute inset-0 -z-10 bg-e2e-pipeline" />
+            <Curtain className="absolute inset-0 -z-10" />
+            <div data-reveal className={`${CONTAINER} flex flex-col items-end pt-[256px] pb-e2e-legacy-12`}>
+              <div className="flex w-full flex-col gap-e2e-legacy-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className={`${EYEBROW} e2e-label-reveal`}>[ try e2e ]</p>
+                  <h2 className="type-h2 e2e-lines-reveal mt-e2e-8">
+                    <span>test your app</span>
+                    <span>with e2e.</span>
+                  </h2>
+                </div>
                 <p
-                  className="type-body-l e2e-fade-up max-w-[520px] text-pretty text-e2e-neutral-400"
+                  className="type-body-l e2e-fade-up max-w-[440px] text-pretty text-e2e-neutral-300"
                   style={{ "--d": "80ms" } as React.CSSProperties}
                 >
-                  Write tests in plain English. Run them in a real browser with the agent behind this benchmark.
+                  write tests in plain english. run them in a real browser with the agent behind this benchmark.
                 </p>
-                <div className="e2e-fade-up flex flex-wrap items-center gap-e2e-20" style={{ "--d": "120ms" } as React.CSSProperties}>
+              </div>
+              <MotionContent>
+                <div
+                  className="e2e-fade-up mt-e2e-40 flex flex-wrap items-center justify-end gap-e2e-legacy-2"
+                  style={{ "--d": "120ms" } as React.CSSProperties}
+                >
                   <Command command="npx e2e init" />
-                  <a href="https://e2e.com/docs" className={`${META} hover:text-e2e-pass`}>
-                    [ read the docs ]
+                  <a href="https://e2e.com/docs" className="e2e-button e2e-button-outline border-e2e-blank max-sm:w-full">
+                    <span data-glitch-text>read the docs</span>
                   </a>
                 </div>
-              </div>
+              </MotionContent>
             </div>
-            <FieldBand className="h-[200px] md:h-[240px]" />
           </section>
         </main>
       </HintProvider>
 
-      <footer className="border-t border-e2e-neutral-800">
-        <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-e2e-20 py-e2e-40`}>
-          <p className={META}>e2e bench · updated {generated}</p>
-          <div className="flex flex-wrap items-center gap-e2e-20">
-            <SandboxCredit />
-            <a href="https://e2e.com" className={`${META} hover:text-e2e-pass`}>
-              [ e2e.com ]
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
@@ -200,33 +153,31 @@ function Section({
   id,
   eyebrow,
   title,
+  aside,
   children,
 }: {
   id?: string;
   eyebrow: string;
   title: string;
+  /** Sits beside the heading from lg, over the chart's plot (LABELLED), such as a legend; under it below lg. */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-12 border-t border-e2e-neutral-800">
+    <section id={id} className="scroll-mt-12">
       <div className={`${CONTAINER} py-e2e-80 md:py-e2e-120`}>
-        <div data-reveal className="mb-e2e-40">
-          <p className={`${EYEBROW} e2e-label-reveal`}>[ {eyebrow} ]</p>
-          <h2 className="type-h2 e2e-lines-reveal mt-e2e-8">
-            <span>{title}</span>
-          </h2>
+        <div data-reveal className={`mb-e2e-40 ${aside ? `${LABELLED} lg:items-end` : ""}`}>
+          <div>
+            <p className={`${EYEBROW} e2e-label-reveal`}>[ {eyebrow} ]</p>
+            <h2 className="type-h2 e2e-lines-reveal mt-e2e-8">
+              <span>{title}</span>
+            </h2>
+          </div>
+          {/* The padding centres a caption on the heading's line. */}
+          {aside ? <div className="mt-e2e-20 lg:mt-0 lg:pb-e2e-20">{aside}</div> : null}
         </div>
         <div data-reveal>{children}</div>
       </div>
     </section>
-  );
-}
-
-function SetupRow({ term, children }: { term: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[6rem_1fr] items-baseline gap-e2e-20 border-b border-e2e-neutral-800 py-e2e-20">
-      <dt className={META}>{term}</dt>
-      <dd className="type-body-s text-e2e-neutral-300">{children}</dd>
-    </div>
   );
 }

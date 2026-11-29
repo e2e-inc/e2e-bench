@@ -18,6 +18,7 @@ export default {
       app: appUrl
         ? { url: appUrl }
         : {
+            // The origin only: the app is served under its base path, which the tests open (`page()` in tests/support/board.ts).
             url: "http://localhost:3100",
             // CI serves the production build, so run `npm run build` before `e2e run` there.
             command: ci

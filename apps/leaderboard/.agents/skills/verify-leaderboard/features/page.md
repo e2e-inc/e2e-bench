@@ -10,9 +10,15 @@ the JSON the page is built from.
 - Sections in order: model performance, errors by type, agent efficiency
   (when the data has side-tracking), results by test case, evaluation
   method.
-- Evaluation method: the setup list (cases, attempts, sandbox, agent, app
-  commit, updated, data) with a link to `/leaderboard.json`.
-- `[ try e2e ]`: a copy button for `npx e2e init`.
+- Evaluation method: a link to `/leaderboard.json` beside the heading,
+  the method as four groups in two columns, each with an icon (scope &
+  limitations, test conditions, correctness & reliability, scoring), and
+  the configuration (cases, attempts, sandbox, agent, app commit, updated).
+- `[ try e2e ]`: on blue under the raster curtain, a copy button for
+  `npx e2e init` and a `read the docs` link.
+- Footer: e2e.com's link columns, the sign spreading into wide bars as
+  the page ends, `view as: human / agent` (agent is `/leaderboard.json`)
+  and `privacy`.
 
 ## How to get to it (user POV)
 

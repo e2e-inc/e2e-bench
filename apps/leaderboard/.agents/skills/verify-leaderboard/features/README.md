@@ -8,7 +8,7 @@ not mapped.
 
 | Feature | Where | Test | Status |
 | --- | --- | --- | --- |
-| [Results: chart, table, phone list, hero links](results.md) | `/#results`, the hero | `tests/results.e2e.ts` | tested |
+| [Results: chart, table, hero links](results.md) | `/#results`, the hero | `tests/results.e2e.ts` | tested |
 | [Results by test case](cases.md) | `/#cases` | `tests/cases.e2e.ts` | tested |
 | [Page and data](page.md) | `/`, `/leaderboard.json` | `tests/page.e2e.ts` | tested |
 | [Errors by type](mistakes.md) | `[ mistakes ]` section | none | untested |

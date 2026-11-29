@@ -16,6 +16,7 @@ import {
   type XMetric,
 } from "@/lib/leaderboard";
 import { LabIcon } from "./lab-icon";
+import { effortLabel } from "./model-name";
 
 const WIDE_MARGIN = { top: 40, right: 28, bottom: 64, left: 52 };
 /** Phones get the plot as wide as it can be: the y labels are short, and the x axis needs no gutter. */
@@ -474,12 +475,12 @@ function TooltipBody({ point: { model, family }, metric }: { point: Point; metri
 
 /**
  * The picked point on a phone, under the chart, where a tooltip would cover the points around it.
- * It keeps its height when empty, so picking a point doesn't move the page.
+ * It keeps its height when empty, so picking a point doesn't move the page, and shows nothing until then.
  */
 function Readout({ point, metric }: { point: Point | undefined; metric: XMetric }) {
   return (
-    <div aria-live="polite" className="mt-e2e-8 min-h-[66px] border-t border-e2e-neutral-800 pt-e2e-20">
-      {point ? (
+    <div aria-live="polite" className="mt-e2e-20 min-h-[46px]">
+      {point && (
         <div className="grid grid-cols-[1fr_auto] items-start gap-x-e2e-20">
           <div className="min-w-0">
             <div className="type-body-m flex items-center gap-e2e-8">
@@ -488,7 +489,7 @@ function Readout({ point, metric }: { point: Point | undefined; metric: XMetric 
             </div>
             <div className="type-caption mt-e2e-8 flex items-center gap-e2e-8 text-e2e-neutral-400">
               <span className="size-2 shrink-0" style={{ background: seriesStyle(point.family.series).color }} />
-              {point.model.reasoningEffort === "default" ? "default effort" : `${point.model.reasoningEffort} effort`}
+              {effortLabel(point.model)}
             </div>
           </div>
           <div className="text-right">
@@ -498,8 +499,6 @@ function Readout({ point, metric }: { point: Point | undefined; metric: XMetric 
             </div>
           </div>
         </div>
-      ) : (
-        <p className="type-caption text-e2e-neutral-500">tap a point for its model and numbers</p>
       )}
     </div>
   );

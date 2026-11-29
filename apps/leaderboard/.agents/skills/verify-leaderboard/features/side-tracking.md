@@ -6,8 +6,8 @@ pages, extra actions, extra calls, reasoning tokens.
 ## Sub-features
 
 - The `Attempts` toggle: all, correct, incorrect.
-- From 1024px a table with every measure; below, a `measure` picker shows
-  one measure for every model, with its explanation.
+- A table with every measure. Below 1024px it scrolls sideways under a
+  pinned model column; a measure's header opens its explanation.
 
 ## How to get to it (user POV)
 
@@ -17,8 +17,8 @@ side-tracking.
 ## Driving it with e2e
 
 No test yet. Start one in `tests/side-tracking.e2e.ts`:
-`screen.getByRole('group', 'Attempts')`, `screen.getByRole('combobox', 'measure')`
-on a phone.
+`screen.getByRole('group', 'Attempts')`, and the table with the
+`attempts` column header.
 
 ## Proof
 
@@ -28,7 +28,7 @@ The values for a model match its `sideTracking` in
 ## Charters
 
 ```
-side-tracking-measures|web|phone|Starting at the agent efficiency section, switch between all, correct and incorrect attempts and pick every measure; report a value that does not change when it should or a model missing from a view
+side-tracking-measures|web|phone|Starting at the agent efficiency section, switch between all, correct and incorrect attempts and scroll the table sideways to every measure; report a model column that scrolls away, a value that does not change when it should or a model missing from a view
 ```
 
 ## Gotchas

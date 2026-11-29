@@ -48,8 +48,8 @@
       "model": "openai/gpt-6-luna-fast"
     },
     "summary": "Sorted the results table by cost in ascending order; the first visible rows are GPT-6 Luna (low) at $0.008 and GPT-6 Luna (none) at $0.009.",
-    "startPath": "/#results",
-    "endPath": "/#results",
+    "startPath": "/bench#results",
+    "endPath": "/bench#results",
     "endAnchors": [
       {
         "role": "button",
