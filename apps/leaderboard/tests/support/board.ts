@@ -1,7 +1,18 @@
 import { readFileSync } from "node:fs";
 import type { Screen } from "e2e";
 import { BASE_PATH } from "../../lib/base-path.ts";
-import { bestPerModel, formatMetric, percent, rowId, type Leaderboard, type ModelResult } from "../../lib/leaderboard.ts";
+import {
+  bestPerModel,
+  formatMetric,
+  percent,
+  rowId,
+  trackOf,
+  tracksOf,
+  type Leaderboard,
+  type ModelResult,
+  type Track,
+} from "../../lib/leaderboard.ts";
+import { caseRates } from "../../scripts/stats.ts";
 
 /** The page's path under the app's base path, with a hash (`page("#results")`) or a route (`page("/leaderboard.json")`). */
 export const page = (rest = "") => `${BASE_PATH}${rest}`;
@@ -23,6 +34,16 @@ export const cheapestCost = formatMetric("costUsd", cheapest.perAttempt.costUsd)
 export const worst = [...ranked].sort((a, b) => a.score.value - b.score.value)[0];
 
 export const PHONE = { width: 390, height: 844 };
+
+/** The tracks the cases cover. With more than one, the table has a score column and the case matrix a heading for each. */
+export const tracks = tracksOf(board.cases);
+
+/** A model's score on one track, as the table shows it: the overall score's method over that track's cases. */
+export const trackScore = (model: ModelResult, track: Track) => {
+  const ids = new Set(board.cases.filter((c) => trackOf(c) === track).map((c) => c.id));
+  const own = Object.fromEntries(Object.entries(model.cases).filter(([id]) => ids.has(id)));
+  return percent(caseRates(own, board.setup.attemptsPerVariant).score.value);
+};
 
 /** A model's name as the table shows it below `lg`, with the reasoning effort on the line under it. */
 export const shortName = (model: ModelResult) => model.name.replace(` (${model.reasoningEffort})`, "");

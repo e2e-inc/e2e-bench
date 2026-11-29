@@ -1,6 +1,6 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
-import { rowId } from "../lib/leaderboard.ts";
+import { rowId, TRACKS } from "../lib/leaderboard.ts";
 import {
   cheapest,
   cheapestCost,
@@ -19,7 +19,6 @@ import {
   tracks,
   worst,
 } from "./support/board.ts";
-import { TRACKS } from "../lib/leaderboard.ts";
 
 describe("results", () => {
   describe("on a desktop", () => {
@@ -109,6 +108,8 @@ describe("results", () => {
     });
 
     test("the model column stays in view while the other columns scroll sideways", async ({ screen }) => {
+      // Bring the table's first rows on screen, so where the page happens to stop doesn't decide the outcome.
+      await resultsTable(screen).getByRole("row").nth(2).scrollIntoView();
       const steps = screen.getByRole("columnheader", "steps");
       await expect(steps).not.toBeInViewport();
 

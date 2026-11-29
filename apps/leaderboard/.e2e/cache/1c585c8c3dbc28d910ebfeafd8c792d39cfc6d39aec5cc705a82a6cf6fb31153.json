@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-27T09:46:15.049Z",
+  "createdAt": "2026-11-29T15:40:12.121Z",
   "payload": {
     "actions": [
       {
@@ -29,10 +29,25 @@
       "provider": "gateway",
       "model": "openai/gpt-6-luna-fast"
     },
-    "summary": "Selected Time in the score comparison chart; Time is now pressed and the chart is labeled “Score by average time per attempt.”",
+    "summary": "Verified the Time comparison is selected on the desktop results chart. The chart displays score percentages against the models’ average time per attempt.",
     "startPath": "/bench#results",
     "endPath": "/bench#results",
     "endAnchors": [
+      {
+        "text": "[ 01 ]"
+      },
+      {
+        "text": "[ 02 ]"
+      },
+      {
+        "text": "[ 03 ]"
+      },
+      {
+        "text": "[ 04 ]"
+      },
+      {
+        "text": "[ 05 ]"
+      },
       {
         "role": "button",
         "name": "Cost"
@@ -47,26 +62,6 @@
       {
         "role": "image",
         "name": "Score by average time per attempt"
-      },
-      {
-        "role": "listitem",
-        "name": "DeepSeek V4.1 Flash (max): score 85.0%. Go to its row in the table."
-      },
-      {
-        "role": "link",
-        "name": "DeepSeek V4.1 Flash (max): score 85.0%. Go to its row in the table."
-      },
-      {
-        "role": "listitem",
-        "name": "Grok 4.7 (high): score 85.0%. Go to its row in the table."
-      },
-      {
-        "role": "link",
-        "name": "Grok 4.7 (high): score 85.0%. Go to its row in the table."
-      },
-      {
-        "role": "listitem",
-        "name": "Gemini 3.8 Flash (high): score 82.5%. Go to its row in the table."
       }
     ],
     "goneAnchors": [
@@ -82,7 +77,7 @@
         "name": "Time"
       }
     ],
-    "endWaitMs": 11929,
+    "endWaitMs": 10248,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

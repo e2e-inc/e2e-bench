@@ -1,6 +1,7 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect, type Screen } from "e2e";
-import { board, page, ranked } from "./support/board.ts";
+import { TRACKS } from "../lib/leaderboard.ts";
+import { board, page, ranked, tracks } from "./support/board.ts";
 
 // A case and a model whose buggy and clean results differ, so the cell shows which variant is on.
 const pairs = board.cases.flatMap((c) => ranked.map((model, column) => ({ c, model, column })));
@@ -25,6 +26,11 @@ describe("results by test case", () => {
     await expect(screen.getByRole("group", "Variant").getByRole("button", "buggy runs")).toHaveAttribute("aria-pressed", "true");
     await expect(screen.getByRole("rowheader")).toHaveCount(board.cases.length);
     await expect(cell(screen)).toHaveText(tally("buggy"));
+  });
+
+  test("groups the cases by track", async ({ screen }) => {
+    test.skip(tracks.length < 2, "results/leaderboard.json has one track");
+    for (const track of tracks) await expect(screen.getByText(TRACKS[track].heading)).toBeVisible();
   });
 
   test("shows the clean runs", async ({ agent, screen }) => {
