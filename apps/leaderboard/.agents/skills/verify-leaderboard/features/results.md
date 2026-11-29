@@ -13,7 +13,10 @@ highlighted model. The hero's raster links each model to its row.
   Sorting by cost, time, tokens, or steps moves the chart to that metric.
 - Below 1024px the table scrolls sideways under a pinned model column,
   which carries the rank, the model, and its effort and lab on a second
-  line. The headers sort as on a desktop.
+  line. The headers sort as on a desktop. Once the header row scrolls
+  under the navigation, a bar there shows the section's title and a copy
+  of the headers until the table ends (`[data-sticky-head]`, with
+  `data-stuck` while shown); a header in it sorts too.
 - Hero links: each model's best effort in the hero links to its row
   (`#model-<id>`). Below 1024px a tap on a column or its label opens the
   model's numbers in a bottom drawer instead (`heroNumbers(screen,

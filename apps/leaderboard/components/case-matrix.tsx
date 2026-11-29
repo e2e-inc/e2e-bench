@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { BenchCase, ModelResult } from "@/lib/leaderboard";
 import { Hint } from "./hint";
 import { Segmented } from "./segmented";
+import { StickyHead } from "./sticky-head";
 import { META } from "./ui";
 import { LabIcon } from "./lab-icon";
 
@@ -29,7 +30,9 @@ const LEGEND = [
 /** Every case against every model, for the buggy, the clean or the decoy variant. Decoy shows once a run has it. */
 export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: ModelResult[] }) {
   const [variant, setVariant] = useState<Variant>("buggy");
-  const variants = (Object.keys(VARIANTS) as Variant[]).filter((key) => key !== "decoy" || models.some((m) => m.decoysPassed));
+  const variants = (Object.keys(VARIANTS) as Variant[]).filter(
+    (key) => key !== "decoy" || models.some((m) => m.decoysPassed),
+  );
   const modules = [...new Set(cases.map((c) => c.module))];
   // Past a handful of columns, names run upright in narrow columns so none of them overlap.
   const upright = models.length > 8;
@@ -63,97 +66,101 @@ export function CaseMatrix({ cases, models }: { cases: BenchCase[]; models: Mode
           at the content column. Its side padding is the page frame's (components/ui.ts, CONTAINER), plus
           the frame's own margin once the page is wider than its 1600px cap, so the table starts on the
           same edge as every other section. */}
-      <div className="relative left-1/2 w-[100cqw] -translate-x-1/2 overflow-x-auto px-e2e-legacy-2 [scrollbar-width:thin] md:px-[calc(var(--spacing-e2e-legacy-frame)+max(0px,(100cqw-1600px)/2))]">
-        {/* A phone's case column is half as wide, so a few models show beside it before the table scrolls. */}
-        <table
-          className={`w-full table-fixed border-separate border-spacing-px ${
-            upright
-              ? "min-w-[calc(9rem+var(--models)*2.5rem)] sm:min-w-[calc(18rem+var(--models)*2.75rem)]"
-              : "min-w-[calc(9rem+var(--models)*5rem)] sm:min-w-[880px]"
-          }`}
-          style={{ "--models": models.length } as React.CSSProperties}
-        >
-          <thead>
-            <tr>
-              <th className={`${PINNED} w-36 sm:w-72`} />
-              {models.map((model) => (
-                <th
-                  key={model.id}
-                  className={`type-body-s px-e2e-4 pb-e2e-8 font-normal text-e2e-neutral-400 ${upright ? "align-bottom" : "align-top"}`}
-                >
-                  <div className={`flex items-center gap-e2e-8 ${upright ? "flex-col" : "flex-col-reverse"}`}>
-                    {upright ? (
-                      <span className="origin-bottom rotate-[30deg]">
-                        <span className="block rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{model.name}</span>
-                      </span>
-                    ) : (
-                      <span>{model.name}</span>
-                    )}
-                    <LabIcon modelId={model.id} className="size-4 shrink-0" />
-                  </div>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          {modules.map((module) => (
-            <tbody key={module}>
+      <StickyHead>
+        <div className="relative left-1/2 w-[100cqw] -translate-x-1/2 overflow-x-auto px-e2e-legacy-2 [scrollbar-width:thin] md:px-[calc(var(--spacing-e2e-legacy-frame)+max(0px,(100cqw-1600px)/2))]">
+          {/* A phone's case column is half as wide, so a few models show beside it before the table scrolls. */}
+          <table
+            className={`w-full table-fixed border-separate border-spacing-px ${
+              upright
+                ? "min-w-[calc(9rem+var(--models)*2.5rem)] sm:min-w-[calc(18rem+var(--models)*2.75rem)]"
+                : "min-w-[calc(9rem+var(--models)*5rem)] sm:min-w-[880px]"
+            }`}
+            style={{ "--models": models.length } as React.CSSProperties}
+          >
+            <thead>
               <tr>
-                {/* 12px shows between a label and its first case's name, which sits centred in a 32px row: the
+                <th className={`${PINNED} w-36 sm:w-72`} />
+                {models.map((model) => (
+                  <th
+                    key={model.id}
+                    className={`type-body-s px-e2e-4 pb-e2e-8 font-normal text-e2e-neutral-400 ${upright ? "align-bottom" : "align-top"}`}
+                  >
+                    <div className={`flex items-center gap-e2e-8 ${upright ? "flex-col" : "flex-col-reverse"}`}>
+                      {upright ? (
+                        <span className="origin-bottom rotate-[30deg]">
+                          <span className="block rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">
+                            {model.name}
+                          </span>
+                        </span>
+                      ) : (
+                        <span>{model.name}</span>
+                      )}
+                      <LabIcon modelId={model.id} className="size-4 shrink-0" />
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {modules.map((module) => (
+              <tbody key={module}>
+                <tr>
+                  {/* 12px shows between a label and its first case's name, which sits centred in a 32px row: the
                     label is a block with no padding under it, pulled 1px into the row below and drawn over that
                     row's pinned cell. The 28px above it are the room its old inline line box gave it. */}
-                <th colSpan={models.length + 1} className="pt-[28px] pb-0 text-left font-normal">
-                  <span className={`${META} sticky left-0 z-20 -mb-px block w-fit`}>[ {module} ]</span>
-                </th>
-              </tr>
-              {cases
-                .filter((c) => c.module === module)
-                .map((c) => (
-                  <tr key={c.id}>
-                    {/* A case's title is a label, so it shows lowercase like the page's other labels; the data keeps its case. */}
-                    <th
-                      className={`${PINNED} type-body-s py-e2e-4 pr-e2e-8 text-left leading-snug font-normal text-e2e-neutral-300 lowercase sm:py-0 sm:pr-e2e-20`}
-                    >
-                      {c.title}
-                    </th>
-                    {models.map((model, column) => {
-                      const tally = model.cases[c.id]?.[variant];
-                      const delay = `${60 + (line.get(c.id) ?? 0) * 40 + column * 10}ms`;
-                      if (!tally?.attempts)
-                        return (
-                          <td
-                            key={model.id}
-                            className="reveal-cell"
-                            style={{ background: "var(--cell-empty)", "--d": delay } as React.CSSProperties}
-                          />
-                        );
-                      const cell = cellKind(tally.correct / tally.attempts);
-                      return (
-                        <Hint
-                          key={model.id}
-                          content={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
-                          render={
+                  <th colSpan={models.length + 1} className="pt-[28px] pb-0 text-left font-normal">
+                    <span className={`${META} sticky left-0 z-20 -mb-px block w-fit`}>[ {module} ]</span>
+                  </th>
+                </tr>
+                {cases
+                  .filter((c) => c.module === module)
+                  .map((c) => (
+                    <tr key={c.id}>
+                      {/* A case's title is a label, so it shows lowercase like the page's other labels; the data keeps its case. */}
+                      <th
+                        className={`${PINNED} type-body-s py-e2e-4 pr-e2e-8 text-left leading-snug font-normal text-e2e-neutral-300 lowercase sm:py-0 sm:pr-e2e-20`}
+                      >
+                        {c.title}
+                      </th>
+                      {models.map((model, column) => {
+                        const tally = model.cases[c.id]?.[variant];
+                        const delay = `${60 + (line.get(c.id) ?? 0) * 40 + column * 10}ms`;
+                        if (!tally?.attempts)
+                          return (
                             <td
-                              className="reveal-cell h-8 text-center font-cassette-mono text-xs tabular-nums transition-colors"
-                              style={
-                                {
-                                  background: `var(--cell-${cell})`,
-                                  color: `var(--cell-${cell}-text)`,
-                                  "--d": delay,
-                                } as React.CSSProperties
-                              }
+                              key={model.id}
+                              className="reveal-cell"
+                              style={{ background: "var(--cell-empty)", "--d": delay } as React.CSSProperties}
                             />
-                          }
-                        >
-                          {tally.correct}/{tally.attempts}
-                        </Hint>
-                      );
-                    })}
-                  </tr>
-                ))}
-            </tbody>
-          ))}
-        </table>
-      </div>
+                          );
+                        const cell = cellKind(tally.correct / tally.attempts);
+                        return (
+                          <Hint
+                            key={model.id}
+                            content={`${model.name}: ${tally.correct} of ${tally.attempts} correct`}
+                            render={
+                              <td
+                                className="reveal-cell h-8 text-center font-cassette-mono text-xs tabular-nums transition-colors"
+                                style={
+                                  {
+                                    background: `var(--cell-${cell})`,
+                                    color: `var(--cell-${cell}-text)`,
+                                    "--d": delay,
+                                  } as React.CSSProperties
+                                }
+                              />
+                            }
+                          >
+                            {tally.correct}/{tally.attempts}
+                          </Hint>
+                        );
+                      })}
+                    </tr>
+                  ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </StickyHead>
     </div>
   );
 }
