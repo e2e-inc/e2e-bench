@@ -12,7 +12,7 @@ import {
   X_FOLLOW_URL,
   site,
 } from "./links";
-import { withBase } from "@/lib/base-path";
+import { BASE_PATH, withBase } from "@/lib/base-path";
 import { CONTAINER } from "../ui";
 import { FooterSpread } from "./footer-spread";
 import { MotionContent } from "./motion";
@@ -54,6 +54,8 @@ const footerColumns: { title: string; links: [label: string, href: string][]; cl
       ["integrations", site("/docs/integrations")],
       ["migrate", site("/docs/migrate")],
       ["compare", site("/compare")],
+      // This page, as e2e.com's footer lists it.
+      ["bench", BASE_PATH],
       ["changelog", E2E_CHANGELOG_URL],
     ],
   },

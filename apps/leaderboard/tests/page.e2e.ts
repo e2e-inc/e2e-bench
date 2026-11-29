@@ -33,6 +33,7 @@ describe("page", () => {
 
     const footer = screen.getByRole("contentinfo");
     await expect(footer.getByRole("link", "enterprise")).toHaveAttribute("href", "https://e2e.com/enterprise");
+    await expect(footer.getByRole("link", "bench")).toHaveAttribute("href", page());
     await expect(footer.getByRole("link", "privacy")).toHaveAttribute("href", "https://e2e.com/privacy");
     // The agent's view of this page is the data it is built from.
     await expect(footer.getByRole("link", "agent")).toHaveAttribute("href", page("/leaderboard.json"));
