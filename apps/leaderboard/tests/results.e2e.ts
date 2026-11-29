@@ -117,6 +117,49 @@ describe("results", () => {
       await expect(first).toContainText(cheapestCost);
     });
 
+    test("keeps the table's title and column headers under the navigation while it scrolls", async ({ browser }) => {
+      const bar = browser.locator("#results [data-sticky-head]");
+      await expect(bar).not.toHaveAttribute("data-stuck", "");
+
+      await browser.evaluate(() => {
+        document.querySelector("#results tbody tr:nth-child(12)")?.scrollIntoView();
+        return null;
+      });
+
+      await expect(bar).toHaveAttribute("data-stuck", "");
+      await expect(bar).toBeInViewport();
+      await expect(bar).toContainText("model performance");
+      await expect(bar).toContainText("score");
+
+      // Past the table's end the bar has left with it.
+      await browser.evaluate(() => {
+        document.querySelector("#results + section h2")?.scrollIntoView();
+        return null;
+      });
+      await expect(bar).not.toBeInViewport();
+    });
+
+    test("a header in that bar sorts the table, and the page stays where it is", async ({ browser, screen }) => {
+      const bar = browser.locator("#results [data-sticky-head]");
+      await browser.evaluate(() => {
+        document.querySelector("#results tbody tr:nth-child(12)")?.scrollIntoView();
+        return null;
+      });
+      await expect(bar).toHaveAttribute("data-stuck", "");
+
+      const before = await browser.evaluate(() => {
+        const copies = [...document.querySelectorAll<HTMLElement>("#results [data-sticky-head] [data-sticky-action]")];
+        copies.find((copy) => copy.textContent?.includes("cost"))?.click();
+        return scrollY;
+      });
+
+      await expect(screen.getByRole("columnheader", "cost")).toHaveAttribute("aria-sort", "ascending");
+      await expect(resultsTable(screen).getByRole("row").nth(1)).toContainText(shortName(cheapest));
+      // The reordered rows did not drag the page with them.
+      await expect(bar).toHaveAttribute("data-stuck", "");
+      expect(await browser.evaluate(() => scrollY)).toBe(before);
+    });
+
     test("a hero column opens the model's numbers in a drawer, without leaving the hero", async ({ browser, screen }) => {
       await heroNumbers(screen, heroTop).tap();
 

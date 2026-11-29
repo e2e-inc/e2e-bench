@@ -7,7 +7,7 @@ The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../.
 - Wrong attempts by kind of mistake
 - Results per case and model, for buggy and clean runs
 
-Below the `lg` breakpoint, a tap on a hero column opens the model's numbers in a drawer (Base UI's `Drawer`) rather than scrolling to its row. The leaderboard and side-tracking tables keep their first column pinned at the page's edge while the other columns scroll sideways (`TABLE_SCROLL` and `TABLE_PINNED` in `components/ui.ts`), and the case matrix pins its first column with its own sticky classes in `components/case-matrix.tsx`. On the chart, tapping a point shows its numbers under the chart.
+Below the `lg` breakpoint, a tap on a hero column opens the model's numbers in a drawer (Base UI's `Drawer`) rather than scrolling to its row. The leaderboard and side-tracking tables keep their first column pinned at the page's edge while the other columns scroll sideways (`TABLE_SCROLL` and `TABLE_PINNED` in `components/ui.ts`), and the case matrix pins its first column with its own sticky classes in `components/case-matrix.tsx`. While one of those tables scrolls up the screen, a bar under the navigation keeps its section's title and a copy of its column headers in view until the table ends (`components/sticky-head.tsx`). On the chart, tapping a point shows its numbers under the chart.
 
 The app is served under the `/bench` base path ([`lib/base-path.ts`](lib/base-path.ts)), so that e2e.com can forward `/bench` to this deployment: the page is `/bench` and the same data is served at `/bench/leaderboard.json`. The deployment's root and the old `/leaderboard.json` redirect there. A plain `<a>` to a route and a `next/image` source in `public/` take `withBase()`; Next prefixes the rest.
 

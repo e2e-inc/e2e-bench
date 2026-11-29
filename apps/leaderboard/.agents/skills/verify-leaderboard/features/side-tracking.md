@@ -7,7 +7,9 @@ pages, extra actions, extra calls, reasoning tokens.
 
 - The `Attempts` toggle: all, correct, incorrect.
 - A table with every measure. Below 1024px it scrolls sideways under a
-  pinned model column; a measure's header opens its explanation.
+  pinned model column; a measure's header opens its explanation. Below
+  1024px, a bar under the navigation keeps the title and the headers in
+  view while the table scrolls up the screen.
 
 ## How to get to it (user POV)
 
