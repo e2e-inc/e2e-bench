@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { families, familyKey, seriesStyle, X_METRICS, type BenchCase, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { families, familyKey, seriesStyle, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
@@ -9,7 +9,7 @@ import { META } from "./ui";
 import { hoverOnly } from "./use-media";
 
 /** The chart and the table share the x metric and the highlighted model. */
-export function Leaderboard({ models, cases, attemptsPerVariant }: { models: ModelResult[]; cases: BenchCase[]; attemptsPerVariant: number }) {
+export function Leaderboard({ models }: { models: ModelResult[] }) {
   const [metric, setMetric] = useState<XMetric>("costUsd");
   const [highlighted, setHighlighted] = useState<string | null>(null);
 
@@ -57,8 +57,6 @@ export function Leaderboard({ models, cases, attemptsPerVariant }: { models: Mod
       </figure>
       <LeaderboardTable
         models={models}
-        cases={cases}
-        attemptsPerVariant={attemptsPerVariant}
         onMetricChange={setMetric}
         highlighted={highlighted}
         onHighlight={setHighlighted}

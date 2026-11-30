@@ -70,7 +70,7 @@ export default async function Home() {
             eyebrow="results"
             title="model performance"
           >
-            <Leaderboard models={board.models} cases={board.cases} attemptsPerVariant={board.setup.attemptsPerVariant} />
+            <Leaderboard models={board.models} />
           </Section>
 
           <Section

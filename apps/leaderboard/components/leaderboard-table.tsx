@@ -1,20 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { caseRates } from "@/scripts/stats.ts";
-import {
-  formatMetric,
-  percent,
-  rowId,
-  trackOf,
-  tracksOf,
-  TRACKS,
-  X_METRICS,
-  type BenchCase,
-  type ModelResult,
-  type Track,
-  type XMetric,
-} from "@/lib/leaderboard";
+import { formatMetric, percent, rowId, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 import { Hint } from "./hint";
 import { LabIcon } from "./lab-icon";
 import { ModelName, shortName } from "./model-name";
@@ -22,10 +9,7 @@ import { StickyHead } from "./sticky-head";
 import { TABLE_PINNED, TABLE_SCROLL } from "./ui";
 import { hoverOnly } from "./use-media";
 
-type SortKey = "score" | Track | "bugsCaught" | "cleanPassed" | "decoysPassed" | XMetric;
-
-/** A row's score on each track, computed like the overall score but over that track's cases only. */
-type TrackScores = Map<string, Partial<Record<Track, number>>>;
+type SortKey = "score" | "bugsCaught" | "cleanPassed" | "decoysPassed" | XMetric;
 
 const COLUMNS: { key: SortKey; label: string; hint: string }[] = [
   {
@@ -33,7 +17,6 @@ const COLUMNS: { key: SortKey; label: string; hint: string }[] = [
     label: "score",
     hint: "bugs caught, and clean and decoy tests correctly passed, weighted equally. a test counts only when every attempt is right.",
   },
-  ...(Object.keys(TRACKS) as Track[]).map((track) => ({ key: track, label: TRACKS[track].label, hint: TRACKS[track].hint })),
   {
     key: "bugsCaught",
     label: "bugs caught",
@@ -55,7 +38,7 @@ const COLUMNS: { key: SortKey; label: string; hint: string }[] = [
   { key: "steps", label: "steps", hint: "average agent steps per attempt" },
 ];
 
-const HIGHER_IS_BETTER = new Set<SortKey>(["score", "dashboard", "real-world", "bugsCaught", "cleanPassed", "decoysPassed"]);
+const HIGHER_IS_BETTER = new Set<SortKey>(["score", "bugsCaught", "cleanPassed", "decoysPassed"]);
 
 // Rows carry no rules: the space between them separates them, as on a leaderboard meant to be scanned.
 // From lg a row is as wide as the page's content, and its first and last cells are inset by 20px (INSET_START
@@ -64,11 +47,8 @@ const HIGHER_IS_BETTER = new Set<SortKey>(["score", "dashboard", "real-world", "
 const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap lg:last:pr-e2e-20";
 const INSET_START = "pl-e2e-20";
 
-const isTrack = (key: SortKey): key is Track => key in TRACKS;
-
-function value(model: ModelResult, key: SortKey, tracks: TrackScores) {
+function value(model: ModelResult, key: SortKey) {
   if (key === "score") return model.score.value;
-  if (isTrack(key)) return tracks.get(model.id)?.[key] ?? -1;
   if (key === "bugsCaught") return model.bugsCaught.value;
   if (key === "cleanPassed") return model.cleanPassed.value;
   // Rows from before decoys sort below every measured one.
@@ -77,35 +57,14 @@ function value(model: ModelResult, key: SortKey, tracks: TrackScores) {
 }
 
 /** A row's value in a column, as the table shows it. */
-function display(model: ModelResult, key: SortKey, tracks: TrackScores) {
+function display(model: ModelResult, key: SortKey) {
   if (key === "decoysPassed") return model.decoysPassed ? percent(model.decoysPassed.value) : "–";
   if (key in X_METRICS) return formatMetric(key as XMetric, model.perAttempt[key as XMetric]);
-  if (isTrack(key) && tracks.get(model.id)?.[key] === undefined) return "–";
-  return percent(value(model, key, tracks));
-}
-
-/** Each row's score per track, when the cases cover more than one. */
-function trackScores(models: ModelResult[], cases: BenchCase[], attemptsPerVariant: number): TrackScores {
-  const tracks = tracksOf(cases);
-  if (tracks.length < 2) return new Map();
-  return new Map(
-    models.map((model) => [
-      model.id,
-      Object.fromEntries(
-        tracks.map((track) => {
-          const ids = new Set(cases.filter((c) => trackOf(c) === track).map((c) => c.id));
-          const own = Object.fromEntries(Object.entries(model.cases).filter(([id]) => ids.has(id)));
-          return [track, caseRates(own, attemptsPerVariant).score.value];
-        }),
-      ),
-    ]),
-  );
+  return percent(value(model, key));
 }
 
 type Props = {
   models: ModelResult[];
-  cases: BenchCase[];
-  attemptsPerVariant: number;
   onMetricChange: (metric: XMetric) => void;
   highlighted: string | null;
   onHighlight: (id: string | null) => void;
@@ -115,16 +74,12 @@ type Props = {
  * Every row, sortable by any column. Below the `lg` breakpoint the model column stays pinned on the
  * left while the other columns scroll sideways under a finger, and the rank moves into it.
  */
-export function LeaderboardTable({ models, cases, attemptsPerVariant, onMetricChange, highlighted, onHighlight }: Props) {
+export function LeaderboardTable({ models, onMetricChange, highlighted, onHighlight }: Props) {
   const [sort, setSort] = useState<{ key: SortKey; best: boolean }>({ key: "score", best: true });
   const rank = new Map(models.map((m, i) => [m.id, i + 1]));
-  const tracks = trackScores(models, cases, attemptsPerVariant);
-  // Track columns show only when the cases cover more than one track.
-  const columns = COLUMNS.filter(
-    (col) => (col.key !== "decoysPassed" || models.some((m) => m.decoysPassed)) && (!isTrack(col.key) || tracks.size > 0),
-  );
+  const columns = COLUMNS.filter((col) => col.key !== "decoysPassed" || models.some((m) => m.decoysPassed));
   const sorted = [...models].sort((a, b) => {
-    const diff = value(a, sort.key, tracks) - value(b, sort.key, tracks);
+    const diff = value(a, sort.key) - value(b, sort.key);
     const bestFirst = HIGHER_IS_BETTER.has(sort.key) ? -diff : diff;
     return sort.best ? bestFirst : -bestFirst;
   });
@@ -283,7 +238,7 @@ export function LeaderboardTable({ models, cases, attemptsPerVariant, onMetricCh
                     key={col.key}
                     className={`${CELL} ${col.key in X_METRICS ? "text-e2e-neutral-400" : "text-e2e-neutral-300"}`}
                   >
-                    {display(model, col.key, tracks)}
+                    {display(model, col.key)}
                   </td>
                 ))}
               </tr>
