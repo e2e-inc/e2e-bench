@@ -29,7 +29,11 @@ export function Leaderboard({ models: all }: { models: ModelResult[] }) {
               <Segmented
                 label="Rank on"
                 value={track}
-                onChange={setTrack}
+                // The highlighted model may have no row on the other track, so a switch lets go of it.
+                onChange={(next) => {
+                  setTrack(next);
+                  setHighlighted(null);
+                }}
                 options={tracks.map((t) => ({ value: t, label: TRACKS[t].label }))}
               />
             )}

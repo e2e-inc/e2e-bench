@@ -52,6 +52,11 @@ if (!validate(data)) {
       }
     }
     for (const id of Object.keys(model.cases)) if (!caseIds.has(id)) problems.push(`${at}: unknown case ${id}`);
+    // A row gets a track's cases only with that track's numbers, so no case results go unchecked.
+    for (const c of board.cases) {
+      const track = trackOf(c);
+      if (track !== "dashboard" && model.cases[c.id] && !model.tracks?.[track]) problems.push(`${at}: has case ${c.id} but no ${track} numbers`);
+    }
   }
 }
 
