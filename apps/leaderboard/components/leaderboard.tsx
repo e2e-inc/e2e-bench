@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { families, familyKey, rankedOn, seriesStyle, TRACKS, X_METRICS, type ModelResult, type Track, type XMetric } from "@/lib/leaderboard";
+import { families, familyKey, rankedOn, RANKINGS, rankingsOf, seriesStyle, X_METRICS, type ModelResult, type Ranking, type XMetric } from "@/lib/leaderboard";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
@@ -9,15 +9,16 @@ import { META } from "./ui";
 import { hoverOnly } from "./use-media";
 
 /**
- * The chart and the table share the track they rank on, the x metric and the highlighted model. The tracks are
- * ranked apart, never pooled; the switch shows only when some row has results on the real-world track.
+ * The chart and the table share what they rank on, the x metric and the highlighted model. They start on the
+ * combined ranking, as the hero does, and the switch ranks each track on its own. It shows only when some row has
+ * results on the real-world track.
  */
 export function Leaderboard({ models: all }: { models: ModelResult[] }) {
-  const [track, setTrack] = useState<Track>("dashboard");
+  const rankings = rankingsOf(all);
+  const [ranking, setRanking] = useState<Ranking>(rankings[0]);
   const [metric, setMetric] = useState<XMetric>("costUsd");
   const [highlighted, setHighlighted] = useState<string | null>(null);
-  const tracks: Track[] = all.some((m) => m.tracks?.["real-world"]) ? ["dashboard", "real-world"] : ["dashboard"];
-  const models = rankedOn(all, track);
+  const models = rankedOn(all, ranking);
 
   return (
     <div aria-label="Leaderboard" className="flex flex-col gap-e2e-40">
@@ -25,16 +26,16 @@ export function Leaderboard({ models: all }: { models: ModelResult[] }) {
       <figure>
         <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
           <div className="flex flex-wrap items-center gap-e2e-20">
-            {tracks.length > 1 && (
+            {rankings.length > 1 && (
               <Segmented
                 label="Rank on"
-                value={track}
-                // The highlighted model may have no row on the other track, so a switch lets go of it.
+                value={ranking}
+                // The highlighted model may have no row ranked the other way, so a switch lets go of it.
                 onChange={(next) => {
-                  setTrack(next);
+                  setRanking(next);
                   setHighlighted(null);
                 }}
-                options={tracks.map((t) => ({ value: t, label: TRACKS[t].label }))}
+                options={rankings.map((r) => ({ value: r, label: RANKINGS[r].label }))}
               />
             )}
             <MetricToggle value={metric} onChange={setMetric} />

@@ -12,11 +12,15 @@ import { Curtain } from "@/components/site/curtain";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
 import { MotionContent } from "@/components/site/motion";
-import { CONTAINER, EYEBROW, LABELLED } from "@/components/ui";
+import { CONTAINER, EYEBROW, LABELLED, META } from "@/components/ui";
+import { rankedOn, rankingsOf } from "@/lib/leaderboard";
 import { loadLeaderboard } from "@/lib/load";
 
 export default async function Home() {
   const board = await loadLeaderboard();
+  // The hero, the errors and the case matrix follow the headline ranking: both tracks joined when there are two.
+  const headline = rankingsOf(board.models)[0];
+  const ranked = rankedOn(board.models, headline);
   return (
     <>
       <MotionRoot />
@@ -62,7 +66,10 @@ export default async function Home() {
                 </div>
               )}
             </div>
-            <ScoreField models={board.models} className="mt-e2e-40 h-[420px]" />
+            {headline === "combined" && (
+              <p className={`${CONTAINER} ${META} mt-e2e-40`}>score on both tracks, synthetic and real-world, weighted equally</p>
+            )}
+            <ScoreField models={ranked} className={`${headline === "combined" ? "mt-e2e-20" : "mt-e2e-40"} h-[420px]`} />
           </section>
 
           <Section
@@ -79,7 +86,7 @@ export default async function Home() {
             // Inset like the rows, so the legend starts where the bars do.
             aside={<ErrorLegend className="lg:pl-e2e-20" />}
           >
-            <ErrorTypes models={board.models} />
+            <ErrorTypes models={ranked} />
           </Section>
 
           {board.models.some((m) => m.sideTracking) && (
@@ -96,7 +103,7 @@ export default async function Home() {
             eyebrow="cases"
             title="results by test case"
           >
-            <CaseMatrix cases={board.cases} models={board.models} />
+            <CaseMatrix cases={board.cases} models={ranked} />
           </Section>
 
           <Method board={board} />

@@ -34,7 +34,7 @@ The e2e tests in [`tests/`](tests) run the page in Chromium with [e2e](https://e
 
 One file per part of the page, one test per behavior. The agent drives the flows (`agent.act`), and locator checks pin the outcome:
 
-- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking, the ranking on the real-world track, sorting the table, the chart's metric and the hero's links on a desktop, and on a phone the table's pinned model column and the drawer a hero column opens.
+- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking (both tracks combined when there are two), the ranking on each track, sorting the table, the chart's metric and the hero's links on a desktop, and on a phone the table's pinned model column and the drawer a hero column opens.
 - [`tests/cases.e2e.ts`](tests/cases.e2e.ts): the case matrix's buggy and clean runs, and its heading for each track.
 - [`tests/page.e2e.ts`](tests/page.e2e.ts): the hero and the sections, the closing `[ try e2e ]` and the footer, and `/leaderboard.json`.
 

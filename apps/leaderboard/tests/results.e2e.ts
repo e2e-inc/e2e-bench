@@ -1,9 +1,10 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
-import { rowId, TRACKS } from "../lib/leaderboard.ts";
+import { RANKINGS, rowId } from "../lib/leaderboard.ts";
 import {
   cheapest,
   cheapestCost,
+  dashboardRanked,
   heroLink,
   heroNumbers,
   heroTop,
@@ -34,14 +35,16 @@ describe("results", () => {
       await expect(screen.getByRole("columnheader", "score")).toHaveAttribute("aria-sort", "descending");
     });
 
-    test("ranks the models on the real-world track when it's picked", async ({ screen }) => {
+    test("ranks the models on each track when it's picked", async ({ screen }) => {
       test.skip(!realWorldRanked.length, "results/leaderboard.json has no real-world results");
-      await screen.getByRole("group", "Rank on").getByRole("button", TRACKS["real-world"].label).tap();
-
       const rows = resultsTable(screen).getByRole("row");
-      await expect(rows).toHaveCount(realWorldRanked.length + 1);
-      await expect(rows.nth(1)).toContainText(realWorldRanked[0].name);
-      await expect(rows.nth(1)).toContainText(score(realWorldRanked[0]));
+      for (const [track, models] of [["real-world", realWorldRanked], ["dashboard", dashboardRanked]] as const) {
+        await screen.getByRole("group", "Rank on").getByRole("button", RANKINGS[track].label).tap();
+
+        await expect(rows).toHaveCount(models.length + 1);
+        await expect(rows.nth(1)).toContainText(models[0].name);
+        await expect(rows.nth(1)).toContainText(score(models[0]));
+      }
     });
 
     test("sorts the table by cost, cheapest first", async ({ agent, screen }) => {
