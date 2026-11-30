@@ -14,9 +14,8 @@ import {
   rowHash,
   score,
   shortName,
+  realWorldRanked,
   top,
-  trackScore,
-  tracks,
   worst,
 } from "./support/board.ts";
 
@@ -35,13 +34,14 @@ describe("results", () => {
       await expect(screen.getByRole("columnheader", "score")).toHaveAttribute("aria-sort", "descending");
     });
 
-    test("shows each model's score on each track", async ({ screen }) => {
-      test.skip(tracks.length < 2, "results/leaderboard.json has one track");
-      const first = resultsTable(screen).getByRole("row").nth(1);
-      for (const track of tracks) {
-        await expect(screen.getByRole("columnheader", TRACKS[track].label)).toBeVisible();
-        await expect(first).toContainText(trackScore(top, track));
-      }
+    test("ranks the models on the real-world track when it's picked", async ({ screen }) => {
+      test.skip(!realWorldRanked.length, "results/leaderboard.json has no real-world results");
+      await screen.getByRole("group", "Rank on").getByRole("button", TRACKS["real-world"].label).tap();
+
+      const rows = resultsTable(screen).getByRole("row");
+      await expect(rows).toHaveCount(realWorldRanked.length + 1);
+      await expect(rows.nth(1)).toContainText(realWorldRanked[0].name);
+      await expect(rows.nth(1)).toContainText(score(realWorldRanked[0]));
     });
 
     test("sorts the table by cost, cheapest first", async ({ agent, screen }) => {

@@ -1,26 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import { families, familyKey, seriesStyle, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
+import { families, familyKey, rankedOn, seriesStyle, TRACKS, X_METRICS, type ModelResult, type Track, type XMetric } from "@/lib/leaderboard";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
 import { META } from "./ui";
 import { hoverOnly } from "./use-media";
 
-/** The chart and the table share the x metric and the highlighted model. */
-export function Leaderboard({ models }: { models: ModelResult[] }) {
+/**
+ * The chart and the table share the track they rank on, the x metric and the highlighted model. The tracks are
+ * ranked apart, never pooled; the switch shows only when some row has results on the real-world track.
+ */
+export function Leaderboard({ models: all }: { models: ModelResult[] }) {
+  const [track, setTrack] = useState<Track>("dashboard");
   const [metric, setMetric] = useState<XMetric>("costUsd");
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  const tracks: Track[] = all.some((m) => m.tracks?.["real-world"]) ? ["dashboard", "real-world"] : ["dashboard"];
+  const models = rankedOn(all, track);
 
   return (
     <div aria-label="Leaderboard" className="flex flex-col gap-e2e-40">
       {/* No panel around the chart: it sits on the page, as wide as the section. */}
       <figure>
         <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-          <MetricToggle value={metric} onChange={setMetric} />
+          <div className="flex flex-wrap items-center gap-e2e-20">
+            {tracks.length > 1 && (
+              <Segmented
+                label="Rank on"
+                value={track}
+                onChange={setTrack}
+                options={tracks.map((t) => ({ value: t, label: TRACKS[t].label }))}
+              />
+            )}
+            <MetricToggle value={metric} onChange={setMetric} />
+          </div>
           <ul className="flex flex-wrap items-center gap-x-e2e-20 gap-y-e2e-4 text-e2e-neutral-500">
-            {families(models, models).map((family) => {
+            {families(models, all).map((family) => {
               const style = seriesStyle(family.series);
               const best = family.models.reduce((a, b) => (b.score.value > a.score.value ? b : a));
               const active = highlighted !== null && familyKey(models.find((m) => m.id === highlighted)!) === family.key;
@@ -53,7 +69,7 @@ export function Leaderboard({ models }: { models: ModelResult[] }) {
             </li>
           </ul>
         </div>
-        <ScoreChart models={models} all={models} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
+        <ScoreChart models={models} all={all} metric={metric} highlighted={highlighted} onHighlight={setHighlighted} />
       </figure>
       <LeaderboardTable
         models={models}
