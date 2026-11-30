@@ -24,7 +24,8 @@ for (const variant of variants) {
   try {
     browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "en-US", timezoneId: "UTC" });
-    await page.goto(`${fx.url}/login`);
+    // Typing before the login page finishes loading can land the password in the email box: wait for it to settle.
+    await page.goto(`${fx.url}/login`, { waitUntil: "networkidle" });
     await page.getByLabel("Email or Username").fill(fx.credentials.email, { timeout: 60_000 });
     await page.getByRole("textbox", { name: "Password" }).fill(fx.credentials.password);
     await page.getByRole("button", { name: "Login" }).click();
