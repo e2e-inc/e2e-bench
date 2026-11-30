@@ -40,8 +40,8 @@ const DIM_POINT = "var(--color-e2e-neutral-600)";
 
 type Props = {
   models: ModelResult[];
-  /** Every row, when `models` is a subset, so each model keeps its colour. */
-  all?: ModelResult[];
+  /** Every row, whatever the track, so each model keeps its colour and its spring when `models` changes. */
+  all: ModelResult[];
   metric: XMetric;
   highlighted: string | null;
   onHighlight: (id: string | null) => void;
@@ -85,11 +85,13 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
   const labels = placeLabels(families, points, width, MARGIN);
   const active = points.find((p) => p.model.id === highlighted);
   const activeFamily = active?.family.key ?? null;
-  const order = new Map(models.map((m, i) => [m.id, i]));
-
-  // Springs follow `models` order; labels follow `families` order. They're declared from the
+  // Springs are kept per row of `all`, and label springs per family of `all`, not by rank: switching the track
+  // reorders `models`, and a point must keep its own spring to glide from where it was. They're declared from the
   // render, not started from effects, so a remount (as in StrictMode) replays the latest targets.
-  const targets = models.map((m) => ({ x: x(m.perAttempt[metric]), y: y(m.score.value) }));
+  const slot = new Map(all.map((m, i) => [m.id, i]));
+  const familySlot = new Map(groupFamilies(all).map((f, i) => [f.key, i]));
+  const rank = new Map(models.map((m, i) => [m.id, i]));
+  const targets = new Map(models.map((m) => [m.id, { x: x(m.perAttempt[metric]), y: y(m.score.value) }]));
   const entrance = 150 + models.length * STAGGER;
   // Once the points have risen in, later moves start together rather than one after another.
   const [revealed, setRevealed] = useState(false);
@@ -98,19 +100,23 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
     const timer = setTimeout(() => setRevealed(true), entrance + 400);
     return () => clearTimeout(timer);
   }, [entered, entrance]);
-  const layout = JSON.stringify([width, targets, [...labels]]);
+  const layout = JSON.stringify([width, [...targets], [...labels]]);
   const [springs] = useSprings(
-    models.length,
+    all.length,
     (i, ctrl) => {
+      const target = targets.get(all[i].id);
       if (!width) return { x: 0, y: 0, o: 0, config: SPRING };
+      // A row with no numbers on this track fades out where it is.
+      if (!target) return { x: ctrl.springs.x?.get() ?? 0, y: ctrl.springs.y?.get() ?? 0, o: 0, config: SPRING };
       // Wait on the floor, already in place across.
-      if (!entered) return { x: targets[i].x, y: bottom, o: 0, immediate: true, config: SPRING };
+      if (!entered) return { x: target.x, y: bottom, o: 0, immediate: true, config: SPRING };
       const hidden = (ctrl.springs.o?.get() ?? 0) === 0;
       return {
-        x: targets[i].x,
-        y: targets[i].y,
+        x: target.x,
+        y: target.y,
         o: 1,
-        delay: revealed ? 0 : i * STAGGER,
+        delay: revealed ? 0 : rank.get(all[i].id)! * STAGGER,
+        // A point that was hidden rises into place, rather than sliding across from where it last was.
         immediate: (key: string) => hidden && key === "x",
         config: SPRING,
       };
@@ -118,9 +124,10 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
     [layout, entered],
   );
   const [labelSprings] = useSprings(
-    families.length,
+    familySlot.size,
     (i, ctrl) => {
-      const label = entered ? labels.get(families[i].key) : undefined;
+      const key = [...familySlot.keys()][i];
+      const label = entered ? labels.get(key) : undefined;
       if (!label) {
         // Fade out where it is.
         return { x: ctrl.springs.x?.get() ?? 0, y: ctrl.springs.y?.get() ?? 0, o: 0, config: SPRING };
@@ -179,7 +186,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
 
   // The highlighted model draws last, so its line and points sit above the greyed-out ones.
   const drawOrder = [...families].sort((a, b) => Number(a.key === activeFamily) - Number(b.key === activeFamily));
-  const through = (members: ModelResult[]) => polyline(members.map((m) => springs[order.get(m.id)!]));
+  const through = (members: ModelResult[]) => polyline(members.map((m) => springs[slot.get(m.id)!]));
   const frontier = paretoFrontier(models, metric);
 
   return (
@@ -275,7 +282,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
                 aria-hidden
                 style={{
                   stroke: dimmed ? DIM_LINE : style.color,
-                  opacity: springs[order.get(family.models[0].id)!].o,
+                  opacity: springs[slot.get(family.models[0].id)!].o,
                   transition: "stroke 200ms",
                 }}
               />
@@ -322,7 +329,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
               const style = seriesStyle(family.series);
               const dimmed = activeFamily !== null && activeFamily !== family.key;
               const size = highlighted === model.id ? 14 : 10;
-              const spring = springs[order.get(model.id)!];
+              const spring = springs[slot.get(model.id)!];
               return (
                 <animated.g
                   key={model.id}
@@ -352,9 +359,9 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
             }),
           )}
 
-          {families.map((family, i) => {
+          {families.map((family) => {
             const dimmed = activeFamily !== null && activeFamily !== family.key;
-            const spring = labelSprings[i];
+            const spring = labelSprings[familySlot.get(family.key)!];
             return (
               <animated.g
                 key={family.key}
