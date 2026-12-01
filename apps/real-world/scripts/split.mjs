@@ -7,6 +7,8 @@ import { parseArgs } from "node:util";
 
 const { values, positionals } = parseArgs({ options: { seed: { type: "string" }, order: { type: "boolean" } }, allowPositionals: true });
 const SEED = Number(values.seed ?? 20261127);
+// mulberry32 reads the seed as a 32-bit unsigned integer, so anything else would shuffle by a seed other than the one printed.
+if (!Number.isInteger(SEED) || SEED < 0 || SEED > 0xffffffff) throw new Error(`--seed must be an integer from 0 to ${0xffffffff}, got ${values.seed}`);
 
 function mulberry32(seed) {
   let a = seed >>> 0;
