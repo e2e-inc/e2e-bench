@@ -1,0 +1,5 @@
+node_modules/
+.runs/
+.e2e/
+# Run output (videos, summaries, screenshots) stays local.
+demos/

@@ -1,9 +1,10 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
-import { rowId } from "../lib/leaderboard.ts";
+import { RANKINGS, rowId } from "../lib/leaderboard.ts";
 import {
   cheapest,
   cheapestCost,
+  dashboardRanked,
   heroLink,
   heroNumbers,
   heroTop,
@@ -14,6 +15,7 @@ import {
   rowHash,
   score,
   shortName,
+  realWorldRanked,
   top,
   worst,
 } from "./support/board.ts";
@@ -31,6 +33,18 @@ describe("results", () => {
       await expect(rows).toHaveCount(ranked.length + 1);
       await expect(rows.nth(1)).toContainText(top.name);
       await expect(screen.getByRole("columnheader", "score")).toHaveAttribute("aria-sort", "descending");
+    });
+
+    test("ranks the models on each track when it's picked", async ({ screen }) => {
+      test.skip(!realWorldRanked.length, "results/leaderboard.json has no real-world results");
+      const rows = resultsTable(screen).getByRole("row");
+      for (const [track, models] of [["real-world", realWorldRanked], ["dashboard", dashboardRanked]] as const) {
+        await screen.getByRole("group", "Rank on").getByRole("button", RANKINGS[track].label).tap();
+
+        await expect(rows).toHaveCount(models.length + 1);
+        await expect(rows.nth(1)).toContainText(models[0].name);
+        await expect(rows.nth(1)).toContainText(score(models[0]));
+      }
     });
 
     test("sorts the table by cost, cheapest first", async ({ agent, screen }) => {
@@ -97,6 +111,8 @@ describe("results", () => {
     });
 
     test("the model column stays in view while the other columns scroll sideways", async ({ screen }) => {
+      // Start with the first row on screen, so the outcome doesn't depend on where the page happens to stop.
+      await resultsTable(screen).getByRole("row").nth(1).scrollIntoView();
       const steps = screen.getByRole("columnheader", "steps");
       await expect(steps).not.toBeInViewport();
 
