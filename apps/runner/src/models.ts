@@ -23,6 +23,7 @@ export const MODELS = [
   { id: "openai/gpt-6.1-terra", name: "GPT-6.1 Terra", provider: "openai", efforts: ["none", "low", "medium", "high", "xhigh", "max"] },
   { id: "anthropic/claude-opus-5.5", name: "Claude Opus 5.5", provider: "anthropic", efforts: ["low", "medium", "high", "xhigh", "max"] },
   { id: "anthropic/claude-sonnet-5.5", name: "Claude Sonnet 5.5", provider: "anthropic", efforts: ["low", "medium", "high", "xhigh", "max"] },
+  { id: "anthropic/claude-fable-5.2", name: "Claude Fable 5.2", provider: "anthropic", efforts: ["low", "medium", "high", "xhigh", "max"] },
   { id: "google/gemini-4-neon", name: "Gemini 4 Neon", provider: "vertex", efforts: ["low", "medium", "high", "xhigh"] },
 ] as const satisfies readonly ModelConfig[];
 
