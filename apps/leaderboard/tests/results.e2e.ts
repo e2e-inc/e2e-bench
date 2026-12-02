@@ -1,10 +1,9 @@
 import { beforeEach, describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
-import { RANKINGS, rowId } from "../lib/leaderboard.ts";
+import { rowId } from "../lib/leaderboard.ts";
 import {
   cheapest,
   cheapestCost,
-  dashboardRanked,
   heroLink,
   heroNumbers,
   heroTop,
@@ -15,7 +14,6 @@ import {
   rowHash,
   score,
   shortName,
-  realWorldRanked,
   top,
   worst,
 } from "./support/board.ts";
@@ -35,16 +33,9 @@ describe("results", () => {
       await expect(screen.getByRole("columnheader", "score")).toHaveAttribute("aria-sort", "descending");
     });
 
-    test("ranks the models on each track when it's picked", async ({ screen }) => {
-      test.skip(!realWorldRanked.length, "results/leaderboard.json has no real-world results");
-      const rows = resultsTable(screen).getByRole("row");
-      for (const [track, models] of [["real-world", realWorldRanked], ["dashboard", dashboardRanked]] as const) {
-        await screen.getByRole("group", "Rank on").getByRole("button", RANKINGS[track].label).tap();
-
-        await expect(rows).toHaveCount(models.length + 1);
-        await expect(rows.nth(1)).toContainText(models[0].name);
-        await expect(rows.nth(1)).toContainText(score(models[0]));
-      }
+    test("shows one combined score, with no switch between the tracks", async ({ screen }) => {
+      await expect(resultsTable(screen).getByRole("row").nth(1)).toContainText(score(top));
+      await expect(screen.getByRole("group", "Rank on")).toHaveCount(0);
     });
 
     test("sorts the table by cost, cheapest first", async ({ agent, screen }) => {
@@ -110,9 +101,15 @@ describe("results", () => {
       await expect(rows.nth(1)).toContainText(score(top));
     });
 
-    test("the model column stays in view while the other columns scroll sideways", async ({ screen }) => {
-      // Start with the first row on screen, so the outcome doesn't depend on where the page happens to stop.
-      await resultsTable(screen).getByRole("row").nth(1).scrollIntoView();
+    test("the model column stays in view while the other columns scroll sideways", async ({ browser, screen }) => {
+      // Start with the first row in the middle of the screen, so the outcome doesn't depend on where the page happens
+      // to stop. The chart above the table renders after the page opens and pushes the table down, so wait for it.
+      await screen.getByRole("image", "Score by average cost per attempt").waitFor();
+      await browser.evaluate(() => {
+        document.querySelector("#results tbody tr")?.scrollIntoView({ block: "center" });
+        return null;
+      });
+      await expect(resultsTable(screen).getByRole("row").nth(1)).toBeInViewport();
       const steps = screen.getByRole("columnheader", "steps");
       await expect(steps).not.toBeInViewport();
 
