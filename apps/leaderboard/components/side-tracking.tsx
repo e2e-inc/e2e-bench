@@ -45,7 +45,7 @@ const COLUMNS: { label: string; hint: string; cell: (t: Tracking) => React.React
 ];
 
 // As in the results table: no rules between rows, and from lg the first and last cells inset by 20px.
-const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap lg:last:pr-e2e-20";
+const CELL = "type-body-s py-e2e-4 pl-e2e-20 text-right whitespace-nowrap lg:last:pr-e2e-20";
 const HEAD = "type-caption py-e2e-8 font-normal whitespace-nowrap text-e2e-neutral-500";
 
 /** How far each model wandered from the path the cases need. Rows follow the leaderboard's order. */
@@ -91,7 +91,7 @@ export function SideTracking({ models }: { models: ModelResult[] }) {
                     style={{ "--d": `${i * 25}ms` } as React.CSSProperties}
                   >
                     <td
-                      className={`type-body-m py-e2e-8 whitespace-nowrap max-lg:pr-e2e-8 max-lg:group-hover:bg-e2e-neutral-800 lg:pr-e2e-20 lg:pl-e2e-20 ${TABLE_PINNED}`}
+                      className={`type-body-s py-e2e-4 whitespace-nowrap max-lg:pr-e2e-8 max-lg:group-hover:bg-e2e-neutral-800 lg:pr-e2e-20 lg:pl-e2e-20 ${TABLE_PINNED}`}
                     >
                       <span className="flex items-center gap-e2e-8">
                         <LabIcon modelId={model.id} className="size-4 text-e2e-blank" />

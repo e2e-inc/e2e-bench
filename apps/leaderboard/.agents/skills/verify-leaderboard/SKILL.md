@@ -153,7 +153,7 @@ import base from "./e2e.config.ts";
 const shared: E2EConfig = base;
 const context =
   "This is the public e2e bench leaderboard, a static page built from one JSON file. Nothing can be saved, signed in to, or submitted. " +
-  "Not bugs: a sort or toggle resets on reload; the header's links leave for e2e.com; scores in the hero are rounded on narrow screens (85% for 85.0%); models with the same score keep rank order; the x axis is reversed so the best models sit top right; cells with no attempts are empty.";
+  "Not bugs: a sort or toggle resets on reload; the header's links leave for e2e.com; scores in the hero are rounded on narrow screens (85% for 85.0%); models with the same score keep rank order; the x axis starts at 0 on the left, so the best models sit top left; cells with no attempts are empty.";
 const persona = { model: gateway("openai/gpt-6-luna-fast"), maxSteps: 40, maxModelCalls: 40, context };
 
 export default {

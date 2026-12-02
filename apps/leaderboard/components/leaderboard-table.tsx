@@ -44,7 +44,7 @@ const HIGHER_IS_BETTER = new Set<SortKey>(["score", "bugsCaught", "cleanPassed",
 // From lg a row is as wide as the page's content, and its first and last cells are inset by 20px (INSET_START
 // and the `last:` padding here), so a row's highlight ends on the content's edges with the text clear of them.
 // Below lg the table starts and ends on the page's frame instead.
-const CELL = "type-body-m py-e2e-8 pl-e2e-20 text-right whitespace-nowrap lg:last:pr-e2e-20";
+const CELL = "type-body-s py-e2e-4 pl-e2e-20 text-right whitespace-nowrap lg:last:pr-e2e-20";
 const INSET_START = "pl-e2e-20";
 
 function value(model: ModelResult, key: SortKey) {
@@ -177,54 +177,39 @@ export function LeaderboardTable({ models, onMetricChange, highlighted, onHighli
                 }`}
               >
                 <td
-                  className={`type-caption py-e2e-8 pr-e2e-8 max-lg:hidden ${INSET_START} ${rank.get(model.id) === 1 ? "text-e2e-pass" : "text-e2e-neutral-500"}`}
+                  className={`type-caption py-e2e-4 pr-e2e-8 max-lg:hidden ${INSET_START} ${rank.get(model.id) === 1 ? "text-e2e-pass" : "text-e2e-neutral-500"}`}
                 >
                   {String(rank.get(model.id)).padStart(2, "0")}
                 </td>
                 {/* No padding after the name, only the next column's 20px: that room went to the row's insets, so the table still fits a 1280px screen. */}
-                <td className={`py-e2e-8 max-lg:pr-e2e-8 ${TABLE_PINNED}`}>
-                  {/* Below lg the pinned cell is the row's title: its rank, the model, and under it the effort
-                      and the lab, so every row is two lines tall and the column is as narrow as the names allow. */}
-                  <div className="flex items-center gap-e2e-8 lg:gap-e2e-20">
+                <td className={`py-e2e-4 max-lg:pr-e2e-8 ${TABLE_PINNED}`}>
+                  {/* Below lg the pinned cell is the row's title: its rank, the model, and under it the effort,
+                      so the column is as narrow as the names allow. */}
+                  <div className="flex items-center gap-e2e-8">
                     <span
                       className={`type-caption w-4 shrink-0 lg:hidden ${rank.get(model.id) === 1 ? "text-e2e-pass" : "text-e2e-neutral-500"}`}
                     >
                       {String(rank.get(model.id)).padStart(2, "0")}
                     </span>
-                    <LabIcon modelId={model.id} className="size-4 text-e2e-blank lg:size-5" />
+                    <LabIcon modelId={model.id} className="size-4 text-e2e-blank" />
                     <div>
-                      <div className="type-body-s whitespace-nowrap lg:type-body-m">
+                      <div className="type-body-s whitespace-nowrap">
                         <span className="lg:hidden">{shortName(model)}</span>
                         <span className="max-lg:hidden">
                           <ModelName model={model} />
                         </span>
                       </div>
-                      <div className="type-caption mt-e2e-4 whitespace-nowrap text-e2e-neutral-500">
-                        {/* The default effort goes unnamed; a chosen one comes before the lab. */}
-                        {model.reasoningEffort !== "default" && (
-                          <span className="lg:hidden">{model.reasoningEffort} · </span>
-                        )}
-                        {model.provider}
-                      </div>
+                      {/* The default effort goes unnamed. */}
+                      {model.reasoningEffort !== "default" && (
+                        <div className="type-caption mt-e2e-4 whitespace-nowrap text-e2e-neutral-500 lg:hidden">
+                          {model.reasoningEffort}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </td>
                 <td className={CELL}>
-                  <div className="flex items-center justify-end gap-e2e-8 lg:gap-e2e-20">
-                    <div className="relative h-2 w-16 lg:w-24" aria-hidden>
-                      <div className="segments absolute inset-0 bg-e2e-neutral-800" />
-                      <div
-                        className={`segments reveal-grow absolute inset-y-0 left-0 transition-colors ${
-                          highlighted === model.id ? "bg-e2e-blank" : "bg-e2e-blue-400"
-                        }`}
-                        style={
-                          {
-                            width: percent(model.score.value),
-                            "--d": `${120 + i * 25}ms`,
-                          } as React.CSSProperties
-                        }
-                      />
-                    </div>
+                  <div className="flex items-center justify-end">
                     <Hint
                       content={`95% confidence interval: ${percent(model.score.ci95[0])} to ${percent(model.score.ci95[1])}`}
                       render={<span className="w-16 text-e2e-blank" />}

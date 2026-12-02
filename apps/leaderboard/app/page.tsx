@@ -12,15 +12,14 @@ import { Curtain } from "@/components/site/curtain";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
 import { MotionContent } from "@/components/site/motion";
-import { CONTAINER, EYEBROW, LABELLED, META } from "@/components/ui";
-import { rankedOn, rankingsOf } from "@/lib/leaderboard";
+import { CONTAINER, EYEBROW, LABELLED } from "@/components/ui";
+import { ranked } from "@/lib/leaderboard";
 import { loadLeaderboard } from "@/lib/load";
 
 export default async function Home() {
   const board = await loadLeaderboard();
-  // The hero, the errors and the case matrix follow the headline ranking: both tracks joined when there are two.
-  const headline = rankingsOf(board.models)[0];
-  const ranked = rankedOn(board.models, headline);
+  // The hero, the results, the errors and the case matrix share one ranking: both tracks joined when there are two.
+  const models = ranked(board.models);
   return (
     <>
       <MotionRoot />
@@ -35,7 +34,7 @@ export default async function Home() {
               <div className="flex flex-col gap-e2e-40 lg:flex-row lg:items-end lg:justify-between">
                 {/* The heading keeps its two lines; the description gives way when the row is tight. */}
                 <div className="lg:shrink-0">
-                  <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench · {board.version} ]</p>
+                  <p className={`${EYEBROW} e2e-label-reveal`}>[ e2e bench ]</p>
                   <h1 className="type-h1 e2e-lines-reveal mt-e2e-20 max-w-[16ch] text-balance">
                     <span>a benchmark for</span>
                     <span>agentic testing.</span>
@@ -66,10 +65,7 @@ export default async function Home() {
                 </div>
               )}
             </div>
-            {headline === "combined" && (
-              <p className={`${CONTAINER} ${META} mt-e2e-40`}>score on both tracks, synthetic and real-world, weighted equally</p>
-            )}
-            <ScoreField models={ranked} className={`${headline === "combined" ? "mt-e2e-20" : "mt-e2e-40"} h-[420px]`} />
+            <ScoreField models={models} className="mt-e2e-40 h-[420px]" />
           </section>
 
           <Section
@@ -86,7 +82,7 @@ export default async function Home() {
             // Inset like the rows, so the legend starts where the bars do.
             aside={<ErrorLegend className="lg:pl-e2e-20" />}
           >
-            <ErrorTypes models={ranked} />
+            <ErrorTypes models={models} />
           </Section>
 
           {board.models.some((m) => m.sideTracking) && (
@@ -103,7 +99,7 @@ export default async function Home() {
             eyebrow="cases"
             title="results by test case"
           >
-            <CaseMatrix cases={board.cases} models={ranked} />
+            <CaseMatrix cases={board.cases} models={models} />
           </Section>
 
           <Method board={board} />

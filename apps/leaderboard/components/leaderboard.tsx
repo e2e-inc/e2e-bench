@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { families, familyKey, rankedOn, RANKINGS, rankingsOf, seriesStyle, X_METRICS, type ModelResult, type Ranking, type XMetric } from "@/lib/leaderboard";
+import { families, familyKey, ranked, seriesStyle, X_METRICS, type ModelResult, type XMetric } from "@/lib/leaderboard";
 import { LeaderboardTable } from "./leaderboard-table";
 import { ScoreChart } from "./score-chart";
 import { Segmented } from "./segmented";
@@ -9,37 +9,20 @@ import { META } from "./ui";
 import { hoverOnly } from "./use-media";
 
 /**
- * The chart and the table share what they rank on, the x metric and the highlighted model. They start on the
- * combined ranking, as the hero does, and the switch ranks each track on its own. It shows only when some row has
- * results on the real-world track.
+ * The chart and the table share the x metric and the highlighted model. They rank the models as the hero does: on
+ * both tracks combined when there are two.
  */
 export function Leaderboard({ models: all }: { models: ModelResult[] }) {
-  const rankings = rankingsOf(all);
-  const [ranking, setRanking] = useState<Ranking>(rankings[0]);
   const [metric, setMetric] = useState<XMetric>("costUsd");
   const [highlighted, setHighlighted] = useState<string | null>(null);
-  const models = rankedOn(all, ranking);
+  const models = ranked(all);
 
   return (
     <div aria-label="Leaderboard" className="flex flex-col gap-e2e-40">
       {/* No panel around the chart: it sits on the page, as wide as the section. */}
       <figure>
         <div className="mb-e2e-20 flex flex-wrap items-center justify-between gap-e2e-20">
-          <div className="flex flex-wrap items-center gap-e2e-20">
-            {rankings.length > 1 && (
-              <Segmented
-                label="Rank on"
-                value={ranking}
-                // The highlighted model may have no row ranked the other way, so a switch lets go of it.
-                onChange={(next) => {
-                  setRanking(next);
-                  setHighlighted(null);
-                }}
-                options={rankings.map((r) => ({ value: r, label: RANKINGS[r].label }))}
-              />
-            )}
-            <MetricToggle value={metric} onChange={setMetric} />
-          </div>
+          <MetricToggle value={metric} onChange={setMetric} />
           <ul className="flex flex-wrap items-center gap-x-e2e-20 gap-y-e2e-4 text-e2e-neutral-500">
             {families(models, all).map((family) => {
               const style = seriesStyle(family.series);

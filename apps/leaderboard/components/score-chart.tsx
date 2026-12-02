@@ -51,8 +51,8 @@ type Point = { model: ModelResult; family: Family; px: number; py: number };
 type XY = { x: SpringValue<number>; y: SpringValue<number> };
 
 /**
- * Score against cost, time, tokens or steps. The x axis runs from high to low, so the best models
- * sit top right. Each model has a colour, and a line joins its reasoning efforts from least to most.
+ * Score against cost, time, tokens or steps. The x axis runs from 0 up, so the best models sit top
+ * left. Each model has a colour, and a line joins its reasoning efforts from least to most.
  * Every point is a spring, and the lines are drawn through the springs, so switching the metric
  * glides points and lines together.
  */
@@ -70,7 +70,7 @@ export function ScoreChart({ models, all, metric, highlighted, onHighlight }: Pr
 
   const xValues = models.map((m) => m.perAttempt[metric]);
   const xTicks = niceTicks(Math.max(...xValues, 0) * 1.08, metric);
-  const xScale = scaleLinear({ domain: [0, xTicks.at(-1) ?? 1], range: [width - MARGIN.right, MARGIN.left] });
+  const xScale = scaleLinear({ domain: [0, xTicks.at(-1) ?? 1], range: [MARGIN.left, width - MARGIN.right] });
   const x = (value: number) => xScale(value) ?? 0;
 
   const [yMin, yMax, yStep] = scoreDomain(models);

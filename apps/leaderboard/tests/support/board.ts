@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Screen } from "e2e";
 import { BASE_PATH } from "../../lib/base-path.ts";
-import { bestPerModel, formatMetric, percent, rankedOn, rankingsOf, rowId, tracksOf, type Leaderboard, type ModelResult } from "../../lib/leaderboard.ts";
+import { bestPerModel, formatMetric, percent, ranked as rankByScore, rowId, tracksOf, type Leaderboard, type ModelResult } from "../../lib/leaderboard.ts";
 
 /** The page's path under the app's base path, with a hash (`page("#results")`) or a route (`page("/leaderboard.json")`). */
 export const page = (rest = "") => `${BASE_PATH}${rest}`;
@@ -11,13 +11,11 @@ export const page = (rest = "") => `${BASE_PATH}${rest}`;
 const file = new URL("../../../../results/leaderboard.json", import.meta.url);
 export const board = JSON.parse(readFileSync(file, "utf8")) as Leaderboard;
 
-/** The rows ranked on the dashboard track, by their own numbers, as lib/load.ts sorts them. */
-export const dashboardRanked = [...board.models].sort((a, b) => b.score.value - a.score.value);
 /**
- * The headline ranking, as app/page.tsx picks it: both tracks combined when there are two, with the combined numbers.
- * The hero, the table and the case matrix all start in this order.
+ * The page's one ranking: both tracks combined when there are two, with the combined numbers. The hero, the table and
+ * the case matrix all start in this order. The rows go in as lib/load.ts sorts them.
  */
-export const ranked = rankedOn(dashboardRanked, rankingsOf(board.models)[0]);
+export const ranked = rankByScore([...board.models].sort((a, b) => b.score.value - a.score.value));
 export const top = ranked[0];
 /** The hero's first column: the leading model's best row, which is its cheapest effort when efforts tie. */
 export const heroTop = bestPerModel(ranked)[0];
@@ -32,8 +30,6 @@ export const PHONE = { width: 390, height: 844 };
 /** The tracks the cases cover. With more than one, the case matrix has a heading for each. */
 export const tracks = tracksOf(board.cases);
 
-/** The rows ranked on the real-world track, with its numbers; empty when no row has them. */
-export const realWorldRanked = rankedOn(board.models, "real-world");
 
 /** A model's name as the table shows it below `lg`, with the reasoning effort on the line under it. */
 export const shortName = (model: ModelResult) => model.name.replace(` (${model.reasoningEffort})`, "");

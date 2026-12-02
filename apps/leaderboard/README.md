@@ -2,7 +2,7 @@
 
 The public leaderboard for e2e bench. It reads [`results/leaderboard.json`](../../results/leaderboard.json) at build time and renders a static page:
 
-- A score chart against cost, time, tokens or steps. The x axis is reversed, so the best models sit top right. Each model has its own colour, and a line joins its reasoning efforts, from least to most. Hover or tap a point for its effort and numbers. The dotted line joins the best-value models.
+- A score chart against cost, time, tokens or steps. The x axis starts at 0 on the left, so the best models sit top left. Each model has its own colour, and a line joins its reasoning efforts, from least to most. Hover or tap a point for its effort and numbers. The dotted line joins the best-value models.
 - A sortable table that shares the chart's selected metric and hover state
 - Wrong attempts by kind of mistake
 - Results per case and model, for buggy and clean runs
@@ -34,7 +34,7 @@ The e2e tests in [`tests/`](tests) run the page in Chromium with [e2e](https://e
 
 One file per part of the page, one test per behavior. The agent drives the flows (`agent.act`), and locator checks pin the outcome:
 
-- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking (both tracks combined when there are two), the ranking on each track, sorting the table, the chart's metric and the hero's links on a desktop, and on a phone the table's pinned model column and the drawer a hero column opens.
+- [`tests/results.e2e.ts`](tests/results.e2e.ts): the ranking (both tracks combined when there are two, with no switch between them), sorting the table, the chart's metric and the hero's links on a desktop, and on a phone the table's pinned model column and the drawer a hero column opens.
 - [`tests/cases.e2e.ts`](tests/cases.e2e.ts): the case matrix's buggy and clean runs, and its heading for each track.
 - [`tests/page.e2e.ts`](tests/page.e2e.ts): the hero and the sections, the closing `[ try e2e ]` and the footer, and `/leaderboard.json`.
 
