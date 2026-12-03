@@ -1,4 +1,4 @@
-import type { ModelResult, Rate, SideTracking, Spread, Tally } from "../lib/leaderboard.ts";
+import type { ModelResult, Rate, SideTracking, Spread, Tally } from "./leaderboard.ts";
 
 const Z = 1.96;
 

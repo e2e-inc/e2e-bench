@@ -1,9 +1,9 @@
 // Checks results/leaderboard.json against its schema and that its numbers add up.
 //   npm run check-data
 import { readFile } from "node:fs/promises";
-import Ajv from "ajv";
+import { Ajv } from "ajv";
 import { trackOf, type Leaderboard, type Track, type TrackResult } from "../lib/leaderboard.ts";
-import { caseRates } from "./stats.ts";
+import { caseRates } from "../lib/stats.ts";
 
 const read = async (name: string) =>
   JSON.parse(await readFile(new URL(`../../../results/${name}`, import.meta.url), "utf8"));
