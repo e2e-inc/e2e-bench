@@ -14,13 +14,15 @@
     "real-world:check": "node --env-file-if-exists=../../.env scripts/real-world-check.ts",
     "suite": "node --env-file-if-exists=../../.env scripts/suite.ts",
     "summarize": "node scripts/summarize.ts",
-    "leaderboard": "node scripts/leaderboard.ts"
+    "leaderboard": "node scripts/leaderboard.ts",
+    "check-data": "node scripts/check-data.ts"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "ajv": "^8.20.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {
