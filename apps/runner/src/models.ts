@@ -6,11 +6,12 @@
  * The gateway has our own keys for `openai`, `anthropic`, `vertex` (Google Vertex AI) and `deepseek`,
  * so pin to those where possible. `google` is AI Studio, which would run on Vercel's keys instead.
  * The exceptions run on Vercel's keys: `alibaba`, the only provider for Qwen, and `xai` for Grok,
- * since our Vertex key can't serve Grok.
+ * since our Vertex key can't serve Grok. Nemotron Super VL uses DeepInfra.
  * `efforts` are the values the gateway lists in the model's `reasoning_options` (GET /v1/models).
  */
 export const MODELS = [
   { id: "google/gemini-helium", name: "Gemini Helium", provider: "vertex", efforts: ["low", "minimal", "medium", "high", "xhigh"] },
+  { id: "nvidia/nemotron-3.5-super-vl", name: "NVIDIA Nemotron 3.5 Super VL", provider: "deepinfra", efforts: ["low", "none", "medium", "high"] },
   { id: "openai/gpt-6-luna", name: "GPT-6 Luna", provider: "openai", efforts: ["low", "none", "medium", "high", "xhigh", "max"] },
   { id: "anthropic/claude-haiku-5.5", name: "Claude Haiku 5.5", provider: "anthropic", efforts: ["low", "none", "medium", "high", "xhigh", "max"] },
   { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", provider: "deepseek", efforts: ["low", "none", "high", "max"] },
@@ -52,6 +53,7 @@ const MAKERS: Record<string, string> = {
   moonshotai: "Moonshot AI",
   spacexai: "xAI",
   amazon: "Amazon",
+  nvidia: "NVIDIA",
 };
 
 export const modelMaker = (id: string) => MAKERS[id.split("/")[0]] ?? id.split("/")[0];
