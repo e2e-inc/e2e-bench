@@ -10,6 +10,7 @@
  * `efforts` are the values the gateway lists in the model's `reasoning_options` (GET /v1/models).
  */
 export const MODELS = [
+  { id: "google/gemini-helium", name: "Gemini Helium", provider: "vertex", efforts: ["low", "minimal", "medium", "high", "xhigh"] },
   { id: "nvidia/nemotron-3.5-super-vl", name: "NVIDIA Nemotron 3.5 Super VL", provider: "deepinfra", efforts: ["low", "none", "medium", "high"] },
   { id: "openai/gpt-6-luna", name: "GPT-6 Luna", provider: "openai", efforts: ["low", "none", "medium", "high", "xhigh", "max"] },
   { id: "anthropic/claude-haiku-5.5", name: "Claude Haiku 5.5", provider: "anthropic", efforts: ["low", "none", "medium", "high", "xhigh", "max"] },
