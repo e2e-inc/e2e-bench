@@ -7,6 +7,15 @@ description: Add a new Vercel AI Gateway model to e2e bench, test one attempt at
 
 Use the exact new Gateway ID in place of `<model-id>` in every command. Always pass **one** ID to `--models`, including on resume. Omitting the filter can schedule other models.
 
+## Check for existing work first
+
+For each requested model, complete both checks before editing files, loading API keys or starting any attempts.
+
+1. Fetch the latest `main` with `git fetch origin main` and inspect `git show origin/main:apps/runner/src/models.ts` for the exact Gateway ID in `MODELS`. The local checkout may be stale.
+2. List open PRs in this repository. Check titles and descriptions for the model name and ID, and inspect diffs touching `apps/runner/src/models.ts` for additions even when the title names no models.
+
+If the model is already on `main` or an open PR adds it, skip that model and report the existing entry or link the PR. If either check cannot be completed, stop for that model and report why. Continue only with models confirmed missing from both.
+
 ## Register the model
 
 1. Verify the ID, display name, available upstream provider and supported efforts against the Gateway catalog (`GET https://ai-gateway.vercel.sh/v1/models`, field `reasoning_options`). If `low` is unavailable, stop and report it. Never silently substitute another effort.
